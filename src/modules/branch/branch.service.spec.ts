@@ -1,16 +1,16 @@
 /* eslint-disable prettier/prettier */
 import { Test, TestingModule } from '@nestjs/testing';
-import { UsuarioService } from './usuario.service';
+import { BranchService } from './branch.service';
 
-describe('UsuarioService', () => {
-  let service: UsuarioService;
+describe('BranchService', () => {
+  let service: BranchService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [UsuarioService],
+      providers: [BranchService],
     }).compile();
 
-    service = module.get<UsuarioService>(UsuarioService);
+    service = module.get<BranchService>(BranchService);
   });
 
   it('should be defined', () => {

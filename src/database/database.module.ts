@@ -2,8 +2,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-//import { join } from 'path';
-import { DatabaseConfig } from 'src/config/database.config';
+import { join } from 'path';
 
 @Module({
   imports: [
@@ -11,7 +10,7 @@ import { DatabaseConfig } from 'src/config/database.config';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => {
-        const db = configService.get<DatabaseConfig>('database');
+        const db = configService.get('database');
         return {
           type: db.type,
           host: db.host,
@@ -19,7 +18,7 @@ import { DatabaseConfig } from 'src/config/database.config';
           username: db.username,
           password: db.password,
           database: db.name,
-          //entities: [UsuarioEntidad], join(process.cwd(), 'dist/**/*.entity.{ts,js}')
+          entities: [join(process.cwd(), 'dist/**/*.entity.{ts,js}')], //Cargar las entidades
           synchronize: true, // Solo en desarrollo
           autoLoadEntities: true,
           logging: true,

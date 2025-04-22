@@ -1,0 +1,30 @@
+/* eslint-disable prettier/prettier */
+import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+
+@Entity('User')
+export class User {
+  @PrimaryGeneratedColumn({ type: 'int' })
+  user_id!: number;
+
+  @Column({ type: 'varchar', length: 100, unique: true })
+  email!: string;
+
+  @Column({ type: 'varchar', length: 50 })
+  firstName!: string;
+
+  @Column({ type: 'varchar', length: 50 })
+  lastName!: string;
+
+  @Column({ type: 'varchar', length: 255 })
+  password!: string;
+
+  @Column({
+    type: 'enum',
+    enum: ['client', 'courier', 'admin'],
+    default: 'client',
+  })
+  role!: string;
+
+  @Column({ type: 'varchar', length: 20 })
+  phone!: string;
+}
