@@ -90,6 +90,61 @@ http://localhost:3000/api-docs#
 
 ---
 
+
+# Convenciones de Commits
+
+Este documento establece las convenciones de commit que deben seguirse para mantener un historial de commits limpio, coherente y fácil de entender.
+
+## Tipos de Commit
+
+Cada commit debe comenzar con un tipo que describe el propósito del cambio. Los tipos más comunes son:
+
+- **feat**: Añadir una nueva característica o funcionalidad.
+  - Ejemplo: `feat: agregar funcionalidad de búsqueda en productos`
+  
+- **fix**: Corregir un bug o error.
+  - Ejemplo: `fix: corregir error de validación en el formulario de login`
+  
+- **docs**: Cambios en la documentación (como README, comentarios en el código, etc.).
+  - Ejemplo: `docs: actualizar la documentación del API`
+  
+- **style**: Cambios en el estilo del código que no afectan su funcionamiento (como formato, espacios, etc.).
+  - Ejemplo: `style: cambiar formato de los comentarios`
+
+- **refactor**: Refactorización del código, es decir, cambios en la estructura del código que no alteran su comportamiento.
+  - Ejemplo: `refactor: optimizar la función de cálculo de rutas`
+
+- **perf**: Mejora del rendimiento del código.
+  - Ejemplo: `perf: optimizar la carga de productos en la página`
+
+- **test**: Añadir o modificar pruebas.
+  - Ejemplo: `test: agregar pruebas unitarias para la función de login`
+
+- **chore**: Tareas generales, como la configuración del proyecto, actualización de dependencias, entre otras.
+  - Ejemplo: `chore: actualizar dependencias de desarrollo`
+
+## Formato del Commit
+
+El formato del mensaje de commit debe ser el siguiente:
+
+```
+<tipo>(<área opcional>): <mensaje corto en minúsculas y en presente>
+```
+
+### Ejemplos:
+
+- `feat: agregar filtro de búsqueda en productos`
+- `fix: corregir error en la validación de datos`
+- `docs: actualizar la descripción del proyecto en README`
+
+### Notas:
+
+- Los tipos de commit deben escribirse en minúsculas.
+- Los mensajes deben ser claros y concisos, describiendo el cambio realizado.
+- Utilizar el tiempo presente (e.g., "agregar" en lugar de "agregado").
+
+---
+
 ## 🧩 Arquitectura
 
 - `/src/modules/auth` → Módulo de autenticación
