@@ -1,3 +1,6 @@
+/* eslint-disable prettier/prettier */
+/* eslint-disable @typescript-eslint/require-await */
+
 import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
@@ -15,13 +18,16 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('secret'),
+        secret: configService.get<string>('JWT_SECRET'), // Asegúrate de que la clave sea 'JWT_SECRET'
         signOptions: {
-          expiresIn: configService.get<string>('expiresIn'),
+          expiresIn: configService.get<string>('JWT_EXPIRES_IN'), // Asegúrate de que la clave sea 'JWT_EXPIRES_IN'
         },
       }),
     }),
-    TypeOrmModule.forFeature([User]), // Necesario para usar repos en este modulo
+    TypeOrmModule.forFeature([User]),
+    ConfigModule.forRoot({
+      isGlobal: true, // Haciendo que las variables de entorno sean accesibles globalmente
+    }),
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],
