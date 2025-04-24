@@ -80,6 +80,56 @@ npm run start:dev
 
 ---
 
+# 🌿 Convenciones de Ramas Git
+
+Esta guía establece una convención clara para nombrar ramas en el repositorio, facilitando la colaboración y el entendimiento del flujo de trabajo.
+
+## 📌 Estructura básica
+
+```
+<tipo>/<descripción-corta>
+```
+
+## 🧩 Tipos comunes
+
+| Prefijo      | Propósito                                      |
+|--------------|------------------------------------------------|
+| `feature/`   | Nueva funcionalidad                            |
+| `bugfix/`    | Corrección de errores                          |
+| `hotfix/`    | Corrección crítica para producción             |
+| `refactor/`  | Reestructuración o mejora del código existente |
+| `test/`      | Ramas relacionadas con pruebas                  |
+| `docs/`      | Documentación                                   |
+| `chore/`     | Tareas menores o de mantenimiento               |
+
+## ✏️ Reglas de formato
+
+- Usar letras **minúsculas**.
+- Separar palabras con **guiones medios** (`-`).
+- Ser **descriptivo pero conciso**.
+- Opcional: Incluir el **ID de la tarea** (por ejemplo: `feature/PKG-42-crud-package`).
+
+## ✅ Ejemplos
+
+### Funcionalidades
+- `feature/crud-package`
+- `feature/add-tracking-system`
+- `feature/assign-courier-to-journey`
+
+### Corrección de errores
+- `bugfix/fix-package-status-update`
+- `bugfix/courier-login-issue`
+
+### Refactorizaciones
+- `refactor/optimize-route-service`
+- `refactor/rename-user-entity`
+
+### Documentación
+- `docs/update-api-docs`
+- `docs/add-branching-conventions`
+
+---
+
 ## 📚 Documentación de API
 
 Una vez levantado el servidor, puedes acceder a la documentación Swagger en:
