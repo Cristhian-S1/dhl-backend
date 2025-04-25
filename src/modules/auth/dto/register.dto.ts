@@ -18,3 +18,4 @@ export class RegisterDto {
 
   phone?: string; // opcional
 }
+ // AGREGAR ROLE OPCIONAL USUARII

@@ -1,5 +1,7 @@
 /* eslint-disable prettier/prettier */
-import { Injectable } from '@nestjs/common';
+
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { Injectable , NotFoundException, InternalServerErrorException  } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
@@ -26,13 +28,22 @@ export class UsersService {
   }
 
   async updateCourier(id: number, dto: UpdateCourierDto) {
+    const user = await this.userRepo.findOneBy({ user_id: id });
+    if (!user) {
+      throw new NotFoundException(`Repartidor con ID ${id} no encontrado`);
+    }
+  
     if (dto.password) {
       dto.password = await bcrypt.hash(dto.password, 10);
     }
-    await this.userRepo.update(id, dto);
-    return this.userRepo.findOneBy({ user_id: id });
+  
+    try {
+      await this.userRepo.update(id, dto);
+      return this.userRepo.findOneBy({ user_id: id });
+    } catch (err) {
+      throw new InternalServerErrorException('Error al actualizar el repartidor');
+    }
   }
-
   async deleteCourier(id: number) {
     await this.userRepo.delete(id);
     return { deleted: true };
