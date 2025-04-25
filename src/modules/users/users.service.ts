@@ -23,9 +23,15 @@ export class UsersService {
     return this.userRepo.save(newCourier);
   }
 
-  findCouriers() {
-    return this.userRepo.find({ where: { role: 'courier' } });
+  async findCouriers() {
+    const couriers = await this.userRepo.findBy({ role: 'courier' });
+  
+    return couriers.map(courier => {
+      const { password, ...rest } = courier;
+      return rest;
+    });
   }
+  
 
   async updateCourier(id: number, dto: UpdateCourierDto) {
     const user = await this.userRepo.findOneBy({ user_id: id });
