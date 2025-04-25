@@ -7,15 +7,16 @@ import { UpdateCourierDto } from './dto/update-courier.dto';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
+import { RolesGuard } from 'src/common/guards/roles.guard';
 
 @ApiTags('Users - Couriers')
-@UseGuards(JwtAuthGuard)
 @Controller('users/couriers')
+@UseGuards(JwtAuthGuard, RolesGuard) 
+@Roles('admin')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
-  @Roles('admin')
   @ApiOperation({ summary: 'Crear un repartidor' })
   @ApiResponse({ status: 201, description: 'Repartidor creado exitosamente' })
   @ApiResponse({ status: 400, description: 'Error al crear repartidor' })
@@ -24,7 +25,6 @@ export class UsersController {
   }
 
   @Get()
-  @Roles('admin')
   @ApiOperation({ summary: 'Listar todos los repartidores' })
   @ApiResponse({ status: 200, description: 'Lista de repartidores' })
   @ApiResponse({ status: 404, description: 'No se encontraron repartidores' })
@@ -33,7 +33,6 @@ export class UsersController {
   }
 
   @Put(':id')
-  @Roles('admin')
   @ApiOperation({ summary: 'Actualizar un repartidor por ID' })
   @ApiResponse({ status: 200, description: 'Repartidor actualizado correctamente' })
   @ApiResponse({ status: 404, description: 'Repartidor no encontrado' })
@@ -45,7 +44,6 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @Roles('admin')
   @ApiOperation({ summary: 'Eliminar un repartidor por ID' })
   @ApiResponse({ status: 200, description: 'Repartidor eliminado correctamente' })
   @ApiResponse({ status: 404, description: 'Repartidor no encontrado' })
