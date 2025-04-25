@@ -24,12 +24,12 @@ export class UsersService {
   }
 
   async findCouriers() {
-    const couriers = await this.userRepo.findBy({ role: 'courier' });
-  
-    return couriers.map(courier => {
-      const { password, ...rest } = courier;
-      return rest;
+    const couriers = await this.userRepo.find({
+      where: { role: 'courier' },
     });
+  
+    // Excluir la contraseña de los objetos antes de devolverlos
+    return couriers.map(({ password, ...courier }) => courier);
   }
   
 
