@@ -1,20 +1,21 @@
 {
     "address": "18 septiembre 2232",
-    "name": "Sucursal 1",
+    "country": "Chile",
+    "name": "Sucursal 01111",
     "open_time": "08:00:00",
     "close_time": "20:00:00"
 }
-
 {
     "address": "Edmundo Flores 0345",
+    "country":"Chile",
     "name": "Sucursal 2",
     "open_time": "07:00:00",
     "close_time": "19:00:00"
 }
-
 {
-    "address": "Pudahuel 0245",
-    "name": "Sucursal 3",
-    "open_time": "09:00:00",
-    "close_time": "21:00:00"
+  "address": "Avenida Corrientes 348, Buenos Aires",
+  "country":"Argentina",
+  "name": "Sucursal 3",
+  "open_time": "09:00:00",
+  "close_time": "21:00:00"
 }

@@ -31,12 +31,13 @@ export class BranchService {
       where: {
         name: createBranchDto.name,
         address: createBranchDto.address,
+        country: createBranchDto.country,
       },
     });
 
     if (branchExists) {
       throw new ConflictException(
-        'There is already a branch with this name and address',
+        'There is already a branch with this name, address and country',
       );
     }
 
@@ -80,17 +81,22 @@ export class BranchService {
     }
 
     // verificar duplicados de nombre y dirección
-    if (updateBranchDto.name || updateBranchDto.address) {
+    if (
+      updateBranchDto.name ||
+      updateBranchDto.address ||
+      updateBranchDto.country
+    ) {
       const duplicate = await this.branchRepository.findOne({
         where: {
           name: updateBranchDto.name || existingBranch.name,
           address: updateBranchDto.address || existingBranch.address,
+          country: updateBranchDto.country || existingBranch.country,
         },
       });
 
       if (duplicate && duplicate.branches_id !== id) {
         throw new ConflictException(
-          'There is already a branch with this name and address',
+          'There is already a branch with this name, address and country',
         );
       }
     }

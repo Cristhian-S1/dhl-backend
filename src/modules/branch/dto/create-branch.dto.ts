@@ -7,10 +7,15 @@ export class CreateBranchDto {
   @IsString()
   name: string;
 
-  @ApiProperty({ example: 'Calle Falsa 123', required: true })
+  @ApiProperty({ example: 'Calle 123', required: true })
   @IsNotEmpty()
   @IsString()
   address: string;
+
+  @ApiProperty({ example: 'Chile', required: true })
+  @IsNotEmpty()
+  @IsString()
+  country: string;
 
   @ApiProperty({ example: '09:00', required: true })
   @IsNotEmpty()

@@ -19,9 +19,9 @@ import { join } from 'path';
           password: db.password,
           database: db.name,
           entities: [join(process.cwd(), 'dist/**/*.entity.{ts,js}')], //Cargar las entidades
-          synchronize: true, // Solo en desarrollo
+          synchronize: true, // Solo en desarrollo y crea las tablas
           autoLoadEntities: true,
-          logging: true,
+          logging: true, //Crea las tablas
         };
       },
       inject: [ConfigService],

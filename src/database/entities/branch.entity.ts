@@ -16,6 +16,13 @@ export class Branch {
   address!: string;
 
   @ApiProperty({
+    example: 'Chile',
+    description: 'País de la sucursal',
+  })
+  @Column({ type: 'varchar', length: 255 })
+  country!: string;
+
+  @ApiProperty({
     example: 'Sucursal Central',
     description: 'Nombre de la sucursal',
   })

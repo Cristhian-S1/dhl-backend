@@ -14,6 +14,11 @@ export class UpdateBranchDto extends PartialType(CreateBranchDto) {
   @IsOptional()
   address?: string;
 
+  @ApiPropertyOptional({ example: 'Nuevo País Argentina' })
+  @IsString()
+  @IsOptional()
+  country?: string;
+
   @ApiPropertyOptional({ example: '10:00' })
   @IsString()
   @IsOptional()
