@@ -1,6 +1,13 @@
 /* eslint-disable prettier/prettier */
 
-import { IsEmail, IsNotEmpty, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsNumber,
+  IsPhoneNumber,
+  MinLength,
+} from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
@@ -16,6 +23,10 @@ export class RegisterDto {
   @IsNotEmpty()
   lastName!: string;
 
+  @IsPhoneNumber()
   phone?: string; // opcional
+
+  @IsNotEmpty()
+  @IsIn(['cliente', 'admin', 'courier'])
+  role?: string;
 }
- // AGREGAR ROLE OPCIONAL USUARII

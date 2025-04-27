@@ -21,7 +21,7 @@ export class User {
   @Column({
     type: 'enum',
     enum: ['client', 'courier', 'admin'],
-    default: 'admin',
+    default: 'client',
   })
   role!: string;
 
