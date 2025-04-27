@@ -9,6 +9,8 @@ import {
   HttpCode,
   ValidationPipe,
   UsePipes,
+  UseGuards,
+  Req,
 } from '@nestjs/common';
 import { RouteService } from './route.service';
 import { newRouteRequest } from './dto/create-route.dto';
@@ -20,7 +22,10 @@ import {
 } from '@nestjs/swagger';
 import { UpdateRoute } from './dto/updateRoute.dto';
 import { Route } from 'src/database/entities/route.entity';
-
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import { Request } from 'express';
+import { Roles } from 'src/common/decorators/roles.decorator';
 @ApiExtraModels(newRouteRequest, UpdateRoute)
 @ApiTags('routes')
 @Controller('route')
@@ -28,6 +33,8 @@ export class RouteController {
   constructor(private readonly routeService: RouteService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   @UsePipes(new ValidationPipe())
   @HttpCode(201)
   @ApiOperation({ summary: 'Registrar una nueva ruta entre sucursales' })
@@ -40,7 +47,7 @@ export class RouteController {
     status: 409,
     description: 'Ya existe una ruta con la misma informacion',
   })
-  async createRoute(@Body() newRouteDto: newRouteRequest) {
+  async createRoute(@Body() newRouteDto: newRouteRequest, @Req() req: Request) {
     return this.routeService.createRoute(newRouteDto);
   }
 
@@ -51,6 +58,8 @@ export class RouteController {
     return this.routeService.findOne(id);
   }
   @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   @ApiOperation({ summary: 'Mostrar todas las Rutas' })
   @ApiResponse({ status: 200, description: 'Lista de Rutas', type: Route })
   findAll() {

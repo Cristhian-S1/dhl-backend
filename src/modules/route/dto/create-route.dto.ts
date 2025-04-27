@@ -1,5 +1,5 @@
 import { ApiProperty, ApiResponseProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsNumber } from 'class-validator';
+import { IsIn, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
 import {
   Route,
   RouteStatus,
@@ -14,20 +14,22 @@ export class newRouteRequest {
   distance!: number;
 
   @ApiProperty({ example: ['Ligero', 'moderado', 'Pesado', 'Detenido'] })
-  @IsEnum(TrafficPattern, {
+  @IsIn(['Ligero', 'moderado', 'Pesado', 'Detenido'], {
     message:
       'El valor traffic_pattern no se encuentra dentro de los valores esperados',
   })
-  traffic_pattern!: TrafficPattern;
+  @IsOptional()
+  traffic_pattern!: string;
 
   @ApiProperty({
-    example: ['Soleado', 'Nublado', 'Lluvioso', 'Tormenta', 'Niebla', 'Viente'],
+    example: ['Soleado', 'Nublado', 'Lluvioso', 'Tormenta', 'Niebla', 'Viento'],
   })
-  @IsEnum(WeatherCondition, {
+  @IsIn(['Soleado', 'Nublado', 'Lluvioso', 'Tormenta', 'Niebla', 'Viente'], {
     message:
       'El valor weather_condition no se encuentra dentro de los valores esperados',
   })
-  weather_condition!: WeatherCondition;
+  @IsOptional()
+  weather_condition!: string;
 
   @ApiProperty({
     example: [
@@ -38,10 +40,15 @@ export class newRouteRequest {
       'Planificada',
     ],
   })
-  @IsEnum(RouteStatus, {
-    message: 'El valor status no se encuentra dentro de los valores esperados',
-  })
-  status!: RouteStatus;
+  @IsIn(
+    ['Activa', 'Inactiva', 'En mantenimiento', 'Bloqueada', 'Planificada'],
+    {
+      message:
+        'El valor status no se encuentra dentro de los valores esperados',
+    },
+  )
+  @IsOptional()
+  status?: string;
 
   @ApiProperty({ example: "Sucursal con id '1' " })
   @IsNumber()
