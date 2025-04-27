@@ -39,7 +39,7 @@ export class Package {
   startsbranches_id!: number;
 
   @Column({ nullable: true })
-  assignment_id?: number;
+  assignment_id?: number | null;
 
   // Relaciones
 

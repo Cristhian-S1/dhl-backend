@@ -1,18 +1,24 @@
-import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { User } from './user.entity';
 
 @Entity()
 export class PackageListAssignment {
-  @PrimaryColumn({ type: 'int' })
+  @PrimaryGeneratedColumn({ type: 'int' })
   assignment_id!: number;
 
   @PrimaryColumn({ type: 'int' })
-  user_id!: number;
+  couriers_id!: number;
 
   @Column({ type: 'int' })
   assigned_at!: number;
-
-  @ManyToOne(() => User, (user) => user.user_id)
-  @JoinColumn({ name: 'user_id' })
-  user?: User;
+  @ManyToOne(() => User)
+  @JoinColumn({ name: 'couriers_id', referencedColumnName: 'user_id' })
+  courier!: User;
 }
