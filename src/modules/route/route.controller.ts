@@ -52,6 +52,8 @@ export class RouteController {
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   @ApiOperation({ summary: 'Visualizar una ruta en especifico' })
   @ApiResponse({ status: 201, description: 'route information listed' })
   async findOne(@Param('id') id: number) {
@@ -67,6 +69,8 @@ export class RouteController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   @UsePipes(new ValidationPipe())
   @ApiOperation({
     summary: 'actualizar informacion  de forma parcial de una ruta',
@@ -81,6 +85,8 @@ export class RouteController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   @ApiOperation({ summary: 'Eliminar una ruta especificada' })
   @ApiResponse({
     status: 200,
