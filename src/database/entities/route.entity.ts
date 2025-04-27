@@ -42,12 +42,14 @@ export class Route {
   @Column({
     type: 'enum',
     enum: TrafficPattern,
+    default: TrafficPattern.LIGERO,
   })
   traffic_pattern!: TrafficPattern;
 
   @Column({
     type: 'enum',
     enum: WeatherCondition,
+    default: WeatherCondition.SOLEADO,
   })
   weather_condition!: WeatherCondition;
 
