@@ -1,4 +1,5 @@
 /* eslint-disable prettier/prettier */
+
 import { IsEmail, IsNotEmpty, MinLength } from 'class-validator';
 
 export class RegisterDto {
@@ -17,3 +18,4 @@ export class RegisterDto {
 
   phone?: string; // opcional
 }
+ // AGREGAR ROLE OPCIONAL USUARII
