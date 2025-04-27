@@ -1,7 +1,7 @@
 /* eslint-disable prettier/prettier */
 
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { Injectable , NotFoundException, InternalServerErrorException  } from '@nestjs/common';
+import { Injectable , NotFoundException, InternalServerErrorException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
@@ -32,17 +32,29 @@ export class UsersService {
     return couriers.map(({ password, ...courier }) => courier);
   }
   
+  async findCourier(id: number) {
+    const courier = await this.userRepo.findOne({ where: { user_id: id } });
+    if (!courier) {
+      throw new NotFoundException(`Repartidor con ID ${id} no encontrado`);
+    }
+    return courier;
+  }
 
   async updateCourier(id: number, dto: UpdateCourierDto) {
     const user = await this.userRepo.findOneBy({ user_id: id });
     if (!user) {
       throw new NotFoundException(`Repartidor con ID ${id} no encontrado`);
     }
-  
+
+    const isDataChanged = this.checkIfDataChanged(user, dto);
+    if (!isDataChanged) {
+      throw new BadRequestException('No hay cambios en los datos del repartidor');
+    }
+
     if (dto.password) {
       dto.password = await bcrypt.hash(dto.password, 10);
     }
-  
+
     try {
       await this.userRepo.update(id, dto);
       return this.userRepo.findOneBy({ user_id: id });
@@ -50,8 +62,21 @@ export class UsersService {
       throw new InternalServerErrorException('Error al actualizar el repartidor');
     }
   }
+
   async deleteCourier(id: number) {
     await this.userRepo.delete(id);
     return { deleted: true };
+  }
+
+  private checkIfDataChanged(user: User, dto: UpdateCourierDto): boolean {
+    let isChanged = false;
+
+    if (dto.email && dto.email !== user.email) isChanged = true;
+    if (dto.firstName && dto.firstName !== user.firstName) isChanged = true;
+    if (dto.lastName && dto.lastName !== user.lastName) isChanged = true;
+    if (dto.password && dto.password !== user.password) isChanged = true;  // Este debe ser encriptado
+    if (dto.phone && dto.phone !== user.phone) isChanged = true;
+
+    return isChanged;
   }
 }

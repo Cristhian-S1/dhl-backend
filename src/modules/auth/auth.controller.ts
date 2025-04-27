@@ -14,7 +14,7 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: 'Registrar nuevo usuario' })
-  @ApiResponse({ status: 201, description: 'user successfully registered' })
+  @ApiResponse({ status: 201, description: 'Usuario Registrado Exitosamente' })
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
