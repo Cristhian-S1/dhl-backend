@@ -1,5 +1,3 @@
-/* eslint-disable prettier/prettier */
-
 import {
   ConflictException,
   Injectable,
@@ -12,7 +10,6 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-//import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
@@ -48,27 +45,15 @@ export class AuthService {
     return user;
   }
 
-  async login(dto: LoginDto): Promise<{
-    access_token: string;
-    email: string;
-    role: string;
-  }> {
+  async login(dto: LoginDto): Promise<{ access_token: string }> {
     const user = await this.validateUser(dto.email, dto.password);
+    if (!user) throw new UnauthorizedException('Credenciales inválidas');
 
-    if (!user) {
-      throw new UnauthorizedException('Credenciales inválidas');
-    }
-
-    const payload = {
-      sub: user.user_id,
-      role: user.role,
-      email: user.email,
-    };
+    const payload = { sub: user.user_id, role: user.role, email: user.email };
+    const token = this.jwtService.sign(payload);
 
     return {
-      access_token: this.jwtService.sign(payload),
-      email: user.email,
-      role: user.role,
+      access_token: token,
     };
   }
 }

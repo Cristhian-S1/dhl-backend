@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 export const databaseConfig = () => ({
   database: {
     type: 'mysql' as const,
