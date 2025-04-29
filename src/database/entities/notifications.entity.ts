@@ -9,12 +9,6 @@ import { User } from './user.entity';
 import { Package } from './package.entity';
 import { Journeys } from './journeys.entity';
 
-export enum NotificationType {
-  INFO = 'Info',
-  ALERTA = 'Alerta',
-  ESTADO_ENVIO = 'Estado de Envío',
-}
-
 @Entity('Notification')
 export class Notification {
   @PrimaryGeneratedColumn()
@@ -28,16 +22,20 @@ export class Notification {
 
   @Column({
     type: 'enum',
-    enum: NotificationType,
+    enum: ['info', 'alert', 'status delivery'],
+    default: 'alert',
   })
-  type!: NotificationType;
+  type!: string;
 
   @ManyToOne(() => User)
   @JoinColumn({ name: 'user_id' })
   user!: User;
 
   @ManyToOne(() => Package)
-  @JoinColumn({ name: 'package_id' })
+  @JoinColumn({
+    name: 'tracking_number',
+    referencedColumnName: 'tracking_number',
+  })
   package!: Package;
 
   @ManyToOne(() => Journeys)

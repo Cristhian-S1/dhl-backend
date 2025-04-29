@@ -1,4 +1,10 @@
-import { IsEmail, IsNotEmpty, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  MinLength,
+  IsOptional,
+  IsIn,
+} from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
@@ -14,5 +20,10 @@ export class RegisterDto {
   @IsNotEmpty()
   lastName!: string;
 
-  phone?: string; // opcional
+  @IsNotEmpty()
+  phone!: string;
+
+  @IsOptional() // Esto hace que sea opcional
+  @IsIn(['client', 'courier', 'admin']) // Solo valores válidos
+  role?: string; // Si no se pasa, se asigna 'client' por defecto en la entidad
 }

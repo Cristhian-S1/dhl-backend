@@ -36,7 +36,7 @@ export class PackageController {
   @ApiResponse({ status: 403, description: 'Forbidden - Role mismatch' })
   create(@Body() dto: CreatePackageDto, @Req() req: Request) {
     const user = req.user as any;
-    return this.packageService.create({ ...dto, sender_id: user.user_id });
+    return this.packageService.create({ ...dto, sender_id: user.userId });
   }
 
   @Get()
@@ -62,7 +62,16 @@ export class PackageController {
   })
   @ApiResponse({ status: 404, description: 'Assignment not found' })
   getByAssignment(@Param('id') id: number) {
-    return this.packageService.findByAssignmentId(+id);
+    return this.packageService.findByAssignmentId(id);
+  }
+
+  @Get('unassigned')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @ApiOperation({ summary: 'Get packages without assignment' })
+  @ApiResponse({ status: 200, description: 'Unassigned packages retrieved' })
+  getUnassignedPackages() {
+    return this.packageService.findUnassignedPackages();
   }
 
   @Patch(':id/assign')
@@ -76,9 +85,9 @@ export class PackageController {
     description: 'Package assignment updated or removed',
   })
   updateAssignmentNullable(
-    @Param('id') packageId: number,
-    @Body('assignment_id') assignment_id: number | null,
+    @Param('id') trackingNumber: string,
+    @Body('assignment_id') assignmentId: number | null,
   ) {
-    return this.packageService.updateAssignment(+packageId, assignment_id);
+    return this.packageService.updateAssignment(trackingNumber, assignmentId);
   }
 }

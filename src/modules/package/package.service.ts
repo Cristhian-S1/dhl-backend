@@ -6,17 +6,40 @@ import {
 import { CreatePackageDto } from './dto/create-package.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Package } from 'src/database/entities/package.entity';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
+import { User } from 'src/database/entities/user.entity';
+import { PackageListAssignment } from 'src/database/entities/package-assignment.entity';
 
 @Injectable()
 export class PackageService {
   constructor(
     @InjectRepository(Package)
     private packageRepo: Repository<Package>,
+    @InjectRepository(User)
+    private userRepo: Repository<User>,
+    @InjectRepository(PackageListAssignment)
+    private assignmentRepo: Repository<PackageListAssignment>,
   ) {}
 
   async create(dto: CreatePackageDto): Promise<Package> {
+    // Verificar que el usuario receptor exista y sea 'client'
+    const receiver = await this.userRepo.findOne({
+      where: { user_id: dto.receiveuser_id },
+    });
+
+    if (!receiver) {
+      throw new BadRequestException('El usuario receptor no existe.');
+    }
+
+    if (receiver.role !== 'client') {
+      throw new BadRequestException(
+        'Solo los usuarios con rol CLIENT pueden recibir paquetes.',
+      );
+    }
+
+    // Crear el paquete normalmente
     const pkg = this.packageRepo.create(dto);
+
     try {
       return await this.packageRepo.save(pkg);
     } catch {
@@ -27,29 +50,68 @@ export class PackageService {
   async getUserPackageHistory(userId: number): Promise<Package[]> {
     return this.packageRepo.find({
       where: [{ sender_id: userId }, { receiveuser_id: userId }],
+      relations: ['sender', 'receiver', 'destinationBranch', 'originBranch'], // si quieres otras relaciones
     });
   }
 
   async findByAssignmentId(assignmentId: number): Promise<Package[]> {
+    const assignment = await this.assignmentRepo.findOne({
+      where: { assignment_id: assignmentId },
+    });
+
+    if (!assignment) {
+      throw new NotFoundException(
+        `Assignment with ID ${assignmentId} not found`,
+      );
+    }
+
     return this.packageRepo.find({
       where: { assignment_id: assignmentId },
     });
   }
 
+  async findUnassignedPackages(): Promise<Package[]> {
+    return this.packageRepo.find({
+      where: { assignment_id: IsNull() },
+    });
+  }
+
   async updateAssignment(
-    packageId: number,
+    trackingNumber: string,
     assignmentId: number | null,
   ): Promise<Package> {
+    // 1. Buscar el paquete por tracking number
     const pkg = await this.packageRepo.findOne({
-      where: { package_id: packageId },
+      where: { tracking_number: trackingNumber },
     });
 
     if (!pkg) {
-      throw new NotFoundException(`Package with ID ${packageId} not found`);
+      throw new NotFoundException(
+        `Package with tracking number ${trackingNumber} not found`,
+      );
     }
 
+    // 2. Si assignmentId viene, validar que exista
+    if (assignmentId !== null) {
+      const assignment = await this.assignmentRepo.findOne({
+        where: { assignment_id: assignmentId },
+      });
+
+      if (!assignment) {
+        throw new BadRequestException(
+          `Assignment with ID ${assignmentId} not found`,
+        );
+      }
+    }
+
+    // 3. Actualizar y guardar
     pkg.assignment_id = assignmentId;
 
-    return this.packageRepo.save(pkg);
+    try {
+      return await this.packageRepo.save(pkg);
+    } catch (error) {
+      console.error(error);
+      throw new BadRequestException('Error updating assignment.');
+    }
   }
 }

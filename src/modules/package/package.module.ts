@@ -3,9 +3,11 @@ import { PackageService } from './package.service';
 import { PackageController } from './package.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Package } from 'src/database/entities/package.entity';
+import { User } from 'src/database/entities/user.entity';
+import { PackageListAssignment } from 'src/database/entities/package-assignment.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Package])],
+  imports: [TypeOrmModule.forFeature([Package, User, PackageListAssignment])],
   controllers: [PackageController],
   providers: [PackageService],
 })

@@ -1,18 +1,20 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   ManyToOne,
   JoinColumn,
+  BeforeInsert,
 } from 'typeorm';
+import { nanoid } from 'nanoid';
 import { User } from './user.entity';
 import { Branch } from './branch.entity';
 import { PackageListAssignment } from './package-assignment.entity';
 
 @Entity('Package')
 export class Package {
-  @PrimaryGeneratedColumn({ type: 'int' })
-  package_id!: number;
+  @PrimaryColumn({ type: 'varchar', length: 25 })
+  tracking_number!: string;
 
   @Column({ type: 'int' })
   weight!: number;
@@ -42,7 +44,6 @@ export class Package {
   assignment_id?: number | null;
 
   // Relaciones
-
   @ManyToOne(() => User)
   @JoinColumn({ name: 'sender_id' })
   sender!: User;
@@ -62,4 +63,10 @@ export class Package {
   @ManyToOne(() => PackageListAssignment)
   @JoinColumn({ name: 'assignment_id', referencedColumnName: 'assignment_id' })
   assignment?: PackageListAssignment;
+
+  // Hook para generar automáticamente el tracking_number
+  @BeforeInsert()
+  generateTrackingNumber() {
+    this.tracking_number = nanoid(15);
+  }
 }

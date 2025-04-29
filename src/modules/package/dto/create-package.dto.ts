@@ -1,4 +1,3 @@
-// dto/create-package.dto.ts
 import { IsInt, IsOptional } from 'class-validator';
 
 export class CreatePackageDto {
@@ -14,6 +13,7 @@ export class CreatePackageDto {
   @IsInt()
   width!: number;
 
+  @IsOptional()
   @IsInt()
   sender_id!: number;
 

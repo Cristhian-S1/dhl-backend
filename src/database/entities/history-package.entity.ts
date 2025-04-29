@@ -2,42 +2,41 @@ import { Column, Entity, ManyToOne, PrimaryColumn, JoinColumn } from 'typeorm';
 import { Package } from './package.entity';
 import { Route } from './route.entity';
 
-export enum PackageHistoryStatus {
-  RECIBIDO = 'Recibido',
-  EN_TRANSITO = 'En tránsito',
-  ENTREGADO = 'Entregado',
-  CANCELADO = 'Cancelado',
-}
-
 @Entity('History_Package')
 export class HistoryPackage {
   @PrimaryColumn({ type: 'int' })
   history_id!: number;
 
-  @PrimaryColumn({ type: 'int' })
-  package_id!: number;
+  @PrimaryColumn({ type: 'varchar', length: 25 })
+  tracking_number!: string;
 
-  @ManyToOne(() => Package)
-  @JoinColumn({ name: 'package_id' })
-  package!: Package;
-
-  @ManyToOne(() => Route)
-  @JoinColumn({ name: 'routes_id' })
-  route!: Route;
+  @Column()
+  routes_id!: number;
 
   @Column({ type: 'timestamp' })
   date!: Date;
 
   @Column({
     type: 'enum',
-    enum: PackageHistoryStatus,
-    default: PackageHistoryStatus.RECIBIDO,
+    enum: ['received', 'in transit', 'delivered', 'cancelled'],
+    default: 'received',
   })
-  status!: PackageHistoryStatus;
+  status!: string;
 
   @Column()
   description!: string;
 
   @Column({ nullable: true })
   partial_cost?: number;
+
+  @ManyToOne(() => Package)
+  @JoinColumn({
+    name: 'tracking_number',
+    referencedColumnName: 'tracking_number',
+  })
+  package!: Package;
+
+  @ManyToOne(() => Route)
+  @JoinColumn({ name: 'routes_id' })
+  route!: Route;
 }
