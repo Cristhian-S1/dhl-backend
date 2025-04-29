@@ -9,6 +9,7 @@ import {
 export class UpdateRoute {
   @ApiProperty({ example: 10, required: true })
   @IsNumber()
+  @IsPositive({ message: 'debe ser un mayor igual a 0' })
   @IsOptional()
   distance!: number;
 
@@ -53,6 +54,6 @@ export class UpdateRoute {
   @ApiProperty({ example: 5 })
   @IsNumber()
   @IsOptional()
-  @IsPositive()
+  @IsPositive({ message: 'debe ser un mayor igual a 0' })
   estimated_time!: number;
 }

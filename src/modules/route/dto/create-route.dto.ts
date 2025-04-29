@@ -1,5 +1,11 @@
 import { ApiProperty, ApiResponseProperty } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
+import {
+  IsIn,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+} from 'class-validator';
 import {
   Route,
   RouteStatus,
@@ -9,6 +15,7 @@ import {
 
 export class newRouteRequest {
   @ApiProperty({ example: 10, required: true })
+  @IsPositive({ message: 'debe ser un mayor igual a 0' })
   @IsNumber()
   @IsNotEmpty()
   distance!: number;
@@ -62,6 +69,7 @@ export class newRouteRequest {
 
   @ApiProperty({ example: 5 })
   @IsNumber()
+  @IsPositive({ message: 'debe ser un mayor igual a 0' })
   @IsNotEmpty()
   estimated_time!: number;
 }
