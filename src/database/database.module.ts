@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -8,7 +9,6 @@ import { join } from 'path';
     ConfigModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
         const db = configService.get('database');
         return {
@@ -21,8 +21,10 @@ import { join } from 'path';
           entities: [join(process.cwd(), 'dist/**/*.entity.{ts,js}')],
           synchronize: false, // Solo en desarrollo
           autoLoadEntities: true,
+          logging: true, //Crea las tablas
         };
       },
+      inject: [ConfigService],
     }),
   ],
 })

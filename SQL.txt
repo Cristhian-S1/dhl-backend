@@ -1,0 +1,2 @@
+DROP DATABASE adminnest;
+CREATE DATABASE adminnest;

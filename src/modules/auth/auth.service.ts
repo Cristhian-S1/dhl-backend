@@ -1,3 +1,5 @@
+/* eslint-disable prettier/prettier */
+
 import {
   ConflictException,
   Injectable,
@@ -50,15 +52,21 @@ export class AuthService {
     return user;
   }
 
-  async login(dto: LoginDto): Promise<{ access_token: string }> {
+  async login(dto: LoginDto): Promise<{access_token: string}> {
     const user = await this.validateUser(dto.email, dto.password);
-    if (!user) throw new UnauthorizedException('Credenciales inválidas');
 
-    const payload = { sub: user.user_id, role: user.role, email: user.email };
+    if (!user) {
+      throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    const payload = {
+      sub: user.user_id,
+      role: user.role,
+      email: user.email,
+    };
+
     const token = this.jwtService.sign(payload);
 
-    return {
-      access_token: token,
-    };
+    return {access_token: token};
   }
 }

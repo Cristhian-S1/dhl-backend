@@ -1,19 +1,39 @@
+/* eslint-disable prettier/prettier */
+import { ApiProperty } from '@nestjs/swagger';
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
 @Entity('Branches')
 export class Branch {
+  @ApiProperty({ example: 1, description: 'ID único de la sucursal' })
   @PrimaryGeneratedColumn({ type: 'int' })
   branches_id!: number;
 
+  @ApiProperty({
+    example: 'Av. Principal 123',
+    description: 'Dirección de la sucursal',
+  })
   @Column({ type: 'varchar', length: 255 })
   address!: string;
 
+  @ApiProperty({
+    example: 'Chile',
+    description: 'País de la sucursal',
+  })
   @Column({ type: 'varchar', length: 255 })
-  open_time!: string;
+  country!: string;
 
-  @Column({ type: 'varchar', length: 255 })
-  close_time!: string;
-
+  @ApiProperty({
+    example: 'Sucursal Central',
+    description: 'Nombre de la sucursal',
+  })
   @Column({ type: 'varchar', length: 255 })
   name!: string;
+
+  @ApiProperty({ example: '08:00', description: 'Hora de apertura (HH:MM)' })
+  @Column({ type: 'time' })
+  open_time!: string;
+
+  @ApiProperty({ example: '18:00', description: 'Hora de cierre (HH:MM)' })
+  @Column({ type: 'time' })
+  close_time!: string;
 }
