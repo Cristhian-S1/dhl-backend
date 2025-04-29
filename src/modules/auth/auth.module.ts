@@ -18,16 +18,13 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET'), // Asegúrate de que la clave sea 'JWT_SECRET'
+        secret: configService.get<string>('secret'), // Asegúrate de que la clave sea 'JWT_SECRET'
         signOptions: {
-          expiresIn: configService.get<string>('JWT_EXPIRES_IN'), // Asegúrate de que la clave sea 'JWT_EXPIRES_IN'
+          expiresIn: configService.get<string>('expiresIn'), // Asegúrate de que la clave sea 'JWT_EXPIRES_IN'
         },
       }),
     }),
-    TypeOrmModule.forFeature([User]),
-    ConfigModule.forRoot({
-      isGlobal: true, // Haciendo que las variables de entorno sean accesibles globalmente
-    }),
+    TypeOrmModule.forFeature([User])
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],

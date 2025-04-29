@@ -36,7 +36,7 @@ export class PackageController {
   @ApiResponse({ status: 403, description: 'Forbidden - Role mismatch' })
   create(@Body() dto: CreatePackageDto, @Req() req: Request) {
     const user = req.user as any;
-    return this.packageService.create({ ...dto, sender_id: user.userId });
+    return this.packageService.create({ ...dto, sender_id: user.user_id });
   }
 
   @Get()
@@ -49,7 +49,7 @@ export class PackageController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   getUserPackageHistory(@Req() req: Request) {
     const user = req.user as any;
-    return this.packageService.getUserPackageHistory(user.userId);
+    return this.packageService.getUserPackageHistory(user.user_id);
   }
 
   @Get('assignment/:id')

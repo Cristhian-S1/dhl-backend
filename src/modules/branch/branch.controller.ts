@@ -49,11 +49,8 @@ export class BranchController {
     description: 'Conflicto: ya existe una sucursal con estos datos',
   })
   create(
-    @Body() createBranchDto: CreateBranchDto,
-    @Req() createBranchDto2: Request,
+    @Body() createBranchDto: CreateBranchDto
   ) {
-    const user = createBranchDto2.user as any;
-    console.log(user);
     return this.branchService.create(createBranchDto);
   }
 
@@ -83,9 +80,8 @@ export class BranchController {
     status: 404,
     description: 'Sucursal no encontrada',
   })
-  findOne(@Req() req: Request) {
-    const user = req.user as any;
-    return this.branchService.findOne(user.user_id);
+  findOne(@Param('id') branch_id:number) {
+    return this.branchService.findOne(branch_id);
   }
 
   @Patch(':id') // Actualización parcial
@@ -106,9 +102,8 @@ export class BranchController {
     status: 409,
     description: 'Conflicto: datos duplicados',
   })
-  update(@Req() req: Request, @Body() updateBranchDto: UpdateBranchDto) {
-    const user = req.user as any;
-    return this.branchService.update(user.user_id, updateBranchDto);
+  update(@Param('id') branch_id:number , @Body() updateBranchDto: UpdateBranchDto) {
+    return this.branchService.update(branch_id, updateBranchDto);
   }
 
   @Delete(':id')
@@ -126,8 +121,7 @@ export class BranchController {
     status: 404,
     description: 'Sucursal no encontrada',
   })
-  remove(@Req() req: Request) {
-    const user = req.user as any;
-    return this.branchService.remove(user.user_id);
+  remove(@Param('id') branch_id:number) {
+    return this.branchService.remove(branch_id);
   }
 }

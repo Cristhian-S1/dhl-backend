@@ -59,7 +59,7 @@ export class BranchService {
     return branch;
   }
 
-  async update(id: number, updateBranchDto: UpdateBranchDto): Promise<Branch> {
+  async update(id: number, updateBranchDto: UpdateBranchDto): Promise<Branch | null> {
     // vaalidar si existe
     const existingBranch = await this.branchRepository.findOneBy({
       branches_id: id,
