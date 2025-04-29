@@ -27,23 +27,35 @@ export class UsersService {
     const couriers = await this.userRepo.find({
       where: { role: 'courier' },
     });
-  
-    // Excluir la contraseña de los objetos antes de devolverlos
     return couriers.map(({ password, ...courier }) => courier);
   }
   
   async findCourier(id: number) {
-    const courier = await this.userRepo.findOne({ where: { user_id: id } });
+    const courier = await this.userRepo.findOne({
+      where: {
+        user_id: id,
+        role: 'courier', 
+      },
+    });
+  
     if (!courier) {
-      throw new NotFoundException(`Repartidor con ID ${id} no encontrado`);
+      throw new NotFoundException(`Repartidor con ID ${id} no encontrado o no es un repartidor`);
     }
+  
     return courier;
   }
+  
 
   async updateCourier(id: number, dto: UpdateCourierDto) {
-    const user = await this.userRepo.findOneBy({ user_id: id });
+    const user = await this.userRepo.findOne({
+      where: {
+        user_id: id,
+        role: 'courier', 
+      },
+    });
+    
     if (!user) {
-      throw new NotFoundException(`Repartidor con ID ${id} no encontrado`);
+      throw new NotFoundException(`Repartidor con ID ${id} no encontrado o no es un repartidor`);
     }
 
     const isDataChanged = this.checkIfDataChanged(user, dto);
@@ -64,9 +76,21 @@ export class UsersService {
   }
 
   async deleteCourier(id: number) {
+    const courier = await this.userRepo.findOne({
+      where: {
+        user_id: id,
+        role: 'courier',
+      },
+    });
+  
+    if (!courier) {
+      throw new NotFoundException(`Repartidor con ID ${id} no encontrado o no es un repartidor`);
+    }
+  
     await this.userRepo.delete(id);
     return { deleted: true };
   }
+  
 
   private checkIfDataChanged(user: User, dto: UpdateCourierDto): boolean {
     let isChanged = false;
