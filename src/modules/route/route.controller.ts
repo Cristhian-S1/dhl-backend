@@ -10,11 +10,11 @@ import {
   ValidationPipe,
   UsePipes,
   UseGuards,
-  Req,
 } from '@nestjs/common';
 import { RouteService } from './route.service';
 import { newRouteRequest } from './dto/create-route.dto';
 import {
+  ApiBearerAuth,
   ApiExtraModels,
   ApiOperation,
   ApiResponse,
@@ -24,10 +24,11 @@ import { UpdateRoute } from './dto/updateRoute.dto';
 import { Route } from 'src/database/entities/route.entity';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
-import { Request } from 'express';
 import { Roles } from 'src/common/decorators/roles.decorator';
+
 @ApiExtraModels(newRouteRequest, UpdateRoute)
 @ApiTags('routes')
+@ApiBearerAuth()
 @Controller('route')
 export class RouteController {
   constructor(private readonly routeService: RouteService) {}
@@ -47,7 +48,7 @@ export class RouteController {
     status: 409,
     description: 'Ya existe una ruta con la misma informacion',
   })
-  async createRoute(@Body() newRouteDto: newRouteRequest, @Req() req: Request) {
+  async createRoute(@Body() newRouteDto: newRouteRequest) {
     return this.routeService.createRoute(newRouteDto);
   }
 
@@ -93,7 +94,7 @@ export class RouteController {
     description: ' route selecte deleted',
     type: Route,
   })
-  async deleteRoute(@Param('id') id) {
+  async deleteRoute(@Param('id') id:number) {
     return this.routeService.deleteRoute(id);
   }
 }
