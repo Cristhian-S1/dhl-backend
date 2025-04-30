@@ -3,18 +3,21 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import * as dotenv from 'dotenv';
+
+dotenv.config(); 
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.useGlobalPipes(
     new ValidationPipe({
-      transform: true, // Necesario para conversión de tipos
+      transform: true, 
       transformOptions: {
-        enableImplicitConversion: true, // Complementa la conversión
+        enableImplicitConversion: true, 
       },
-      whitelist: true, // Recomendado para seguridad
-      forbidNonWhitelisted: true, // Recomendado para validación estricta
+      whitelist: true, 
+      forbidNonWhitelisted: true,
     }),
   );
 
