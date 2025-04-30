@@ -8,7 +8,9 @@ import { PackageListAssignment } from 'src/database/entities/package-assignment.
 import { Branch } from 'src/database/entities/branch.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Package, User, PackageListAssignment,Branch])],
+  imports: [
+    TypeOrmModule.forFeature([Package, User, PackageListAssignment, Branch]),
+  ],
   controllers: [PackageController],
   providers: [PackageService],
 })

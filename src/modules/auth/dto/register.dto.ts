@@ -1,7 +1,12 @@
-/* eslint-disable prettier/prettier */
-
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, MinLength, IsOptional, IsIn, IsPhoneNumber } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  MinLength,
+  IsOptional,
+  IsIn,
+  IsPhoneNumber,
+} from 'class-validator';
 
 export class RegisterDto {
   @ApiProperty({
@@ -13,7 +18,8 @@ export class RegisterDto {
   email!: string;
 
   @ApiProperty({
-    description: 'La contraseña del usuario. Debe ser al menos de 6 caracteres.',
+    description:
+      'La contraseña del usuario. Debe ser al menos de 6 caracteres.',
     example: '12345678',
     type: String,
   })

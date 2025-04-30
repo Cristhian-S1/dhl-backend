@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import {
   Controller,
   Get,
@@ -48,9 +47,7 @@ export class BranchController {
     status: 409,
     description: 'Conflicto: ya existe una sucursal con estos datos',
   })
-  create(
-    @Body() createBranchDto: CreateBranchDto
-  ) {
+  create(@Body() createBranchDto: CreateBranchDto) {
     return this.branchService.create(createBranchDto);
   }
 
@@ -80,7 +77,7 @@ export class BranchController {
     status: 404,
     description: 'Sucursal no encontrada',
   })
-  findOne(@Param('id') branch_id:number) {
+  findOne(@Param('id') branch_id: number) {
     return this.branchService.findOne(branch_id);
   }
 
@@ -102,7 +99,10 @@ export class BranchController {
     status: 409,
     description: 'Conflicto: datos duplicados',
   })
-  update(@Param('id') branch_id:number , @Body() updateBranchDto: UpdateBranchDto) {
+  update(
+    @Param('id') branch_id: number,
+    @Body() updateBranchDto: UpdateBranchDto,
+  ) {
     return this.branchService.update(branch_id, updateBranchDto);
   }
 
@@ -121,7 +121,7 @@ export class BranchController {
     status: 404,
     description: 'Sucursal no encontrada',
   })
-  remove(@Param('id') branch_id:number) {
+  remove(@Param('id') branch_id: number) {
     return this.branchService.remove(branch_id);
   }
 }

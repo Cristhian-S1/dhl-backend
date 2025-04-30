@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -11,7 +10,15 @@ import { RouteModule } from './modules/route/route.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
-  imports: [DatabaseModule, ConfigModule, AuthModule, PackageModule, BranchModule, RouteModule, UsersModule],
+  imports: [
+    DatabaseModule,
+    ConfigModule,
+    AuthModule,
+    PackageModule,
+    BranchModule,
+    RouteModule,
+    UsersModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

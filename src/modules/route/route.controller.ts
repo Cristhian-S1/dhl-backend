@@ -94,7 +94,7 @@ export class RouteController {
     description: ' route selecte deleted',
     type: Route,
   })
-  async deleteRoute(@Param('id') id:number) {
+  async deleteRoute(@Param('id') id: number) {
     return this.routeService.deleteRoute(id);
   }
 }

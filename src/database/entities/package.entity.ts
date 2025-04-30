@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import {
   Entity,
   PrimaryColumn,
@@ -21,15 +20,15 @@ export class Package {
   @Column({ type: 'int' })
   @IsPositive()
   weight!: number;
-  
+
   @Column({ type: 'int' })
   @IsPositive()
   height!: number;
-  
+
   @Column({ type: 'int' })
   @IsPositive()
   length!: number;
-  
+
   @Column({ type: 'int' })
   @IsPositive()
   width!: number;
@@ -75,5 +74,4 @@ export class Package {
   generateTrackingNumber() {
     this.tracking_number = nanoid(15);
   }
-
 }

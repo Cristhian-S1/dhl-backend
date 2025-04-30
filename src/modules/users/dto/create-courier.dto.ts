@@ -1,32 +1,32 @@
-/* eslint-disable prettier/prettier */
-import { ApiProperty } from '@nestjs/swagger'; 
-import { IsEmail, IsString, MinLength, IsPhoneNumber} from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsString, MinLength, IsPhoneNumber } from 'class-validator';
 
 export class CreateCourierDto {
   @ApiProperty({
     description: 'El email del repartidor, debe ser único y válido',
-    example: 'mario.gomez@deliveries.com',  
+    example: 'mario.gomez@deliveries.com',
   })
   @IsEmail()
   email!: string;
 
   @ApiProperty({
     description: 'El primer nombre del repartidor',
-    example: 'Mario',  
+    example: 'Mario',
   })
   @IsString()
   firstName!: string;
 
   @ApiProperty({
     description: 'El apellido del repartidor',
-    example: 'Gómez', 
+    example: 'Gómez',
   })
   @IsString()
   lastName!: string;
 
   @ApiProperty({
-    description: 'La contraseña del repartidor, debe tener al menos 6 caracteres',
-    example: 'strongPassword123',  
+    description:
+      'La contraseña del repartidor, debe tener al menos 6 caracteres',
+    example: 'strongPassword123',
   })
   @IsString()
   @MinLength(6)
@@ -34,9 +34,8 @@ export class CreateCourierDto {
 
   @ApiProperty({
     description: 'El número de teléfono del repartidor',
-    example: '+9876543210',  
+    example: '+9876543210',
   })
-
   @IsPhoneNumber()
   @IsString()
   phone!: string;

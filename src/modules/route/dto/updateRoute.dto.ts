@@ -1,6 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsNumber, IsOptional, IsPositive } from 'class-validator';
-import { TRAFFIC_PATTERNS, WEATHER_CONDITIONS, ROUTE_STATUSES } from 'src/common/constants/route.enums';
+import {
+  TRAFFIC_PATTERNS,
+  WEATHER_CONDITIONS,
+  ROUTE_STATUSES,
+} from 'src/common/constants/route.enums';
 
 export class UpdateRoute {
   @ApiProperty({ example: 10 })
@@ -23,7 +27,7 @@ export class UpdateRoute {
   @IsOptional()
   weather_condition!: string;
 
-  @ApiProperty({ examples: ROUTE_STATUSES})
+  @ApiProperty({ examples: ROUTE_STATUSES })
   @IsIn(ROUTE_STATUSES, {
     message: 'El valor status no es válido',
   })

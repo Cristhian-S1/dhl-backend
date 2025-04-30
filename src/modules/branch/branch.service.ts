@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import {
   BadRequestException,
   ConflictException,
@@ -59,7 +58,10 @@ export class BranchService {
     return branch;
   }
 
-  async update(id: number, updateBranchDto: UpdateBranchDto): Promise<Branch | null> {
+  async update(
+    id: number,
+    updateBranchDto: UpdateBranchDto,
+  ): Promise<Branch | null> {
     // vaalidar si existe
     const existingBranch = await this.branchRepository.findOneBy({
       branches_id: id,

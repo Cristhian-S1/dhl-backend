@@ -1,5 +1,3 @@
-/* eslint-disable prettier/prettier */
-
 import {
   ConflictException,
   Injectable,
@@ -52,7 +50,7 @@ export class AuthService {
     return user;
   }
 
-  async login(dto: LoginDto): Promise<{access_token: string}> {
+  async login(dto: LoginDto): Promise<{ access_token: string }> {
     const user = await this.validateUser(dto.email, dto.password);
 
     if (!user) {
@@ -67,7 +65,6 @@ export class AuthService {
 
     const token = this.jwtService.sign(payload);
 
-    return {access_token: token};
+    return { access_token: token };
   }
-  
 }

@@ -124,11 +124,11 @@ export class RouteService {
       where: { routes_id: id },
       relations: ['startBranch', 'endBranch'],
     });
-  
+
     if (!route) {
       throw new HttpException('La ruta no existe', HttpStatus.BAD_REQUEST);
     }
-  
+
     // Si se proporcionan ambos, validamos que sean diferentes
     if (
       updateRoute.startBranch !== undefined &&
@@ -140,7 +140,7 @@ export class RouteService {
         HttpStatus.BAD_REQUEST,
       );
     }
-  
+
     // Validar conflicto con otra ruta solo si se entregan ambos
     if (
       updateRoute.startBranch !== undefined &&
@@ -159,7 +159,7 @@ export class RouteService {
         )
         .andWhere('route.routes_id != :id', { id })
         .getOne();
-  
+
       if (conflictingRoute) {
         throw new HttpException(
           'Ya existe una ruta entre esas dos sucursales',
@@ -167,7 +167,7 @@ export class RouteService {
         );
       }
     }
-  
+
     // Actualizar startBranch si viene
     if (updateRoute.startBranch !== undefined) {
       const newStartBranch = await this.BranchRepo.findOne({
@@ -178,7 +178,7 @@ export class RouteService {
       }
       route.startBranch = newStartBranch;
     }
-  
+
     // Actualizar endBranch si viene
     if (updateRoute.endBranch !== undefined) {
       const newEndBranch = await this.BranchRepo.findOne({
@@ -189,23 +189,25 @@ export class RouteService {
       }
       route.endBranch = newEndBranch;
     }
-  
+
     // Actualizar campos primitivos solo si vienen
-    if (updateRoute.distance !== undefined) route.distance = updateRoute.distance;
-    if (updateRoute.traffic_pattern !== undefined) route.traffic_pattern = updateRoute.traffic_pattern;
-    if (updateRoute.weather_condition !== undefined) route.weather_condition = updateRoute.weather_condition;
+    if (updateRoute.distance !== undefined)
+      route.distance = updateRoute.distance;
+    if (updateRoute.traffic_pattern !== undefined)
+      route.traffic_pattern = updateRoute.traffic_pattern;
+    if (updateRoute.weather_condition !== undefined)
+      route.weather_condition = updateRoute.weather_condition;
     if (updateRoute.status !== undefined) route.status = updateRoute.status;
-    if (updateRoute.estimated_time !== undefined) route.estimated_time = updateRoute.estimated_time;
-  
+    if (updateRoute.estimated_time !== undefined)
+      route.estimated_time = updateRoute.estimated_time;
+
     await this.routeRepo.save(route);
-  
+
     return this.routeRepo.findOne({
       where: { routes_id: id },
       relations: ['startBranch', 'endBranch'],
     });
   }
-  
-  
 
   async deleteRoute(id: number) {
     const findRoute = await this.routeRepo.findOne({

@@ -25,46 +25,44 @@ export class PackageService {
   ) {}
 
   async create(dto: CreatePackageDto): Promise<Package> {
-    console.log(dto);
-  
-    // Validar que el remitente y receptor no sean iguales
     if (dto.sender_id === dto.receiveuser_id) {
-      throw new BadRequestException('El remitente y el receptor no pueden ser el mismo usuario.');
+      throw new BadRequestException(
+        'El remitente y el receptor no pueden ser el mismo usuario.',
+      );
     }
-  
-    // Validar que el receptor exista y sea cliente
+
     const receiver = await this.userRepo.findOne({
       where: { user_id: dto.receiveuser_id },
     });
-  
+
     if (!receiver) {
       throw new BadRequestException('El usuario receptor no existe.');
     }
-  
+
     if (receiver.role !== 'client') {
-      throw new BadRequestException('Solo los usuarios con rol CLIENT pueden recibir paquetes.');
+      throw new BadRequestException(
+        'Solo los usuarios con rol CLIENT pueden recibir paquetes.',
+      );
     }
-  
-    // Validar que la sucursal de origen exista
+
     const originBranch = await this.branchRepo.findOne({
       where: { branches_id: dto.startsbranches_id },
     });
-  
+
     if (!originBranch) {
       throw new BadRequestException('La sucursal de origen no existe.');
     }
-  
-    // Validar que la sucursal de destino exista
+
     const destinationBranch = await this.branchRepo.findOne({
       where: { branches_id: dto.endbranches_id },
     });
-  
+
     if (!destinationBranch) {
       throw new BadRequestException('La sucursal de destino no existe.');
     }
 
     const pkg = this.packageRepo.create(dto);
-  
+
     try {
       return await this.packageRepo.save(pkg);
     } catch (err) {
@@ -72,8 +70,6 @@ export class PackageService {
       throw new BadRequestException('Error al crear el paquete.');
     }
   }
-  
-  
 
   async getUserPackageHistory(userId: number): Promise<Package[]> {
     return this.packageRepo.find({
@@ -108,7 +104,6 @@ export class PackageService {
     trackingNumber: string,
     assignmentId: number | null,
   ): Promise<Package> {
-    // 1. Buscar el paquete por tracking number
     const pkg = await this.packageRepo.findOne({
       where: { tracking_number: trackingNumber },
     });
@@ -119,7 +114,6 @@ export class PackageService {
       );
     }
 
-    // 2. Si assignmentId viene, validar que exista
     if (assignmentId !== null) {
       const assignment = await this.assignmentRepo.findOne({
         where: { assignment_id: assignmentId },
@@ -132,9 +126,6 @@ export class PackageService {
       }
     }
 
-    // 3. Actualizar y guardar
-    console.log(assignmentId);
-    
     pkg.assignment_id = assignmentId;
 
     try {

@@ -76,20 +76,22 @@ export class PackageController {
   }
 
   @Patch(':id/assign')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('admin')
-@ApiOperation({
-  summary: 'Assign or unassign a package from an assignment (nullable)',
-})
-@ApiResponse({
-  status: 200,
-  description: 'Package assignment updated or removed',
-})
-updateAssignmentNullable(
-  @Param('id') trackingNumber: string,
-  @Body() updateAssignmentDto: UpdateAssignmentDto, // Aquí usas el DTO
-) {
-  return this.packageService.updateAssignment(trackingNumber, updateAssignmentDto.assignment_id ?? null);
-}
-
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @ApiOperation({
+    summary: 'Assign or unassign a package from an assignment (nullable)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Package assignment updated or removed',
+  })
+  updateAssignmentNullable(
+    @Param('id') trackingNumber: string,
+    @Body() updateAssignmentDto: UpdateAssignmentDto, // Aquí usas el DTO
+  ) {
+    return this.packageService.updateAssignment(
+      trackingNumber,
+      updateAssignmentDto.assignment_id ?? null,
+    );
+  }
 }
