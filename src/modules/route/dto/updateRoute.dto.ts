@@ -41,14 +41,14 @@ export class UpdateRoute {
 
   @ApiProperty({ example: "Sucursal con id '1' " })
   @IsNumber()
-  @IsOptional()
   @IsPositive()
+  @IsOptional()
   startBranch!: number;
 
   @ApiProperty({ example: "Sucursal con id '2' " })
   @IsNumber()
-  @IsOptional()
   @IsPositive()
+  @IsOptional()
   endBranch!: number;
 
   @ApiProperty({ example: 5 })
