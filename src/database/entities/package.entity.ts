@@ -11,6 +11,7 @@ import { nanoid } from 'nanoid';
 import { User } from './user.entity';
 import { Branch } from './branch.entity';
 import { PackageListAssignment } from './package-assignment.entity';
+import { IsPositive } from 'class-validator';
 
 @Entity('Package')
 export class Package {
@@ -18,15 +19,19 @@ export class Package {
   tracking_number!: string;
 
   @Column({ type: 'int' })
+  @IsPositive()
   weight!: number;
-
+  
   @Column({ type: 'int' })
+  @IsPositive()
   height!: number;
-
+  
   @Column({ type: 'int' })
+  @IsPositive()
   length!: number;
-
+  
   @Column({ type: 'int' })
+  @IsPositive()
   width!: number;
 
   @Column()
@@ -70,4 +75,5 @@ export class Package {
   generateTrackingNumber() {
     this.tracking_number = nanoid(15);
   }
+
 }

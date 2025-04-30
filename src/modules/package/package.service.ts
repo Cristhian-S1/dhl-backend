@@ -9,6 +9,7 @@ import { Package } from 'src/database/entities/package.entity';
 import { IsNull, Repository } from 'typeorm';
 import { User } from 'src/database/entities/user.entity';
 import { PackageListAssignment } from 'src/database/entities/package-assignment.entity';
+import { Branch } from 'src/database/entities/branch.entity';
 
 @Injectable()
 export class PackageService {
@@ -19,33 +20,60 @@ export class PackageService {
     private userRepo: Repository<User>,
     @InjectRepository(PackageListAssignment)
     private assignmentRepo: Repository<PackageListAssignment>,
+    @InjectRepository(Branch)
+    private branchRepo: Repository<Branch>,
   ) {}
 
   async create(dto: CreatePackageDto): Promise<Package> {
-    // Verificar que el usuario receptor exista y sea 'client'
+    console.log(dto);
+  
+    // Validar que el remitente y receptor no sean iguales
+    if (dto.sender_id === dto.receiveuser_id) {
+      throw new BadRequestException('El remitente y el receptor no pueden ser el mismo usuario.');
+    }
+  
+    // Validar que el receptor exista y sea cliente
     const receiver = await this.userRepo.findOne({
       where: { user_id: dto.receiveuser_id },
     });
-
+  
     if (!receiver) {
       throw new BadRequestException('El usuario receptor no existe.');
     }
-
+  
     if (receiver.role !== 'client') {
-      throw new BadRequestException(
-        'Solo los usuarios con rol CLIENT pueden recibir paquetes.',
-      );
+      throw new BadRequestException('Solo los usuarios con rol CLIENT pueden recibir paquetes.');
+    }
+  
+    // Validar que la sucursal de origen exista
+    const originBranch = await this.branchRepo.findOne({
+      where: { branches_id: dto.startsbranches_id },
+    });
+  
+    if (!originBranch) {
+      throw new BadRequestException('La sucursal de origen no existe.');
+    }
+  
+    // Validar que la sucursal de destino exista
+    const destinationBranch = await this.branchRepo.findOne({
+      where: { branches_id: dto.endbranches_id },
+    });
+  
+    if (!destinationBranch) {
+      throw new BadRequestException('La sucursal de destino no existe.');
     }
 
-    // Crear el paquete normalmente
     const pkg = this.packageRepo.create(dto);
-
+  
     try {
       return await this.packageRepo.save(pkg);
-    } catch {
+    } catch (err) {
+      console.error(err);
       throw new BadRequestException('Error al crear el paquete.');
     }
   }
+  
+  
 
   async getUserPackageHistory(userId: number): Promise<Package[]> {
     return this.packageRepo.find({
@@ -105,6 +133,8 @@ export class PackageService {
     }
 
     // 3. Actualizar y guardar
+    console.log(assignmentId);
+    
     pkg.assignment_id = assignmentId;
 
     try {

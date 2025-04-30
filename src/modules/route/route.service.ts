@@ -92,6 +92,7 @@ export class RouteService {
       estimated_time: newRouteDto.estimated_time,
       traffic_pattern: newRouteDto.traffic_pattern,
       weather_condition: newRouteDto.weather_condition,
+      status: newRouteDto.status,
       startBranch: startBranch,
       endBranch: endBranch,
     });

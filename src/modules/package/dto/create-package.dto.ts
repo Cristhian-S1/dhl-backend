@@ -1,16 +1,20 @@
-import { IsInt, IsOptional } from 'class-validator';
+import { IsInt, IsOptional, IsPositive } from 'class-validator';
 
 export class CreatePackageDto {
   @IsInt()
+  @IsPositive({ message: 'El peso debe ser un número positivo.' })
   weight!: number;
 
   @IsInt()
+  @IsPositive({ message: 'La altura debe ser un número positivo.' })
   height!: number;
 
   @IsInt()
+  @IsPositive({ message: 'La longitud debe ser un número positivo.' })
   length!: number;
 
   @IsInt()
+  @IsPositive({ message: 'El ancho debe ser un número positivo.' })
   width!: number;
 
   @IsOptional()

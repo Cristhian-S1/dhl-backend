@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -7,6 +6,12 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Branch } from './branch.entity';
+
+import {
+  TRAFFIC_PATTERNS,
+  WEATHER_CONDITIONS,
+  ROUTE_STATUSES,
+} from '../../common/constants/route.enums';
 
 @Entity('Routes')
 export class Route {
@@ -18,22 +23,22 @@ export class Route {
 
   @Column({
     type: 'enum',
-    enum: ['ligero', 'moderado', 'pesado', 'detenido'],
-    default: 'Ligero',
+    enum: TRAFFIC_PATTERNS,
+    default: TRAFFIC_PATTERNS[0],
   })
   traffic_pattern!: string;
 
   @Column({
     type: 'enum',
-    enum: ['soleado', 'nublado', 'lluvioso', 'tormenta', 'niebla', 'viento'],
-    default: 'soleado',
+    enum: WEATHER_CONDITIONS,
+    default: WEATHER_CONDITIONS[0],
   })
   weather_condition!: string;
 
   @Column({
     type: 'enum',
-    enum: ['activa','inactiva','en mantenimiento','bloqueada','planificada',],
-    default: 'Activa',
+    enum: ROUTE_STATUSES,
+    default: ROUTE_STATUSES[0],
   })
   status?: string;
 

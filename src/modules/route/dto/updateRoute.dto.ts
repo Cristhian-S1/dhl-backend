@@ -1,51 +1,42 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNumber, IsOptional, IsPositive } from 'class-validator';
-import {
-  RouteStatus,
-  TrafficPattern,
-  WeatherCondition,
-} from 'src/database/entities/route.entity';
+import { IsIn, IsNumber, IsOptional, IsPositive } from 'class-validator';
+import { TRAFFIC_PATTERNS, WEATHER_CONDITIONS, ROUTE_STATUSES } from 'src/common/constants/route.enums';
 
 export class UpdateRoute {
-  @ApiProperty({ example: 10, required: true })
+  @ApiProperty({ example: 10 })
   @IsNumber()
   @IsPositive({ message: 'debe ser un mayor igual a 0' })
   @IsOptional()
   distance!: number;
 
-  @ApiProperty({
-    examples: ['Ligero', 'moderado', 'Pesado', 'Detenido', 'empty'],
-  })
-  @IsEnum(TrafficPattern, {
-    message:
-      'El valor traffic_pattern no se encuentra dentro de los valores esperados',
+  @ApiProperty({ examples: TRAFFIC_PATTERNS })
+  @IsIn(TRAFFIC_PATTERNS, {
+    message: 'El valor traffic_pattern no es válido',
   })
   @IsOptional()
-  traffic_pattern!: TrafficPattern;
+  traffic_pattern!: string;
 
-  @ApiProperty({
-    example: ['Soleado, Nublado, Lluvioso, Tormenta, Niebla, Viente'],
-  })
-  @IsEnum(WeatherCondition, {
-    message:
-      'El valor weather_condition no se encuentra dentro de los valores esperados',
+  @ApiProperty({ examples: WEATHER_CONDITIONS })
+  @IsIn(WEATHER_CONDITIONS, {
+    message: 'El valor weather_condition no es válido',
   })
   @IsOptional()
-  weather_condition!: WeatherCondition;
+  weather_condition!: string;
 
-  @IsEnum(RouteStatus, {
-    message: 'El valor status no se encuentra dentro de los valores esperados',
+  @ApiProperty({ examples: ROUTE_STATUSES})
+  @IsIn(ROUTE_STATUSES, {
+    message: 'El valor status no es válido',
   })
   @IsOptional()
-  status!: RouteStatus;
+  status!: string;
 
-  @ApiProperty({ example: "Sucursal con id '1' " })
+  @ApiProperty({ example: 1 })
   @IsNumber()
   @IsPositive()
   @IsOptional()
   startBranch!: number;
 
-  @ApiProperty({ example: "Sucursal con id '2' " })
+  @ApiProperty({ example: 2 })
   @IsNumber()
   @IsPositive()
   @IsOptional()

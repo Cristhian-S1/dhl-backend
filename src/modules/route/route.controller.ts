@@ -27,7 +27,7 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 
 @ApiExtraModels(newRouteRequest, UpdateRoute)
-@ApiTags('routes')
+@ApiTags('Routes')
 @ApiBearerAuth()
 @Controller('route')
 export class RouteController {
