@@ -42,22 +42,30 @@ export class Route {
 
   @Column({
     type: 'enum',
-    enum: TrafficPattern,
+    enum: ['Ligero', 'moderado', 'Pesado', 'Detenido'],
+    default: 'Ligero',
   })
-  traffic_pattern!: TrafficPattern;
+  traffic_pattern!: string;
 
   @Column({
     type: 'enum',
-    enum: WeatherCondition,
+    enum: ['Soleado', 'Nublado', 'Lluvioso', 'Tormenta', 'Niebla', 'Viento'],
+    default: 'Soleado',
   })
-  weather_condition!: WeatherCondition;
+  weather_condition!: string;
 
   @Column({
     type: 'enum',
-    enum: RouteStatus,
-    default: RouteStatus.ACTIVA,
+    enum: [
+      'Activa',
+      'Inactiva',
+      'En mantenimiento',
+      'Bloqueada',
+      'Planificada',
+    ],
+    default: 'Activa',
   })
-  status!: RouteStatus;
+  status?: string;
 
   @ManyToOne(() => Branch)
   @JoinColumn({ name: 'branches_id' })

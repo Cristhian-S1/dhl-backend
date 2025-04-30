@@ -7,9 +7,10 @@ import { ConfigModule } from './config/config.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { PackageModule } from './modules/package/package.module';
 import { BranchModule } from './modules/branch/branch.module';
+import { RouteModule } from './modules/route/route.module';
 
 @Module({
-  imports: [DatabaseModule, ConfigModule, AuthModule, PackageModule, BranchModule],
+  imports: [DatabaseModule, ConfigModule, AuthModule, PackageModule, BranchModule, RouteModule],
   controllers: [AppController],
   providers: [AppService],
 })
