@@ -8,30 +8,6 @@ import {
 } from 'typeorm';
 import { Branch } from './branch.entity';
 
-export enum RouteStatus {
-  ACTIVA = 'Activa',
-  INACTIVA = 'Inactiva',
-  EN_MANTENIMIENTO = 'En mantenimiento',
-  BLOQUEADA = 'Bloqueada',
-  PLANIFICADA = 'Planificada',
-}
-
-export enum WeatherCondition {
-  SOLEADO = 'Soleado',
-  NUBLADO = 'Nublado',
-  LLUVIOSO = 'Lluvioso',
-  TORMENTA = 'Tormenta',
-  NIEBLA = 'Niebla',
-  VIENTO = 'Viento',
-}
-
-export enum TrafficPattern {
-  LIGERO = 'Ligero',
-  MODERADO = 'Moderado',
-  PESADO = 'Pesado',
-  DETENIDO = 'Detenido',
-}
-
 @Entity('Routes')
 export class Route {
   @PrimaryGeneratedColumn({ type: 'int' })
@@ -42,27 +18,21 @@ export class Route {
 
   @Column({
     type: 'enum',
-    enum: ['Ligero', 'moderado', 'Pesado', 'Detenido'],
+    enum: ['ligero', 'moderado', 'pesado', 'detenido'],
     default: 'Ligero',
   })
   traffic_pattern!: string;
 
   @Column({
     type: 'enum',
-    enum: ['Soleado', 'Nublado', 'Lluvioso', 'Tormenta', 'Niebla', 'Viento'],
-    default: 'Soleado',
+    enum: ['soleado', 'nublado', 'lluvioso', 'tormenta', 'niebla', 'viento'],
+    default: 'soleado',
   })
   weather_condition!: string;
 
   @Column({
     type: 'enum',
-    enum: [
-      'Activa',
-      'Inactiva',
-      'En mantenimiento',
-      'Bloqueada',
-      'Planificada',
-    ],
+    enum: ['activa','inactiva','en mantenimiento','bloqueada','planificada',],
     default: 'Activa',
   })
   status?: string;
