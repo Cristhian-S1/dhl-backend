@@ -23,7 +23,7 @@ export class AuthService {
     const userExists = await this.userRepo.findOne({
       where: { email: dto.email },
     });
-    if (userExists) {
+    if (userExists && userExists.isActive) {
       throw new ConflictException('El email ya está en uso');
     }
 
@@ -40,6 +40,7 @@ export class AuthService {
       .createQueryBuilder('user')
       .addSelect('user.password')
       .where('user.email = :email', { email })
+      .andWhere('user.isActive = true')
       .getOne();
 
     if (!user) return null;

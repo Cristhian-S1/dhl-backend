@@ -1,6 +1,6 @@
 import { Column, Entity, ManyToOne, PrimaryColumn, JoinColumn } from 'typeorm';
 import { Package } from './package.entity';
-import { Route } from './route.entity';
+import { Branch } from './branch.entity';
 
 @Entity('History_Package')
 export class HistoryPackage {
@@ -10,8 +10,8 @@ export class HistoryPackage {
   @PrimaryColumn({ type: 'varchar', length: 25 })
   tracking_number!: string;
 
-  @Column()
-  routes_id!: number;
+  @Column({ type: 'int' })
+  branches_id!: number;
 
   @Column({ type: 'timestamp' })
   date!: Date;
@@ -36,7 +36,7 @@ export class HistoryPackage {
   })
   package!: Package;
 
-  @ManyToOne(() => Route)
-  @JoinColumn({ name: 'routes_id' })
-  route!: Route;
+  @ManyToOne(() => Branch)
+  @JoinColumn({ name: 'branches_id' })
+  branch!: Branch;
 }

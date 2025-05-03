@@ -1,32 +1,31 @@
-import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
-import { User } from './user.entity';
-import { DeliveryVans } from './delivery-van.entity';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
+import { PackageListAssignment } from './package-assignment.entity';
 
 @Entity('Journeys')
 export class Journeys {
-  @PrimaryColumn({ type: 'int' })
+  @PrimaryGeneratedColumn({ type: 'int' })
   journeys_id!: number;
 
-  @PrimaryColumn({ type: 'int' })
-  couriers_id!: number;
+  @Column({ type: 'timestamp' })
+  start_time!: Date;
 
-  @Column({ type: 'int' })
-  start_time!: number;
+  @Column({
+    type: 'enum',
+    enum: ['en progreso', 'terminado'],
+    default: 'en progreso',
+  })
+  status!: 'en progreso' | 'terminado';
 
-  @Column({ type: 'int' })
-  status!: number;
+  @Column({ type: 'timestamp', nullable: true })
+  end_time?: Date;
 
-  @Column({ type: 'int', nullable: true })
-  end_time?: number;
-
-  @Column({ type: 'int' })
-  van_id!: number;
-
-  @ManyToOne(() => User)
-  @JoinColumn({ name: 'couriers_id' })
-  courier!: User;
-
-  @ManyToOne(() => DeliveryVans)
-  @JoinColumn({ name: 'van_id' })
-  van!: DeliveryVans;
+  @ManyToOne(() => PackageListAssignment)
+  @JoinColumn({ name: 'assignment_id' })
+  assignment!: PackageListAssignment;
 }

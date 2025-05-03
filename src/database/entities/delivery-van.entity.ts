@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
+import { Branch } from './branch.entity';
 
 @Entity('Delivery_vans')
 export class DeliveryVans {
@@ -13,4 +20,17 @@ export class DeliveryVans {
 
   @Column({ type: 'int' })
   volume_capacity_m3!: number;
+
+  @Column({ type: 'boolean', default: true })
+  isActive!: boolean;
+
+  @Column({ type: 'boolean', default: false })
+  isInUse!: boolean; // Indica si la van está en uso
+
+  @Column({ type: 'int' })
+  branches_id!: number;
+
+  @ManyToOne(() => Branch)
+  @JoinColumn({ name: 'branches_id' })
+  branch!: Branch;
 }

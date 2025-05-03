@@ -39,9 +39,6 @@ export class Notification {
   package!: Package;
 
   @ManyToOne(() => Journeys)
-  @JoinColumn([
-    { name: 'journeys_id', referencedColumnName: 'journeys_id' },
-    { name: 'user_id', referencedColumnName: 'couriers_id' },
-  ])
+  @JoinColumn({ name: 'journeys_id' })
   journey!: Journeys;
 }

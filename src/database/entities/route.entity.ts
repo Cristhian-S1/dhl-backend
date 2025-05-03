@@ -52,4 +52,7 @@ export class Route {
 
   @Column({ nullable: true, type: 'int' })
   estimated_time!: number;
+
+  @Column({ type: 'boolean', default: true })
+  isActive!: boolean;
 }

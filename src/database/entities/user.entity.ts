@@ -5,7 +5,7 @@ export class User {
   @PrimaryGeneratedColumn({ type: 'int' })
   user_id!: number;
 
-  @Column({ type: 'varchar', length: 100, unique: true })
+  @Column({ type: 'varchar', length: 100 })
   email!: string;
 
   @Column({ type: 'varchar', length: 50 })
@@ -26,4 +26,7 @@ export class User {
 
   @Column({ type: 'varchar', length: 20 })
   phone!: string;
+
+  @Column({ type: 'boolean', default: true })
+  isActive!: boolean;
 }

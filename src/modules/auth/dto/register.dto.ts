@@ -43,11 +43,16 @@ export class RegisterDto {
   @IsNotEmpty()
   lastName!: string;
 
+  @ApiProperty({
+    description: 'El número de teléfono del usuario en formato internacional.',
+    example: '+521234567890',
+    type: String,
+  })
   @IsPhoneNumber()
   @IsNotEmpty()
   phone!: string;
 
-  @IsOptional() // Esto hace que sea opcional
-  @IsIn(['client', 'courier', 'admin']) // Solo valores válidos
-  role?: string; // Si no se pasa, se asigna 'client' por defecto en la entidad
+  @IsOptional()
+  @IsIn(['client', 'courier', 'admin'])
+  role?: string;
 }

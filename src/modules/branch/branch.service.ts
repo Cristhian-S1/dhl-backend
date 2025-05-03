@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -9,12 +10,15 @@ import { UpdateBranchDto } from './dto/update-branch.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Branch } from 'src/database/entities/branch.entity';
 import { Repository } from 'typeorm';
+import { Route } from 'src/database/entities/route.entity';
 
 @Injectable()
 export class BranchService {
   constructor(
     @InjectRepository(Branch)
     private branchRepository: Repository<Branch>,
+    @InjectRepository(Route)
+    private routeRepo: Repository<Route>,
   ) {}
 
   async create(createBranchDto: CreateBranchDto): Promise<Branch> {
@@ -31,6 +35,7 @@ export class BranchService {
         name: createBranchDto.name,
         address: createBranchDto.address,
         country: createBranchDto.country,
+        isActive: true,
       },
     });
 
@@ -45,15 +50,17 @@ export class BranchService {
   }
 
   async findAll(): Promise<Branch[]> {
-    return await this.branchRepository.find();
+    return await this.branchRepository.find({
+      where: { isActive: true },
+    });
   }
 
   async findOne(id: number): Promise<Branch> {
     const branch = await this.branchRepository.findOne({
-      where: { branches_id: id },
+      where: { branches_id: id, isActive: true },
     });
     if (!branch) {
-      throw new NotFoundException(`Branch with ID ${id} not found`);
+      throw new NotFoundException(`Active branch with ID ${id} not found`);
     }
     return branch;
   }
@@ -62,27 +69,23 @@ export class BranchService {
     id: number,
     updateBranchDto: UpdateBranchDto,
   ): Promise<Branch | null> {
-    // vaalidar si existe
-    const existingBranch = await this.branchRepository.findOneBy({
-      branches_id: id,
-    });
-    if (!existingBranch) {
-      throw new NotFoundException(`Branch with ID ${id} not found`);
+    const branch = await this.branchRepository.findOneBy({ branches_id: id });
+    if (!branch || !branch.isActive) {
+      throw new ForbiddenException(
+        `Cannot update branch with ID ${id} because it is not active`,
+      );
     }
 
-    // validar horas
-    if (updateBranchDto.open_time || updateBranchDto.close_time) {
-      const open = updateBranchDto.open_time || existingBranch.open_time;
-      const close = updateBranchDto.close_time || existingBranch.close_time;
-
-      if (open >= close) {
-        throw new BadRequestException(
-          'close_time must be greater than open_time',
-        );
-      }
+    // Validación de horarios
+    const open = updateBranchDto.open_time ?? branch.open_time;
+    const close = updateBranchDto.close_time ?? branch.close_time;
+    if (open >= close) {
+      throw new BadRequestException(
+        'close_time must be greater than open_time',
+      );
     }
 
-    // verificar duplicados de nombre y dirección
+    // Verificación de duplicados (si hay cambios en nombre, dirección o país)
     if (
       updateBranchDto.name ||
       updateBranchDto.address ||
@@ -90,15 +93,16 @@ export class BranchService {
     ) {
       const duplicate = await this.branchRepository.findOne({
         where: {
-          name: updateBranchDto.name || existingBranch.name,
-          address: updateBranchDto.address || existingBranch.address,
-          country: updateBranchDto.country || existingBranch.country,
+          name: updateBranchDto.name ?? branch.name,
+          address: updateBranchDto.address ?? branch.address,
+          country: updateBranchDto.country ?? branch.country,
+          isActive: true,
         },
       });
 
       if (duplicate && duplicate.branches_id !== id) {
         throw new ConflictException(
-          'There is already a branch with this name, address and country',
+          'There is already an active branch with this name, address and country',
         );
       }
     }
@@ -108,14 +112,32 @@ export class BranchService {
   }
 
   async remove(id: number): Promise<string> {
-    const branch = await this.branchRepository.delete({
-      branches_id: id,
+    const branch = await this.branchRepository.findOne({
+      where: {
+        branches_id: id,
+        isActive: true,
+      },
     });
 
-    if (branch.affected === 0) {
-      throw new NotFoundException(`Branch with ID ${id} not found`);
+    if (!branch) {
+      throw new NotFoundException(
+        `Branch with ID ${id} not found or is already inactive`,
+      );
     }
 
-    return `Branch with ID ${id} has been successfully deleted`;
+    // Desactivamos la sucursal
+    branch.isActive = false;
+    await this.branchRepository.save(branch);
+
+    // Desactivamos todas las rutas donde esta sucursal sea inicio o fin
+    await this.routeRepo
+      .createQueryBuilder()
+      .update()
+      .set({ isActive: false })
+      .where('startBranch = :id OR endBranch = :id', { id })
+      .andWhere('isActive = true')
+      .execute();
+
+    return `Branch with ID ${id} has been successfully deactivated, along with its related active routes.`;
   }
 }

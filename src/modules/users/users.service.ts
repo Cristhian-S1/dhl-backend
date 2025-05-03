@@ -4,6 +4,7 @@ import {
   NotFoundException,
   InternalServerErrorException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -16,28 +17,44 @@ import * as bcrypt from 'bcrypt';
 export class UsersService {
   constructor(@InjectRepository(User) private userRepo: Repository<User>) {}
 
-  async createCourier(dto: CreateCourierDto) {
-    const hashedPassword = await bcrypt.hash(dto.password, 10);
+  async createCourier(dto: CreateCourierDto): Promise<string> {
+    const userExists = await this.userRepo.findOne({
+      where: {
+        email: dto.email,
+        isActive: true,
+      },
+    });
+
+    if (userExists) {
+      throw new ConflictException('El email ya está en uso');
+    }
+
+    const hash = await bcrypt.hash(dto.password, 10);
+
     const newCourier = this.userRepo.create({
       ...dto,
-      password: hashedPassword,
+      password: hash,
       role: 'courier',
     });
-    return this.userRepo.save(newCourier);
+
+    await this.userRepo.save(newCourier);
+
+    return 'courier successfully registered';
   }
 
-  async findCouriers() {
+  async findCouriers(): Promise<User[]> {
     const couriers = await this.userRepo.find({
-      where: { role: 'courier' },
+      where: { role: 'courier', isActive: true },
     });
-    return couriers.map(({ password, ...courier }) => courier);
+    return couriers;
   }
 
-  async findCourier(id: number) {
+  async findCourier(id: number): Promise<User> {
     const courier = await this.userRepo.findOne({
       where: {
         user_id: id,
         role: 'courier',
+        isActive: true,
       },
     });
 
@@ -50,11 +67,12 @@ export class UsersService {
     return courier;
   }
 
-  async updateCourier(id: number, dto: UpdateCourierDto) {
+  async updateCourier(id: number, dto: UpdateCourierDto): Promise<User | null> {
     const user = await this.userRepo.findOne({
       where: {
         user_id: id,
         role: 'courier',
+        isActive: true,
       },
     });
 
@@ -85,11 +103,12 @@ export class UsersService {
     }
   }
 
-  async deleteCourier(id: number) {
+  async deleteCourier(id: number): Promise<{ deleted: boolean }> {
     const courier = await this.userRepo.findOne({
       where: {
         user_id: id,
         role: 'courier',
+        isActive: true,
       },
     });
 
@@ -99,7 +118,9 @@ export class UsersService {
       );
     }
 
-    await this.userRepo.delete(id);
+    courier.isActive = false;
+    await this.userRepo.save(courier);
+
     return { deleted: true };
   }
 

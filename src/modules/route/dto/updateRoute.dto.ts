@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsNumber, IsOptional, IsPositive } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+} from 'class-validator';
 import {
   TRAFFIC_PATTERNS,
   WEATHER_CONDITIONS,
@@ -51,4 +57,9 @@ export class UpdateRoute {
   @IsOptional()
   @IsPositive({ message: 'debe ser un mayor igual a 0' })
   estimated_time!: number;
+
+  @ApiProperty({ example: 'true', required: false })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
 }

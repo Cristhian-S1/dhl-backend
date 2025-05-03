@@ -35,4 +35,11 @@ export class Branch {
   @ApiProperty({ example: '18:00', description: 'Hora de cierre (HH:MM)' })
   @Column({ type: 'time' })
   close_time!: string;
+
+  @ApiProperty({
+    example: true,
+    description: 'Indica si la sucursal está activa',
+  })
+  @Column({ type: 'boolean', default: true })
+  isActive!: boolean;
 }

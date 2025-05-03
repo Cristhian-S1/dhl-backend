@@ -25,18 +25,18 @@ export class PackageService {
   ) {}
 
   async create(dto: CreatePackageDto): Promise<Package> {
-    if (dto.sender_id === dto.receiveuser_id) {
-      throw new BadRequestException(
-        'El remitente y el receptor no pueden ser el mismo usuario.',
-      );
-    }
-
     const receiver = await this.userRepo.findOne({
-      where: { user_id: dto.receiveuser_id },
+      where: { email: dto.receiveuser_email },
     });
 
     if (!receiver) {
       throw new BadRequestException('El usuario receptor no existe.');
+    }
+
+    if (dto.sender_id === receiver.user_id) {
+      throw new BadRequestException(
+        'El remitente y el receptor no pueden ser el mismo usuario.',
+      );
     }
 
     if (receiver.role !== 'client') {
@@ -49,19 +49,26 @@ export class PackageService {
       where: { branches_id: dto.startsbranches_id },
     });
 
-    if (!originBranch) {
-      throw new BadRequestException('La sucursal de origen no existe.');
+    if (!originBranch || !originBranch.isActive) {
+      throw new BadRequestException(
+        'La sucursal de origen no existe o está inactiva.',
+      );
     }
 
     const destinationBranch = await this.branchRepo.findOne({
       where: { branches_id: dto.endbranches_id },
     });
 
-    if (!destinationBranch) {
-      throw new BadRequestException('La sucursal de destino no existe.');
+    if (!destinationBranch || !destinationBranch.isActive) {
+      throw new BadRequestException(
+        'La sucursal de destino no existe o está inactiva.',
+      );
     }
 
-    const pkg = this.packageRepo.create(dto);
+    const pkg = this.packageRepo.create({
+      ...dto,
+      receiveuser_id: receiver.user_id, // Convertimos el email en ID para persistencia
+    });
 
     try {
       return await this.packageRepo.save(pkg);

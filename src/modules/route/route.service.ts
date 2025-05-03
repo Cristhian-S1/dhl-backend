@@ -21,100 +21,90 @@ export class RouteService {
   ) {}
 
   async createRoute(newRouteDto: newRouteRequest): Promise<string> {
-    //encontrar la ruta de inicio y de fin
-    const startBranch = await this.BranchRepo.findOne({
-      where: { branches_id: newRouteDto.startBranch },
-    });
+    const { startBranch: startId, endBranch: endId } = newRouteDto;
 
-    const endBranch = await this.BranchRepo.findOne({
-      where: { branches_id: newRouteDto.endBranch },
-    });
-    if (!startBranch) {
+    const [startBranch, endBranch] = await Promise.all([
+      this.BranchRepo.findOne({ where: { branches_id: startId } }),
+      this.BranchRepo.findOne({ where: { branches_id: endId } }),
+    ]);
+
+    if (!startBranch || !endBranch) {
       throw new HttpException(
-        'La ruta inicial no existe',
+        'Una o ambas sucursales no existen',
         HttpStatus.BAD_REQUEST,
       );
     }
 
-    if (!endBranch) {
+    if (startId === endId) {
       throw new HttpException(
-        'La ruta final no existe',
+        'Las sucursales deben ser diferentes',
         HttpStatus.BAD_REQUEST,
       );
     }
-    if (newRouteDto.startBranch === newRouteDto.endBranch) {
+
+    if (!startBranch.isActive || !endBranch.isActive) {
       throw new HttpException(
-        'las rutas deben ser diferentes',
+        'Ambas sucursales deben estar activas',
         HttpStatus.BAD_REQUEST,
       );
     }
-    const existingStartRoute = await this.routeRepo.findOne({
+
+    const existingRoute = await this.routeRepo.findOne({
       where: [
         {
-          startBranch: {
-            branches_id: newRouteDto.startBranch,
-          },
+          startBranch: { branches_id: startId },
+          endBranch: { branches_id: endId },
+          isActive: true,
         },
         {
-          endBranch: {
-            branches_id: newRouteDto.endBranch,
-          },
+          startBranch: { branches_id: endId },
+          endBranch: { branches_id: startId },
+          isActive: true,
         },
       ],
-      relations: ['startBranch'],
     });
 
-    const existingEndRoute = await this.routeRepo.findOne({
-      where: [
-        {
-          endBranch: {
-            branches_id: newRouteDto.startBranch,
-          },
-        },
-        {
-          startBranch: {
-            branches_id: newRouteDto.endBranch,
-          },
-        },
-      ],
-      relations: ['endBranch'],
-    });
-
-    if (existingStartRoute || existingEndRoute) {
+    if (existingRoute) {
       throw new HttpException(
-        'Ya existe una ruta que involucra estas sucursal',
+        'Ya existe una ruta activa entre estas sucursales',
         HttpStatus.BAD_REQUEST,
       );
     }
 
-    const newRoute = this.routeRepo.create({
-      distance: newRouteDto.distance,
-      estimated_time: newRouteDto.estimated_time,
-      traffic_pattern: newRouteDto.traffic_pattern,
-      weather_condition: newRouteDto.weather_condition,
-      status: newRouteDto.status,
-      startBranch: startBranch,
-      endBranch: endBranch,
+    const route = this.routeRepo.create({
+      ...newRouteDto,
+      startBranch,
+      endBranch,
     });
-    await this.routeRepo.save(newRoute);
-    return 'route succesfully create';
+
+    await this.routeRepo.save(route);
+
+    return 'Ruta creada exitosamente';
   }
 
-  async findOne(id: number) {
-    const selected = await this.routeRepo.findOne({
+  async findOne(id: number): Promise<Route> {
+    const route = await this.routeRepo.findOne({
       where: { routes_id: id },
+      relations: ['startBranch', 'endBranch'],
     });
 
-    if (!selected) {
+    if (!route) {
+      throw new HttpException('La ruta no existe', HttpStatus.BAD_REQUEST);
+    }
+
+    if (!route.isActive) {
       throw new HttpException(
-        'the selected route does not exists',
+        'La ruta seleccionada no es una ruta activa',
         HttpStatus.BAD_REQUEST,
       );
     }
-    return selected;
+
+    return route;
   }
+
   async findAll(): Promise<Route[]> {
     return await this.routeRepo.find({
+      where: { isActive: true },
       relations: ['startBranch', 'endBranch'],
     });
   }
@@ -129,7 +119,13 @@ export class RouteService {
       throw new HttpException('La ruta no existe', HttpStatus.BAD_REQUEST);
     }
 
-    // Si se proporcionan ambos, validamos que sean diferentes
+    if (route?.isActive === false) {
+      throw new HttpException(
+        'La ruta está desactivada',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     if (
       updateRoute.startBranch !== undefined &&
       updateRoute.endBranch !== undefined &&
@@ -141,7 +137,6 @@ export class RouteService {
       );
     }
 
-    // Validar conflicto con otra ruta solo si se entregan ambos
     if (
       updateRoute.startBranch !== undefined &&
       updateRoute.endBranch !== undefined
@@ -168,29 +163,45 @@ export class RouteService {
       }
     }
 
-    // Actualizar startBranch si viene
     if (updateRoute.startBranch !== undefined) {
       const newStartBranch = await this.BranchRepo.findOne({
         where: { branches_id: updateRoute.startBranch },
       });
+
       if (!newStartBranch) {
         throw new NotFoundException('Sucursal de inicio no encontrada');
       }
+
+      // Verificar que la sucursal de inicio esté activa
+      if (newStartBranch.isActive === false) {
+        throw new HttpException(
+          'La sucursal de inicio no está habilitada',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
       route.startBranch = newStartBranch;
     }
 
-    // Actualizar endBranch si viene
     if (updateRoute.endBranch !== undefined) {
       const newEndBranch = await this.BranchRepo.findOne({
         where: { branches_id: updateRoute.endBranch },
       });
+
       if (!newEndBranch) {
         throw new NotFoundException('Sucursal de destino no encontrada');
       }
+
+      if (newEndBranch.isActive === false) {
+        throw new HttpException(
+          'La sucursal de destino no está habilitada',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
       route.endBranch = newEndBranch;
     }
 
-    // Actualizar campos primitivos solo si vienen
     if (updateRoute.distance !== undefined)
       route.distance = updateRoute.distance;
     if (updateRoute.traffic_pattern !== undefined)
@@ -209,18 +220,20 @@ export class RouteService {
     });
   }
 
-  async deleteRoute(id: number) {
+  async deleteRoute(id: number): Promise<HttpException> {
     const findRoute = await this.routeRepo.findOne({
       where: { routes_id: id },
-      relations: ['startBranch', 'endBranch'],
     });
+
     if (!findRoute) {
       throw new HttpException(
         'the route does not exists',
         HttpStatus.NOT_FOUND,
       );
     }
-    await this.routeRepo.delete(id);
+
+    findRoute.isActive = false;
+    this.routeRepo.save(findRoute);
 
     return new HttpException(
       'the route was deleted succesfully',

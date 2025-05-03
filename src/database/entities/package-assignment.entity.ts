@@ -7,18 +7,34 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { User } from './user.entity';
+import { DeliveryVans } from './delivery-van.entity';
 
-@Entity()
+@Entity('PackageList_Assignment')
 export class PackageListAssignment {
   @PrimaryGeneratedColumn({ type: 'int' })
   assignment_id!: number;
 
-  @PrimaryColumn({ type: 'int' })
+  @Column({ type: 'int' }) // Ya no es @PrimaryColumn
   couriers_id!: number;
 
   @Column({ type: 'int' })
   assigned_at!: number;
+
+  @Column({
+    type: 'enum',
+    enum: ['creado', 'en progreso', 'terminado'],
+    default: 'creado',
+  })
+  status!: string;
+
+  @Column({ type: 'int' })
+  van_id!: number;
+
   @ManyToOne(() => User)
   @JoinColumn({ name: 'couriers_id', referencedColumnName: 'user_id' })
   courier!: User;
+
+  @ManyToOne(() => DeliveryVans)
+  @JoinColumn({ name: 'van_id', referencedColumnName: 'van_id' })
+  van!: DeliveryVans;
 }
