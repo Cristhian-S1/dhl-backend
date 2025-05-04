@@ -6,6 +6,7 @@ import {
   JoinColumn,
   PrimaryGeneratedColumn,
   OneToMany,
+  OneToOne,
 } from 'typeorm';
 import { User } from './user.entity';
 import { DeliveryVans } from './delivery-van.entity';
@@ -14,7 +15,7 @@ import { Package } from './package.entity';
 
 @Entity('PackageList_Assignment')
 export class PackageListAssignment {
-  @PrimaryGeneratedColumn({ type: 'int' })
+  @PrimaryColumn({ type: 'int' })
   assignment_id!: number;
 
   @PrimaryColumn({ type: 'int' }) // Ya no es @PrimaryColumn
@@ -40,8 +41,8 @@ export class PackageListAssignment {
   @JoinColumn({ name: 'van_id', referencedColumnName: 'van_id' })
   van?: DeliveryVans;
 
-  @OneToMany(() => Journeys, (journeys) => journeys.assignment)
-  journeys!: Journeys[];
+  @OneToOne(() => Journeys, (journeys) => journeys.assignment)
+  journeys?: Journeys[];
 
   @OneToMany(() => Package, (pkg) => pkg.assignment)
   package?: Package[];

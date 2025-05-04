@@ -40,5 +40,5 @@ export class DeliveryVans {
     () => PackageListAssignment,
     (assignment) => assignment.assignment_id,
   )
-  assignment?: PackageListAssignment;
+  assignment?: PackageListAssignment[];
 }

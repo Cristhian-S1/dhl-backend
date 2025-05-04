@@ -6,6 +6,7 @@ import {
   JoinColumn,
   OneToMany,
   PrimaryColumn,
+  OneToOne,
 } from 'typeorm';
 import { PackageListAssignment } from './package-assignment.entity';
 import { JourneyRoute } from './journey-route.entity';
@@ -37,7 +38,7 @@ export class Journeys {
 
   //Relaciones
   //Doble name porque esas claves componen a la FK
-  @ManyToOne(() => PackageListAssignment)
+  @OneToOne(() => PackageListAssignment)
   @JoinColumn([
     { name: 'assignment_id', referencedColumnName: 'assignment_id' },
     { name: 'couriers_id', referencedColumnName: 'couriers_id' },
