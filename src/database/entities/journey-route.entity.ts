@@ -11,6 +11,12 @@ export class JourneyRoute {
   journeys_id!: number;
 
   @PrimaryColumn({ type: 'int' })
+  assignment_id!: number;
+
+  @PrimaryColumn({ type: 'int' })
+  couriers_id!: number; // corresponde a user_id en la tabla de Journeys
+
+  @PrimaryColumn({ type: 'int' })
   routes_id!: number;
 
   @Column({ type: 'int' })
@@ -26,7 +32,11 @@ export class JourneyRoute {
   planned_at!: Date;
 
   @ManyToOne(() => Journeys)
-  @JoinColumn({ name: 'journeys_id' })
+  @JoinColumn([
+    { name: 'journeys_id', referencedColumnName: 'journeys_id' },
+    { name: 'assignment_id', referencedColumnName: 'assignment_id' },
+    { name: 'couriers_id', referencedColumnName: 'couriers_id' },
+  ])
   journey!: Journeys;
 
   @ManyToOne(() => Route)

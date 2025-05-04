@@ -42,6 +42,12 @@ export class Route {
   })
   status?: string;
 
+  @Column({ nullable: true, type: 'int' })
+  estimated_time!: number;
+
+  @Column({ type: 'boolean', default: true })
+  isActive!: boolean;
+
   @ManyToOne(() => Branch)
   @JoinColumn({ name: 'branches_id' })
   startBranch!: Branch;
@@ -49,10 +55,4 @@ export class Route {
   @ManyToOne(() => Branch)
   @JoinColumn({ name: 'endsbranches_id' })
   endBranch!: Branch;
-
-  @Column({ nullable: true, type: 'int' })
-  estimated_time!: number;
-
-  @Column({ type: 'boolean', default: true })
-  isActive!: boolean;
 }

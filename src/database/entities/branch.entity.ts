@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
+import { DeliveryVans } from './delivery-van.entity';
 
 @Entity('Branches')
 export class Branch {
@@ -42,4 +43,8 @@ export class Branch {
   })
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
+
+  //Relaciones
+  @OneToMany(() => DeliveryVans, (van) => van.branches)
+  vans?: DeliveryVans[]; //Puede no tener vans
 }

@@ -29,14 +29,14 @@ export class HistoryPackage {
   @Column({ nullable: true })
   partial_cost?: number;
 
-  @ManyToOne(() => Package)
+  @ManyToOne(() => Package, { nullable: false })
   @JoinColumn({
-    name: 'tracking_number',
+    name: 'has',
     referencedColumnName: 'tracking_number',
   })
   package!: Package;
 
-  @ManyToOne(() => Branch)
-  @JoinColumn({ name: 'branches_id' })
+  @ManyToOne(() => Branch, { nullable: false })
+  @JoinColumn({ name: 'covers', referencedColumnName: 'branches_id' })
   branch!: Branch;
 }

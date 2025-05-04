@@ -4,8 +4,10 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
+  OneToMany,
 } from 'typeorm';
 import { Branch } from './branch.entity';
+import { PackageListAssignment } from './package-assignment.entity';
 
 @Entity('Delivery_vans')
 export class DeliveryVans {
@@ -30,7 +32,13 @@ export class DeliveryVans {
   @Column({ type: 'int' })
   branches_id!: number;
 
-  @ManyToOne(() => Branch)
-  @JoinColumn({ name: 'branches_id' })
-  branch!: Branch;
+  @ManyToOne(() => Branch, { nullable: false })
+  @JoinColumn({ name: 'branches_id', referencedColumnName: 'branches_id' })
+  branches!: Branch;
+
+  @OneToMany(
+    () => PackageListAssignment,
+    (assignment) => assignment.assignment_id,
+  )
+  assignment?: PackageListAssignment;
 }
