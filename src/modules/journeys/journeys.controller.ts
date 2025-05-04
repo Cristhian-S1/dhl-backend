@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { JourneysService } from './journeys.service';
 import { CreateJourneyDto } from './dto/create-journey.dto';
 import { UpdateJourneyDto } from './dto/update-journey.dto';
@@ -18,8 +26,8 @@ export class JourneysController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.journeysService.findOne(+id);
+  findOne(@Param('id') id: number) {
+    return this.journeysService.findOne(id);
   }
 
   @Patch(':id')

@@ -1,16 +1,22 @@
 import {
-  Body,
+  forwardRef,
   HttpException,
   HttpStatus,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { newRouteRequest } from './dto/create-route.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Route } from 'src/database/entities/route.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Branch } from 'src/database/entities/branch.entity';
 import { UpdateRoute } from './dto/updateRoute.dto';
+import { JourneyRoute } from 'src/database/entities/journey-route.entity';
+import { ModuleRef } from '@nestjs/core';
+import { JourneysService } from '../journeys/journeys.service';
+import { JourneyRouteService } from '../journey-route/journey-route.service';
+import { CreateJourneyDto } from '../journeys/dto/create-journey.dto';
 @Injectable()
 export class RouteService {
   constructor(
@@ -18,6 +24,11 @@ export class RouteService {
     private BranchRepo: Repository<Branch>,
     @InjectRepository(Route)
     private routeRepo: Repository<Route>,
+    @InjectRepository(JourneyRoute)
+    private journeyRouteRepo: Repository<JourneyRoute>,
+    private moduleRef: ModuleRef,
+    @Inject(forwardRef(() => JourneyRouteService)) // Inyección correcta
+    private journeyRouteService: JourneyRouteService,
   ) {}
 
   async createRoute(newRouteDto: newRouteRequest): Promise<string> {
@@ -233,11 +244,63 @@ export class RouteService {
     }
 
     findRoute.isActive = false;
-    this.routeRepo.save(findRoute);
+    await this.routeRepo.save(findRoute);
+
+    // Disparar evento para recalcular Journeys afectados
+    await this.recalculateAffectedJourneys(id);
 
     return new HttpException(
       'the route was deleted succesfully',
       HttpStatus.ACCEPTED,
     );
+  }
+
+  async findByIds(ids: number[]): Promise<Route[]> {
+    const routes = await this.routeRepo.find({
+      where: { routes_id: In(ids) },
+    });
+
+    if (routes.length !== ids.length) {
+      const foundIds = routes.map((r) => r.routes_id);
+      const missingIds = ids.filter((id) => !foundIds.includes(id));
+      throw new NotFoundException(
+        `Rutas no encontradas: ${missingIds.join(', ')}`,
+      );
+    }
+
+    return routes;
+  }
+
+  private async recalculateAffectedJourneys(routeId: number): Promise<void> {
+    try {
+      const affectedJourneyRoutes = await this.journeyRouteRepo.find({
+        where: { route: { routes_id: routeId } },
+        relations: ['journey'],
+      });
+
+      const journeysService = await this.moduleRef.get(JourneysService);
+
+      for (const jr of affectedJourneyRoutes) {
+        // Convertir entidad Journey a DTO
+        const journeyDto: CreateJourneyDto = {
+          journeys_id: jr.journey.journeys_id,
+          assignment_id: jr.journey.assignment_id,
+          couriers_id: jr.journey.couriers_id,
+          start_time: jr.journey.start_time,
+          status: jr.journey.status,
+          // Campos opcionales si existen
+          end_time: jr.journey.end_time,
+        };
+
+        const newRouteIds =
+          await journeysService.calculateOptimalRoutes(journeyDto);
+        await this.journeyRouteService.recreateRoutes(jr.journey, newRouteIds);
+      }
+    } catch (error) {
+      throw new HttpException(
+        'Error al recalcular rutas afectadas',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
   }
 }

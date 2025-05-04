@@ -1,13 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  OneToMany,
-  PrimaryColumn,
-  OneToOne,
-} from 'typeorm';
+import { Entity, Column, OneToMany, PrimaryColumn } from 'typeorm';
 import { PackageListAssignment } from './package-assignment.entity';
 import { JourneyRoute } from './journey-route.entity';
 import { Notification } from './notifications.entity';
@@ -37,17 +28,26 @@ export class Journeys {
   end_time?: Date;
 
   //Relaciones
-  //Doble name porque esas claves componen a la FK
-  @OneToOne(() => PackageListAssignment)
+
+  @OneToMany(() => JourneyRoute, (journey_route) => journey_route.journey)
+  journey_route?: JourneyRoute[];
+
+  @OneToMany(() => Notification, (notification) => notification.journey)
+  notification?: Notification[];
+
+  //Para no tener que crear un registro de package-assignment
+  /*
+  //@PrimaryColumn({ type: 'int' })
+  //assignment_id!: number;
+
+  //@PrimaryColumn({ type: 'int' })
+  //couriers_id!: number;
+
+    //Doble name porque esas claves componen a la FK
+     @OneToOne(() => PackageListAssignment)
   @JoinColumn([
     { name: 'assignment_id', referencedColumnName: 'assignment_id' },
     { name: 'couriers_id', referencedColumnName: 'couriers_id' },
   ])
-  assignment!: PackageListAssignment;
-
-  @OneToMany(() => JourneyRoute, (journey_route) => journey_route.journey)
-  journey_route!: JourneyRoute[];
-
-  @OneToMany(() => Notification, (notification) => notification.journey)
-  notification!: Notification[];
+  assignment!: PackageListAssignment;*/
 }

@@ -2,20 +2,22 @@ import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { Journeys } from './journeys.entity';
 import { Route } from './route.entity';
 
+//Entidad hijo de Routes y Journeys
 @Entity('Journey_routes')
 export class JourneyRoute {
+  //Clave parcial
   @PrimaryColumn({ type: 'int' })
   journey_route_id!: number;
 
+  //Compuesta de Journey
   @PrimaryColumn({ type: 'int' })
   journeys_id!: number;
-
   @PrimaryColumn({ type: 'int' })
   assignment_id!: number;
-
   @PrimaryColumn({ type: 'int' })
-  couriers_id!: number; // corresponde a user_id en la tabla de Journeys
+  couriers_id!: number;
 
+  //Foranea de Route
   @PrimaryColumn({ type: 'int' })
   routes_id!: number;
 

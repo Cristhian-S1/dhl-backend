@@ -8,6 +8,8 @@ import { PackageModule } from './modules/package/package.module';
 import { BranchModule } from './modules/branch/branch.module';
 import { RouteModule } from './modules/route/route.module';
 import { UsersModule } from './modules/users/users.module';
+import { JourneysModule } from './modules/journeys/journeys.module';
+import { JourneyRouteModule } from './modules/journey-route/journey-route.module';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { UsersModule } from './modules/users/users.module';
     BranchModule,
     RouteModule,
     UsersModule,
+    JourneysModule,
+    JourneyRouteModule,
   ],
   controllers: [AppController],
   providers: [AppService],

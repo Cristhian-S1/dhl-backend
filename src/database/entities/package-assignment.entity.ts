@@ -41,9 +41,12 @@ export class PackageListAssignment {
   @JoinColumn({ name: 'van_id', referencedColumnName: 'van_id' })
   van?: DeliveryVans;
 
-  @OneToOne(() => Journeys, (journeys) => journeys.assignment)
-  journeys?: Journeys[];
-
   @OneToMany(() => Package, (pkg) => pkg.assignment)
   package?: Package[];
+
+  //Para no molestar a Journeys por el momento
+  /* 
+    @OneToOne(() => Journeys, (journeys) => journeys.assignment)
+  journeys?: Journeys[];
+  */
 }
