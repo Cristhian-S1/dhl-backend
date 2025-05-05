@@ -49,7 +49,7 @@ export class Notification {
   })
   package!: Package;
 
-  @ManyToOne(() => Journeys)
+  @ManyToOne(() => Journeys, (journey) => journey.notifications)
   @JoinColumn([
     { name: 'journeys_id', referencedColumnName: 'journeys_id' },
     { name: 'assignment_id', referencedColumnName: 'assignment_id' },

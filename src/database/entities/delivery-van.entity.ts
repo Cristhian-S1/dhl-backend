@@ -32,6 +32,8 @@ export class DeliveryVans {
   @Column({ type: 'int' })
   branches_id!: number;
 
+  //Relaciones
+
   @ManyToOne(() => Branch, { nullable: false })
   @JoinColumn({ name: 'branches_id', referencedColumnName: 'branches_id' })
   branches!: Branch;

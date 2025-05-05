@@ -4,6 +4,7 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
+  OneToMany,
 } from 'typeorm';
 import { Branch } from './branch.entity';
 
@@ -12,12 +13,15 @@ import {
   WEATHER_CONDITIONS,
   ROUTE_STATUSES,
 } from '../../common/constants/route.enums';
+import { JourneyRoute } from './journey-route.entity';
 
 @Entity('Routes')
 export class Route {
+  //Clave primaria autogenerada
   @PrimaryGeneratedColumn({ type: 'int' })
   routes_id!: number;
 
+  //Atributos
   @Column({ type: 'int' })
   distance!: number;
 
@@ -48,11 +52,15 @@ export class Route {
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
 
-  @ManyToOne(() => Branch)
+  //Relaciones
+  @ManyToOne(() => Branch, (branch) => branch.startRoutes)
   @JoinColumn({ name: 'branches_id' })
   startBranch!: Branch;
 
-  @ManyToOne(() => Branch)
+  @ManyToOne(() => Branch, (branch) => branch.endRoutes)
   @JoinColumn({ name: 'endsbranches_id' })
   endBranch!: Branch;
+
+  @OneToMany(() => JourneyRoute, (journeyRoute) => journeyRoute.route)
+  journeyRoutes?: JourneyRoute[];
 }

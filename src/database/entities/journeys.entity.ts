@@ -5,18 +5,19 @@ import { Notification } from './notifications.entity';
 
 @Entity('Journeys')
 export class Journeys {
+  //Clave parcial
   @PrimaryColumn({ type: 'int' })
   journeys_id!: number;
 
+  //Compuesta de PackageListAssignment
   @PrimaryColumn({ type: 'int' })
   assignment_id!: number;
-
   @PrimaryColumn({ type: 'int' })
   couriers_id!: number;
 
+  //Atributos
   @Column({ type: 'timestamp' })
   start_time!: Date;
-
   @Column({
     type: 'enum',
     enum: ['en progreso', 'terminado'],
@@ -28,12 +29,11 @@ export class Journeys {
   end_time?: Date;
 
   //Relaciones
-
   @OneToMany(() => JourneyRoute, (journey_route) => journey_route.journey)
-  journey_route?: JourneyRoute[];
+  journey_routes?: JourneyRoute[];
 
   @OneToMany(() => Notification, (notification) => notification.journey)
-  notification?: Notification[];
+  notifications?: Notification[];
 
   //Para no tener que crear un registro de package-assignment
   /*

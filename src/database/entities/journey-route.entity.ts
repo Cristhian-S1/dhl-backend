@@ -21,6 +21,7 @@ export class JourneyRoute {
   @PrimaryColumn({ type: 'int' })
   routes_id!: number;
 
+  //Atributos
   @Column({ type: 'int' })
   position!: number;
 
@@ -33,7 +34,8 @@ export class JourneyRoute {
   @Column({ type: 'timestamp' })
   planned_at!: Date;
 
-  @ManyToOne(() => Journeys)
+  //Relaciones
+  @ManyToOne(() => Journeys, (journey_route) => journey_route.journey_routes)
   @JoinColumn([
     { name: 'journeys_id', referencedColumnName: 'journeys_id' },
     { name: 'assignment_id', referencedColumnName: 'assignment_id' },
@@ -41,7 +43,7 @@ export class JourneyRoute {
   ])
   journey!: Journeys;
 
-  @ManyToOne(() => Route)
+  @ManyToOne(() => Route, (route) => route.journeyRoutes)
   @JoinColumn({ name: 'routes_id' })
   route!: Route;
 }

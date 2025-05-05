@@ -22,20 +22,8 @@ export class JourneyRouteService {
     private routeService: RouteService,
   ) {}
 
-  async createMultipleForManualEntry(
-    dto: CreateJourneyRouteDto,
-  ): Promise<JourneyRoute> {
-    // Validar que la ruta exista y esté activa
-    const route = await this.routeService.findByIds([dto.routes_id]);
-
-    const journeyRoute = this.journeyRouteRepository.create({
-      journey: { journeys_id: dto.journeys_id }, // Asegurar que el Journey existe
-      route: route[0],
-      position: dto.position,
-      planned_at: dto.planned_at,
-    });
-
-    return this.journeyRouteRepository.save(journeyRoute);
+  postTmp(createJourneyRouteDto: CreateJourneyRouteDto) {
+    console.log('e');
   }
 
   async createMultiple(journey: Journeys, routeIds: number[]): Promise<void> {
@@ -88,23 +76,55 @@ export class JourneyRouteService {
     return await this.journeyRouteRepository.find();
   }
 
-  async findOne(id: number): Promise<JourneyRoute> {
-    const journey_route = await this.journeyRouteRepository.findOne({
-      where: { journey_route_id: id },
+  async findOne(
+    journey_route_id: number,
+    journeys_id: number,
+    assignment_id: number,
+    couriers_id: number,
+  ): Promise<JourneyRoute> {
+    const jr = await this.journeyRouteRepository.findOneBy({
+      journey_route_id,
+      journeys_id,
+      assignment_id,
+      couriers_id,
     });
 
-    if (!journey_route) {
-      throw new NotFoundException(`Journey Route with ID ${id} not found`);
+    if (!jr) {
+      throw new NotFoundException(
+        `JourneyRoute ${journey_route_id}/${journeys_id}/${assignment_id}/${couriers_id} not found`,
+      );
     }
-    return await journey_route;
+    return jr;
   }
 
   async update(
-    id: number,
-    dto: UpdateJourneyRouteDto,
-  ): Promise<JourneyRoute | null> {
-    await this.journeyRouteRepository.update(id, dto);
-    return this.findOne(id);
+    journey_route_id: number,
+    journeys_id: number,
+    assignment_id: number,
+    couriers_id: number,
+    updateDto: UpdateJourneyRouteDto,
+  ): Promise<JourneyRoute> {
+    // 1. Asegúrate de que existe
+    const existing = await this.findOne(
+      journey_route_id,
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    );
+
+    // 2. Ejecuta el update con la clave compuesta
+    await this.journeyRouteRepository.update(
+      { journey_route_id, journeys_id, assignment_id, couriers_id },
+      updateDto,
+    );
+
+    // 3. Devuelve la entidad actualizada
+    return this.findOne(
+      journey_route_id,
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    );
   }
 
   remove(id: number) {
