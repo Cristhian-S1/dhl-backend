@@ -1,3 +1,5 @@
+/* eslint-disable prettier/prettier */
+
 import { Column, Entity, ManyToOne, PrimaryColumn, JoinColumn } from 'typeorm';
 import { Package } from './package.entity';
 import { Branch } from './branch.entity';

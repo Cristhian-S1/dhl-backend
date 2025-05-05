@@ -1,5 +1,7 @@
+/* eslint-disable prettier/prettier */
+/* eslint-disable @typescript-eslint/no-floating-promises */
+
 import {
-  Body,
   HttpException,
   HttpStatus,
   Injectable,

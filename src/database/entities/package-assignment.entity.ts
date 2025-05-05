@@ -1,6 +1,7 @@
+/* eslint-disable prettier/prettier */
+
 import {
   Entity,
-  PrimaryColumn,
   Column,
   ManyToOne,
   JoinColumn,

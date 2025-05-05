@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import {
   Controller,
   Get,
@@ -8,7 +9,6 @@ import {
   Patch,
   HttpCode,
   UseGuards,
-  Req,
 } from '@nestjs/common';
 import { BranchService } from './branch.service';
 import { CreateBranchDto } from './dto/create-branch.dto';
@@ -24,7 +24,6 @@ import { Branch } from 'src/database/entities/branch.entity';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { RolesGuard } from 'src/common/guards/roles.guard';
-import { Request } from 'express';
 
 @ApiExtraModels(CreateBranchDto, UpdateBranchDto)
 @ApiTags('Branches')

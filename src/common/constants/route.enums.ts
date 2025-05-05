@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 export const TRAFFIC_PATTERNS = [
   'ligero',
   'moderado',
