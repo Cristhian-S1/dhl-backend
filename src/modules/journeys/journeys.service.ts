@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ConflictException,
+  forwardRef,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -10,48 +12,20 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Journeys } from 'src/database/entities/journeys.entity';
 import { Repository } from 'typeorm';
 import { JourneyRouteService } from '../journey-route/journey-route.service';
+import { Route } from 'src/database/entities/route.entity';
 
 @Injectable()
 export class JourneysService {
   constructor(
     @InjectRepository(Journeys)
     private journeyRepository: Repository<Journeys>,
+
+    @InjectRepository(Route)
+    private readonly routeRepository: Repository<Route>,
+
+    @Inject(forwardRef(() => JourneyRouteService))
     private readonly journeyRouteService: JourneyRouteService,
   ) {}
-
-  /*   
-  async create(createJourneyDto: CreateJourneyDto): Promise<Journeys> {
-    // Verificar si ya existe un Journey con la misma clave primaria
-    const existingJourney = await this.journeyRepository.findOne({
-      where: {
-        journeys_id: createJourneyDto.journeys_id,
-        assignment_id: createJourneyDto.assignment_id,
-        couriers_id: createJourneyDto.couriers_id,
-      },
-    });
-
-    if (existingJourney) {
-      throw new ConflictException(
-        'Ya existe un Journey con esta combinación de IDs',
-      );
-    }
-
-    // Crear la entidad Journeys (sin rutas manuales)
-    const journey = this.journeyRepository.create(createJourneyDto);
-    const savedJourney = await this.journeyRepository.save(journey);
-
-    // Paso clave: Obtener rutas óptimas desde TensorFlow (simulado)
-    const optimalRouteIds = await this.calculateOptimalRoutes(createJourneyDto);
-
-    // Crear JourneyRoutes automáticamente con las rutas calculadas
-    await this.journeyRouteService.createMultiple(
-      savedJourney,
-      optimalRouteIds,
-    );
-
-    return savedJourney;
-  }
-  */
 
   async create(createJourneyDto: CreateJourneyDto): Promise<Journeys> {
     //Validar por temas de la clave parcial que se ingresa manualmente
@@ -157,11 +131,37 @@ export class JourneysService {
     return `This action removes a #${id} journey`;
   }
 
-  //Simulacion
+  /*
+    //Simulacion
   public async calculateOptimalRoutes(
     dto: CreateJourneyDto,
   ): Promise<number[]> {
     // Implementar logica real con TensorFlow.js
     return [1, 2, 3]; // Ejemplo: IDs de rutas calculadas
+  }
+  */
+
+  public async calculateOptimalRoutes(
+    dto: CreateJourneyDto,
+  ): Promise<number[]> {
+    // Obtener todas las rutas activas
+    const routes = await this.routeRepository.find({
+      where: { isActive: true },
+    });
+
+    // Extraer solo los IDs
+    const routeIds = routes.map((r) => r.routes_id);
+
+    // Barajar el array (Fisher–Yates shuffle)
+    for (let i = routeIds.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [routeIds[i], routeIds[j]] = [routeIds[j], routeIds[i]];
+    }
+
+    // Opcional: si quieres un numero fijo de rutas, e.g. 3:
+    // return routeIds.slice(0, 3);
+
+    // Devolver todo el array barajado
+    return routeIds;
   }
 }

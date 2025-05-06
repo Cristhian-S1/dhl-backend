@@ -1,0 +1,154 @@
+Obtener el viaje via findOne: igual que en tu endpoint GET/PATCH, para contar con todos sus datos.
+
+Calcular rutas óptimas:
+
+Invocas el mismo calculateOptimalRoutes(...) que usas al crear un Journey.
+
+Le pasas un objeto con start_time, status, etc., igual que al inicio.
+
+Eliminar los registros viejos:
+
+delete({ journeys_id, assignment_id, couriers_id }) borra todas las filas de journey_routes de ese viaje.
+
+Esto deja el viaje “vacío” de rutas.
+
+Recrear con createMultiple:
+
+Llamas exactamente a tu método createMultiple(journey, routeIds)
+
+Misma lógica de validación, conteo de existentes (ahora cuenta 0), generación de IDs secuenciales, posición, planned_at, y save() en bloque.
+
+Conclusión
+Misma lógica de creación: al final de cada iteración, tu servicio JourneyRouteService.createMultiple trabaja idéntico que al crear un viaje nuevo.
+
+Diferencia clave: en lugar de partir de cero al crear un viaje, aquí primero borras todas las rutas previas asociadas al viaje y luego recreas el conjunto completo según la nueva simulación de rutas óptimas.
+
+Ventaja: cualquier JourneyRoute que usara la ruta eliminada desaparece y es reemplazado por una ruta alternativa, manteniendo la integridad del recorrido.
+
+Con esto, tu aplicación garantiza que, cada vez que “eliminás” (desactivás) una ruta, todos los viajes que dependen de ella se reajustan automáticamente siguiendo la misma lógica de generación de rutas que en la creación original.
+
+Cree una journey http://localhost:3000/journeys
+{
+  "journeys_id": 10,
+  "assignment_id": 2,
+  "couriers_id": 3,
+  "start_time": "2023-10-25T08:00:00Z",
+  "status": "en progreso"
+}
+
+Este es el orden de los id de route que retorno calculateOptimalRoutes
+5,1,2,4,3
+
+Con http://localhost:3000/journey-route obtengo todas las journeyRoute que se crearon luego de crear una Journey
+[
+    {
+        "journey_route_id": 1,
+        "journeys_id": 10,
+        "assignment_id": 2,
+        "couriers_id": 3,
+        "routes_id": 5,
+        "position": 1,
+        "visited": false,
+        "active_plan": false,
+        "planned_at": "2025-05-06T03:00:02.000Z"
+    },
+    {
+        "journey_route_id": 2,
+        "journeys_id": 10,
+        "assignment_id": 2,
+        "couriers_id": 3,
+        "routes_id": 1,
+        "position": 2,
+        "visited": false,
+        "active_plan": false,
+        "planned_at": "2025-05-06T03:18:14.000Z"
+    },
+    {
+        "journey_route_id": 3,
+        "journeys_id": 10,
+        "assignment_id": 2,
+        "couriers_id": 3,
+        "routes_id": 2,
+        "position": 3,
+        "visited": false,
+        "active_plan": false,
+        "planned_at": "2025-05-06T03:00:02.000Z"
+    },
+    {
+        "journey_route_id": 4,
+        "journeys_id": 10,
+        "assignment_id": 2,
+        "couriers_id": 3,
+        "routes_id": 4,
+        "position": 4,
+        "visited": false,
+        "active_plan": false,
+        "planned_at": "2025-05-06T03:00:02.000Z"
+    },
+    {
+        "journey_route_id": 5,
+        "journeys_id": 10,
+        "assignment_id": 2,
+        "couriers_id": 3,
+        "routes_id": 3,
+        "position": 5,
+        "visited": false,
+        "active_plan": false,
+        "planned_at": "2025-05-06T03:00:02.000Z"
+    }
+]
+
+despues de borrar el route con id 2 obtengo todos los journeyRoute mediante http://localhost:3000/journey-route y me da 
+
+[
+    {
+        "journey_route_id": 1,
+        "journeys_id": 10,
+        "assignment_id": 2,
+        "couriers_id": 3,
+        "routes_id": 4,
+        "position": 1,
+        "visited": false,
+        "active_plan": false,
+        "planned_at": "2025-05-06T03:28:55.000Z"
+    },
+    {
+        "journey_route_id": 2,
+        "journeys_id": 10,
+        "assignment_id": 2,
+        "couriers_id": 3,
+        "routes_id": 1,
+        "position": 2,
+        "visited": false,
+        "active_plan": false,
+        "planned_at": "2025-05-06T03:28:55.000Z"
+    },
+    {
+        "journey_route_id": 3,
+        "journeys_id": 10,
+        "assignment_id": 2,
+        "couriers_id": 3,
+        "routes_id": 5,
+        "position": 3,
+        "visited": false,
+        "active_plan": false,
+        "planned_at": "2025-05-06T03:28:55.000Z"
+    },
+    {
+        "journey_route_id": 4,
+        "journeys_id": 10,
+        "assignment_id": 2,
+        "couriers_id": 3,
+        "routes_id": 3,
+        "position": 4,
+        "visited": false,
+        "active_plan": false,
+        "planned_at": "2025-05-06T03:28:55.000Z"
+    }
+]
+
+Todo parece pintar bien pero me da el error 
+{
+    "statusCode": 500,
+    "message": "Error al recalcular rutas afectadas"
+}

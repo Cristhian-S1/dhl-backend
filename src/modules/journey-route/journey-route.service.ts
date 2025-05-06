@@ -27,7 +27,7 @@ export class JourneyRouteService {
   }
 
   async createMultiple(journey: Journeys, routeIds: number[]): Promise<void> {
-    // Validar que las rutas existan y estén activas
+    // Validar que las rutas existan y esten activas
     const routes = await this.routeService.findByIds(routeIds);
     const inactiveRoutes = routes.filter((r) => !r.isActive);
     if (inactiveRoutes.length > 0) {
@@ -47,7 +47,7 @@ export class JourneyRouteService {
 
     //Mapear los nuevos JourneyRoute con journey_route_id secuencial
     const journeyRoutes = routeIds.map((routeId, idx) => {
-      // Genero un ID único por journey:
+      // Genero un ID unico por journey:
       const jrId = existingCount + idx + 1;
 
       return {
@@ -59,7 +59,7 @@ export class JourneyRouteService {
         assignment_id: journey.assignment_id,
         couriers_id: journey.couriers_id,
 
-        // FK de ruta + relación (elige 1)
+        // FK de ruta + relación (elige 1 de dos)
         routes_id: routeId,
         // route: routes.find(r => r.routes_id === routeId),
 
@@ -104,7 +104,7 @@ export class JourneyRouteService {
     couriers_id: number,
     updateDto: UpdateJourneyRouteDto,
   ): Promise<JourneyRoute> {
-    // 1. Asegúrate de que existe
+    // Validar existencia
     const existing = await this.findOne(
       journey_route_id,
       journeys_id,
@@ -112,13 +112,19 @@ export class JourneyRouteService {
       couriers_id,
     );
 
-    // 2. Ejecuta el update con la clave compuesta
+    if (!existing) {
+      throw new NotFoundException(
+        `JourneyRoute ${journey_route_id}/${journeys_id}/${assignment_id}/${couriers_id} not found`,
+      );
+    }
+
+    // Ejecuta el update con la clave compuesta
     await this.journeyRouteRepository.update(
       { journey_route_id, journeys_id, assignment_id, couriers_id },
       updateDto,
     );
 
-    // 3. Devuelve la entidad actualizada
+    // Devuelve la entidad actualizada
     return this.findOne(
       journey_route_id,
       journeys_id,
@@ -131,6 +137,7 @@ export class JourneyRouteService {
     return `This action removes a #${id} journeyRoute`;
   }
 
+  //Por el momento no tocar
   async recreateRoutes(
     journey: Journeys,
     newRouteIds: number[],

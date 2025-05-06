@@ -10,7 +10,7 @@ import {
 import { JourneysService } from './journeys.service';
 import { CreateJourneyDto } from './dto/create-journey.dto';
 import { UpdateJourneyDto } from './dto/update-journey.dto';
-import { Journeys } from 'dist/database/entities/journeys.entity';
+import { Journeys } from 'src/database/entities/journeys.entity';
 
 @Controller('journeys')
 export class JourneysController {

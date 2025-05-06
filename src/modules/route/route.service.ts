@@ -16,7 +16,6 @@ import { JourneyRoute } from 'src/database/entities/journey-route.entity';
 import { ModuleRef } from '@nestjs/core';
 import { JourneysService } from '../journeys/journeys.service';
 import { JourneyRouteService } from '../journey-route/journey-route.service';
-import { CreateJourneyDto } from '../journeys/dto/create-journey.dto';
 @Injectable()
 export class RouteService {
   constructor(
@@ -29,6 +28,8 @@ export class RouteService {
     private moduleRef: ModuleRef,
     @Inject(forwardRef(() => JourneyRouteService)) // Inyección correcta
     private journeyRouteService: JourneyRouteService,
+    @Inject(forwardRef(() => JourneysService))
+    private readonly journeysService: JourneysService,
   ) {}
 
   async createRoute(newRouteDto: newRouteRequest): Promise<string> {
@@ -231,23 +232,81 @@ export class RouteService {
     });
   }
 
-  async deleteRoute(id: number): Promise<HttpException> {
-    const findRoute = await this.routeRepo.findOne({
-      where: { routes_id: id },
-    });
-
-    if (!findRoute) {
-      throw new HttpException(
-        'the route does not exists',
-        HttpStatus.NOT_FOUND,
-      );
+  async deleteRoute(routeId: number): Promise<HttpException> {
+    //Validar si la ruta existe
+    const route = await this.routeRepo.findOneBy({ routes_id: routeId });
+    if (!route) {
+      throw new HttpException('Route not found', HttpStatus.NOT_FOUND);
     }
 
-    findRoute.isActive = false;
-    await this.routeRepo.save(findRoute);
+    route.isActive = false;
+    await this.routeRepo.save(route);
+
+    //Obtener todos los JourneyRoute que usaban esa ruta
+    const affectedJR = await this.journeyRouteRepo.find({
+      where: { routes_id: routeId },
+      relations: ['journey'], //trae la entidad Journeys asociada a cada fila
+    });
+
+    //Determinar qué Viajes/Journeys están afectados
+    /*
+    -Recorre cada JourneyRoute afectado.
+
+    -Construye una clave compuesta unica de tipo string para agrupar por viaje
+
+    -Guarda en un Map solo una entrada por cada combinación (journeys_id, assignment_id, couriers_id)
+
+    -Si la ruta aparecía varias veces en el mismo viaje o en distintos, la idea es recalcular cada viaje una sola vez
+    */
+    const journeysToRecalc = new Map<
+      string,
+      { journeys_id: number; assignment_id: number; couriers_id: number }
+    >();
+    for (const jr of affectedJR) {
+      const key = `${jr.journey.journeys_id}|${jr.journey.assignment_id}|${jr.journey.couriers_id}`;
+      journeysToRecalc.set(key, {
+        journeys_id: jr.journey.journeys_id,
+        assignment_id: jr.journey.assignment_id,
+        couriers_id: jr.journey.couriers_id,
+      });
+    }
+
+    //Recalcular y recrear los JourneyRoute de cada viaje
+    for (const {
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    } of journeysToRecalc.values()) {
+      //Obtener el Journey completo incluyendo el start_time y status
+      const journey = await this.journeysService.findOne(
+        journeys_id,
+        assignment_id,
+        couriers_id,
+      );
+
+      //Simula/recupera las nuevas rutas optimas
+      const newRouteIds = await this.journeysService.calculateOptimalRoutes({
+        journeys_id,
+        assignment_id,
+        couriers_id,
+        start_time: journey.start_time,
+        status: journey.status,
+        end_time: journey.end_time,
+      });
+
+      // Elimina todas las JourneyRoute actuales para ese Journey
+      await this.journeyRouteRepo.delete({
+        journeys_id,
+        assignment_id,
+        couriers_id,
+      });
+
+      // Crea de nuevo las JourneyRoute con las nuevas rutas calculadas
+      await this.journeyRouteService.createMultiple(journey, newRouteIds);
+    }
 
     // Disparar evento para recalcular Journeys afectados
-    await this.recalculateAffectedJourneys(id);
+    await this.recalculateAffectedJourneys(routeId);
 
     return new HttpException(
       'the route was deleted succesfully',
@@ -271,7 +330,7 @@ export class RouteService {
     return routes;
   }
 
-  private async recalculateAffectedJourneys(routeId: number): Promise<void> {
+  /*  private async recalculateAffectedJourneys(routeId: number): Promise<void> {
     try {
       const affectedJourneyRoutes = await this.journeyRouteRepo.find({
         where: { route: { routes_id: routeId } },
@@ -299,6 +358,84 @@ export class RouteService {
     } catch (error) {
       throw new HttpException(
         'Error al recalcular rutas afectadas',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  } */
+
+  private async recalculateAffectedJourneys(routeId: number): Promise<void> {
+    try {
+      // Buscamos todos los JourneyRoute que referencian la ruta desactivada
+      const affectedJR = await this.journeyRouteRepo.find({
+        where: { route: { routes_id: routeId } },
+        relations: ['journey'], // carga la propiedad 'journey' de JourneyRoute, que esta en la relacion, en entities
+      });
+
+      // Construimos un map de viajes unicos
+      const journeysToRecalc = new Map<
+        string,
+        {
+          journeys_id: number;
+          assignment_id: number;
+          couriers_id: number;
+        }
+      >();
+      for (const jr of affectedJR) {
+        const key = `${jr.journey.journeys_id}|${jr.journey.assignment_id}|${jr.journey.couriers_id}`;
+        journeysToRecalc.set(key, {
+          journeys_id: jr.journey.journeys_id,
+          assignment_id: jr.journey.assignment_id,
+          couriers_id: jr.journey.couriers_id,
+        });
+      }
+
+      // Para cada viaje, recalcular y recrear sus nuevas JourneyRoutes
+      for (const {
+        journeys_id,
+        assignment_id,
+        couriers_id,
+      } of journeysToRecalc.values()) {
+        const journey = await this.journeysService.findOne(
+          journeys_id,
+          assignment_id,
+          couriers_id,
+        );
+
+        const newRouteIds = await this.journeysService.calculateOptimalRoutes({
+          journeys_id,
+          assignment_id,
+          couriers_id,
+          start_time: journey.start_time,
+          status: journey.status,
+          end_time: journey.end_time,
+        });
+
+        // Borra todas las JourneyRoute de este viaje:
+        await this.journeyRouteRepo.delete({
+          journeys_id,
+          assignment_id,
+          couriers_id,
+        });
+        // y vuelve a crearlas
+        await this.journeyRouteService.createMultiple(journey, newRouteIds);
+      }
+    } catch (error) {
+      // Comprobar el error de status 500, No doy a la segundo y es de chequear
+      console.error(
+        '‼ Error recalculando rutas para routeId=',
+        routeId,
+        error,
+      );
+
+      let errorMessage = 'Error desconocido al recalcular rutas';
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (typeof error === 'string') {
+        errorMessage = error;
+      }
+
+      throw new HttpException(
+        `Error al recalcular rutas afectadas: ${errorMessage}`,
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
