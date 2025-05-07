@@ -1,27 +1,20 @@
-
 import {
   Entity,
+  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
   OneToMany,
   JoinColumn,
-  PrimaryGeneratedColumn,
+  BeforeInsert,
 } from 'typeorm';
 import { User } from './user.entity';
-import { DeliveryVans } from './delivery-van.entity';
 import { Package } from './package.entity';
-
+import { DeliveryVans } from './delivery-van.entity';
 
 @Entity('PackageList_Assignment')
 export class PackageListAssignment {
   @PrimaryGeneratedColumn({ type: 'int' })
   assignment_id!: number;
-
-  @Column({ type: 'int' }) // Ya no es @PrimaryColumn
-  couriers_id!: number;
-
-  @Column({ type: 'int' })
-  assigned_at!: number;
 
   @Column({
     type: 'enum',
@@ -31,9 +24,19 @@ export class PackageListAssignment {
   status!: string;
 
   @Column({ type: 'int' })
+  couriers_id!: number;
+
+  @Column({ type: 'int' })
+  assigned_at!: number;
+
+  @Column({ type: 'int' })
   van_id!: number;
 
-  @ManyToOne(() => User)
+  // Relaciones
+  @ManyToOne(() => User, (user) => user.packageAssignments, {
+    onDelete: 'SET NULL',
+    nullable: true,
+  })
   @JoinColumn({ name: 'couriers_id', referencedColumnName: 'user_id' })
   courier!: User;
 
@@ -41,10 +44,14 @@ export class PackageListAssignment {
   @JoinColumn({ name: 'van_id', referencedColumnName: 'van_id' })
   van!: DeliveryVans;
 
-  @OneToMany(() => Package, (pkg) =>
-  pkg.assignment)
-  package!: Package;
+  @OneToMany(() => Package, (pkg) => pkg.assignment)
+  packages!: Package;
 
-  //AGREGAR CLAVE PRIMARIA COMO FORANEA DE ROUTES, relacion
-  // entre 3 entidades debiles heredan sus propiedades
+  // Hook para realizar validaciones antes de insertar
+  @BeforeInsert()
+  validateAssignment() {
+    if (this.status === 'terminado' && this.packages.length === 0) {
+      throw new Error('No puede tener asignaciones sin paquetes');
+    }
+  }
 }

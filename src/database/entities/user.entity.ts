@@ -1,5 +1,12 @@
 
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { 
+  Entity, 
+  PrimaryGeneratedColumn, 
+  OneToMany, 
+  Column } from 'typeorm';
+import { PackageListAssignment } from './package-assignment.entity';
+
+
 
 @Entity('User')
 export class User {
@@ -30,4 +37,8 @@ export class User {
 
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
+
+  @OneToMany(() => PackageListAssignment, (assignment) => assignment.courier)
+  packageAssignments!: PackageListAssignment[];
+
 }
