@@ -8,7 +8,7 @@ import {
   Patch,
   HttpCode,
   UseGuards,
-  Req,
+  HttpStatus,
 } from '@nestjs/common';
 import { BranchService } from './branch.service';
 import { CreateBranchDto } from './dto/create-branch.dto';
@@ -17,6 +17,7 @@ import {
   ApiBearerAuth,
   ApiExtraModels,
   ApiOperation,
+  ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -24,7 +25,6 @@ import { Branch } from 'src/database/entities/branch.entity';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { RolesGuard } from 'src/common/guards/roles.guard';
-import { Request } from 'express';
 
 @ApiExtraModels(CreateBranchDto, UpdateBranchDto)
 @ApiTags('Branches')
@@ -36,7 +36,7 @@ export class BranchController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  @HttpCode(201)
+  @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Crear nueva sucursal' })
   @ApiResponse({
     status: 201,
@@ -67,7 +67,14 @@ export class BranchController {
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Obtener una sucursal por ID' })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    description: 'Identificador de la sucursal',
+    example: 1,
+  })
   @ApiResponse({
     status: 200,
     description: 'Sucursal encontrada',
@@ -84,8 +91,14 @@ export class BranchController {
   @Patch(':id') // Actualización parcial
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  @HttpCode(200)
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Actualizar sucursal' })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    description: 'Identificador de la sucursal a actualizar',
+    example: 1,
+  })
   @ApiResponse({
     status: 200,
     description: 'Sucursal actualizada',
@@ -109,9 +122,16 @@ export class BranchController {
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar sucursal' })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    description: 'Identificador de la sucursal a eliminar',
+    example: 1,
+  })
   @ApiResponse({
-    status: 200,
+    status: 204,
     description: 'Sucursal eliminada',
     schema: {
       example: { message: 'Branch with ID 1 has been successfully deleted' },
