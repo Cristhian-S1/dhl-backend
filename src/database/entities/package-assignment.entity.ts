@@ -3,11 +3,14 @@ import {
   Entity,
   Column,
   ManyToOne,
+  OneToMany,
   JoinColumn,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { User } from './user.entity';
 import { DeliveryVans } from './delivery-van.entity';
+import { Package } from './package.entity';
+
 
 @Entity('PackageList_Assignment')
 export class PackageListAssignment {
@@ -37,4 +40,11 @@ export class PackageListAssignment {
   @ManyToOne(() => DeliveryVans)
   @JoinColumn({ name: 'van_id', referencedColumnName: 'van_id' })
   van!: DeliveryVans;
+
+  @OneToMany(() => Package, (pkg) =>
+  pkg.assignment)
+  package!: Package;
+
+  //AGREGAR CLAVE PRIMARIA COMO FORANEA DE ROUTES, relacion
+  // entre 3 entidades debiles heredan sus propiedades
 }
