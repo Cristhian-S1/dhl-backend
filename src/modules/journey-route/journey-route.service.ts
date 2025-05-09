@@ -1,6 +1,8 @@
 import {
   ConflictException,
   forwardRef,
+  HttpException,
+  HttpStatus,
   Inject,
   Injectable,
   NotFoundException,
@@ -12,6 +14,7 @@ import { Repository } from 'typeorm';
 import { RouteService } from '../route/route.service';
 import { Journeys } from 'src/database/entities/journeys.entity';
 import { JourneyRoute } from 'src/database/entities/journey-route.entity';
+import { JourneysService } from '../journeys/journeys.service';
 
 @Injectable()
 export class JourneyRouteService {
@@ -20,23 +23,28 @@ export class JourneyRouteService {
     private journeyRouteRepository: Repository<JourneyRoute>,
     @Inject(forwardRef(() => RouteService)) // Añadir forwardRef
     private routeService: RouteService,
+    @Inject(forwardRef(() => JourneysService)) // Añadir referencia al servicio de Journeys
+    private journeysService: JourneysService,
   ) {}
 
-  postTmp(createJourneyRouteDto: CreateJourneyRouteDto) {
-    console.log('e');
-  }
-
   async createMultiple(journey: Journeys, routeIds: number[]): Promise<void> {
-    // Validar que las rutas existan y esten activas
-    const routes = await this.routeService.findByIds(routeIds);
+    const unique = Array.from(new Set(routeIds));
+
+    // Si no hay rutas nuevas, no hacer nada
+    if (unique.length === 0) {
+      return;
+    }
+    // Validar rutas activas
+    const routes = await this.routeService.findByIds(unique);
     const inactiveRoutes = routes.filter((r) => !r.isActive);
-    if (inactiveRoutes.length > 0) {
-      throw new ConflictException(
+    if (inactiveRoutes.length) {
+      throw new HttpException(
         `Rutas inactivas: ${inactiveRoutes.map((r) => r.routes_id).join(', ')}`,
+        HttpStatus.CONFLICT,
       );
     }
 
-    //Contar cuantos JourneyRoute ya hay para este Journey
+    // Obtener conteo existente
     const existingCount = await this.journeyRouteRepository.count({
       where: {
         journeys_id: journey.journeys_id,
@@ -45,31 +53,32 @@ export class JourneyRouteService {
       },
     });
 
-    //Mapear los nuevos JourneyRoute con journey_route_id secuencial
-    const journeyRoutes = routeIds.map((routeId, idx) => {
-      // Genero un ID unico por journey:
+    // Crear nuevos registros
+    const journeyRoutes = unique.map((routeId, idx) => {
       const jrId = existingCount + idx + 1;
 
       return {
-        // Clave parcial
         journey_route_id: jrId,
-
-        // FK compuesta
         journeys_id: journey.journeys_id,
         assignment_id: journey.assignment_id,
         couriers_id: journey.couriers_id,
-
-        // FK de ruta + relación (elige 1 de dos)
         routes_id: routeId,
-        // route: routes.find(r => r.routes_id === routeId),
-
-        position: idx + 1,
+        position: existingCount + idx + 1,
         planned_at: new Date(),
+        visited: false,
+        active_plan: true,
       };
     });
 
-    //Guardar en bloque
     await this.journeyRouteRepository.save(journeyRoutes);
+
+    // Actualizar estado de la Journey a "en proceso"
+    await this.journeysService.updateStatus(
+      journey.journeys_id,
+      journey.assignment_id,
+      journey.couriers_id,
+      'en progreso',
+    );
   }
 
   async findAll(): Promise<JourneyRoute[]> {
@@ -124,30 +133,46 @@ export class JourneyRouteService {
       updateDto,
     );
 
-    // Devuelve la entidad actualizada
-    return this.findOne(
+    // Obtener la entidad actualizada
+    const updated = await this.findOne(
       journey_route_id,
       journeys_id,
       assignment_id,
       couriers_id,
     );
+
+    // Verificar estado de la Journey solo si se marcó como visitado
+    if (updateDto.visited === true) {
+      await this.checkAndUpdateJourneyStatus(
+        journeys_id,
+        assignment_id,
+        couriers_id,
+      );
+    }
+
+    // Devuelve la entidad actualizada
+    return updated;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} journeyRoute`;
-  }
-
-  //Por el momento no tocar
-  async recreateRoutes(
-    journey: Journeys,
-    newRouteIds: number[],
+  private async checkAndUpdateJourneyStatus(
+    journeys_id: number,
+    assignment_id: number,
+    couriers_id: number,
   ): Promise<void> {
-    // Eliminar todas las rutas existentes del Journey
-    await this.journeyRouteRepository.delete({
-      journey: { journeys_id: journey.journeys_id },
+    // Obtener todas las journey routes asociadas
+    const allRoutes = await this.journeyRouteRepository.find({
+      where: { journeys_id, assignment_id, couriers_id },
     });
 
-    // Crear nuevas rutas
-    await this.createMultiple(journey, newRouteIds);
+    // Verificar si todas están visitadas
+    const allVisited = allRoutes.every((route) => route.visited);
+
+    // Actualizar estado de la Journey
+    await this.journeysService.updateStatus(
+      journeys_id,
+      assignment_id,
+      couriers_id,
+      allVisited ? 'terminado' : 'en progreso',
+    );
   }
 }

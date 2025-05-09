@@ -29,14 +29,14 @@ import { Roles } from 'src/common/decorators/roles.decorator';
 
 @ApiExtraModels(newRouteRequest, UpdateRoute)
 @ApiTags('Routes')
-@ApiBearerAuth()
+//@ApiBearerAuth()
 @Controller('route')
 export class RouteController {
   constructor(private readonly routeService: RouteService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @UsePipes(new ValidationPipe())
   @HttpCode(201)
   @ApiOperation({ summary: 'Registrar una nueva ruta entre sucursales' })
@@ -62,8 +62,8 @@ export class RouteController {
     return this.routeService.findOne(id);
   }
   @Get()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @ApiOperation({ summary: 'Mostrar todas las Rutas' })
   @ApiResponse({ status: 200, description: 'Lista de Rutas', type: Route })
   findAll() {
@@ -71,8 +71,8 @@ export class RouteController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @UsePipes(new ValidationPipe())
   @ApiOperation({
     summary: 'actualizar informacion  de forma parcial de una ruta',
@@ -88,8 +88,8 @@ export class RouteController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.ACCEPTED)
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @ApiOperation({ summary: 'Eliminar una ruta especificada' })
   @ApiResponse({
     status: 200,

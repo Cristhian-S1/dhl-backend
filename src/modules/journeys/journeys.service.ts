@@ -127,20 +127,6 @@ export class JourneysService {
     });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} journey`;
-  }
-
-  /*
-    //Simulacion
-  public async calculateOptimalRoutes(
-    dto: CreateJourneyDto,
-  ): Promise<number[]> {
-    // Implementar logica real con TensorFlow.js
-    return [1, 2, 3]; // Ejemplo: IDs de rutas calculadas
-  }
-  */
-
   public async calculateOptimalRoutes(
     dto: CreateJourneyDto,
   ): Promise<number[]> {
@@ -163,5 +149,23 @@ export class JourneysService {
 
     // Devolver todo el array barajado
     return routeIds;
+  }
+
+  async updateStatus(
+    journeys_id: number,
+    assignment_id: number,
+    couriers_id: number,
+    newStatus: 'en progreso' | 'terminado',
+  ): Promise<void> {
+    await this.journeyRepository.update(
+      { journeys_id, assignment_id, couriers_id },
+      { status: () => `'${newStatus}'` },
+    );
+  }
+
+  async findAllActive(): Promise<Journeys[]> {
+    return this.journeyRepository.find({
+      where: { status: 'en progreso' },
+    });
   }
 }

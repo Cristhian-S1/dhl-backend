@@ -28,27 +28,13 @@ import {
 
 @ApiExtraModels(CreateJourneyRouteDto, UpdateJourneyRouteDto)
 @ApiTags('Branches')
-@ApiBearerAuth() // Para indicar que se necesita token JWT en Swagger UI
+//@ApiBearerAuth() // Para indicar que se necesita token JWT en Swagger UI
 @Controller('journey-route')
 export class JourneyRouteController {
   constructor(private readonly journeyRouteService: JourneyRouteService) {}
 
-  @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Crear un JourneyRoute' })
-  @ApiResponse({
-    status: 201,
-    description: 'JourneyRoute creado exitosamente',
-    type: JourneyRoute,
-  })
-  create(@Body() createJourneyRouteDto: CreateJourneyRouteDto) {
-    return this.journeyRouteService.postTmp(createJourneyRouteDto);
-  }
-
   @Get()
-  @UseGuards(JwtAuthGuard)
+  //@UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Listar todos los JourneyRoutes' })
   @ApiResponse({
     status: 200,
@@ -60,7 +46,7 @@ export class JourneyRouteController {
   }
 
   @Get(':journey_route_id/:journeys_id/:assignment_id/:couriers_id')
-  @UseGuards(JwtAuthGuard)
+  //@UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Obtener un JourneyRoute por clave compuesta' })
   @ApiParam({ name: 'journey_route_id', type: Number })
   @ApiParam({ name: 'journeys_id', type: Number })
@@ -87,8 +73,8 @@ export class JourneyRouteController {
   }
 
   @Patch(':journey_route_id/:journeys_id/:assignment_id/:couriers_id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Actualizar un JourneyRoute' })
   @ApiParam({ name: 'journey_route_id', type: Number })
@@ -116,11 +102,5 @@ export class JourneyRouteController {
       couriers_id,
       updateDto,
     );
-  }
-
-  //x
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.journeyRouteService.remove(+id);
   }
 }

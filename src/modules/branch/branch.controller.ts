@@ -28,14 +28,14 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 
 @ApiExtraModels(CreateBranchDto, UpdateBranchDto)
 @ApiTags('Branches')
-@ApiBearerAuth() // Para indicar que se necesita token JWT en Swagger UI
+//@ApiBearerAuth() // Para indicar que se necesita token JWT en Swagger UI
 @Controller('branch')
 export class BranchController {
   constructor(private readonly branchService: BranchService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Crear nueva sucursal' })
   @ApiResponse({

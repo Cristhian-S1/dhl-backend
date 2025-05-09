@@ -4,13 +4,10 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
-  PrimaryGeneratedColumn,
   OneToMany,
-  OneToOne,
 } from 'typeorm';
 import { User } from './user.entity';
 import { DeliveryVans } from './delivery-van.entity';
-import { Journeys } from './journeys.entity';
 import { Package } from './package.entity';
 
 @Entity('PackageList_Assignment')

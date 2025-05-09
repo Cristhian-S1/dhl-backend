@@ -28,14 +28,14 @@ import {
 
 @ApiExtraModels(CreateJourneyDto, UpdateJourneyDto)
 @ApiTags('Journeys')
-@ApiBearerAuth() // Para indicar que se necesita token JWT en Swagger UI
+//@ApiBearerAuth() // Para indicar que se necesita token JWT en Swagger UI
 @Controller('journeys')
 export class JourneysController {
   constructor(private readonly journeysService: JourneysService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Crear nuevo Journey' })
   @ApiResponse({
@@ -52,7 +52,7 @@ export class JourneysController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard)
+  //@UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Listar todos los Journeys' })
   @ApiResponse({
     status: 200,
@@ -91,8 +91,8 @@ export class JourneysController {
   }
 
   @Patch(':journeys_id/:assignment_id/:couriers_id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Actualizar un Journey' })
   @ApiParam({ name: 'journeys_id', type: Number })
@@ -125,7 +125,8 @@ export class JourneysController {
     );
   }
 
-  @Delete(':id')
+  /*
+    @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -138,4 +139,5 @@ export class JourneysController {
   remove(@Param('id') journey_id: number) {
     return this.journeysService.remove(journey_id);
   }
+  */
 }

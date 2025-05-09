@@ -42,7 +42,7 @@ export class JourneyRoute {
     example: false,
     description: 'Indicador de activación en el plan',
   })
-  @Column({ type: 'boolean', default: false })
+  @Column({ type: 'boolean', default: true })
   active_plan!: boolean;
 
   @ApiProperty({
