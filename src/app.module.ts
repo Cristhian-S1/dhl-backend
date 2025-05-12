@@ -8,6 +8,7 @@ import { PackageModule } from './modules/package/package.module';
 import { BranchModule } from './modules/branch/branch.module';
 import { RouteModule } from './modules/route/route.module';
 import { UsersModule } from './modules/users/users.module';
+import { HistoryPackageModule } from './modules/history-package/history-package.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { UsersModule } from './modules/users/users.module';
     BranchModule,
     RouteModule,
     UsersModule,
+    HistoryPackageModule
   ],
   controllers: [AppController],
   providers: [AppService],

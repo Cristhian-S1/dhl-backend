@@ -6,7 +6,7 @@ import {
   JoinColumn,
   BeforeInsert,
 } from 'typeorm';
-import { nanoid } from 'nanoid';
+import nanoid from 'nanoid';
 import { User } from './user.entity';
 import { Branch } from './branch.entity';
 import { PackageListAssignment } from './package-assignment.entity';
