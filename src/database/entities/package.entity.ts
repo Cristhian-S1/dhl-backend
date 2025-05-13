@@ -1,13 +1,4 @@
-
-import {
-  Entity,
-  PrimaryColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  BeforeInsert,
-} from 'typeorm';
-const { nanoid } = require('nanoid');
+import { BeforeInsert, Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { User } from './user.entity';
 import { Branch } from './branch.entity';
 import { PackageListAssignment } from './package-assignment.entity';
@@ -72,7 +63,8 @@ export class Package {
 
   // Hook para generar automáticamente el tracking_number
   @BeforeInsert()
-  generateTrackingNumber() {
+  async generateTrackingNumber() {
+    const { nanoid } = await import('nanoid');
     this.tracking_number = nanoid(15);
   }
 }
