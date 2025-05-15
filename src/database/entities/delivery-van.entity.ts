@@ -1,13 +1,14 @@
-/* eslint-disable prettier/prettier */
 
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
   ManyToOne,
+  OneToMany,
   JoinColumn,
 } from 'typeorm';
 import { Branch } from './branch.entity';
+import { PackageListAssignment } from './package-assignment.entity';
 
 @Entity('Delivery_vans')
 export class DeliveryVans {
@@ -35,4 +36,8 @@ export class DeliveryVans {
   @ManyToOne(() => Branch)
   @JoinColumn({ name: 'branches_id' })
   branch!: Branch;
+
+  @OneToMany(() => PackageListAssignment, (assignment) => assignment.van)
+  assignments!: PackageListAssignment[];
+
 }

@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
@@ -55,5 +54,9 @@ export class RegisterDto {
 
   @IsOptional()
   @IsIn(['client', 'courier', 'admin'])
-  role?: string;
+  role!: string;
+
+  @IsOptional()
+  isActive!: boolean;
+
 }

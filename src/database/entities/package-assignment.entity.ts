@@ -4,8 +4,7 @@ import {
   Column,
   ManyToOne,
   OneToMany,
-  JoinColumn,
-  BeforeInsert,
+  JoinColumn
 } from 'typeorm';
 import { User } from './user.entity';
 import { Package } from './package.entity';
@@ -26,9 +25,10 @@ export class PackageListAssignment {
   @Column({ type: 'int' })
   couriers_id!: number;
 
-  @Column({ type: 'int' })
-  assigned_at!: number;
+  @Column({ type: 'timestamp' })
+  assigned_at!: Date;
 
+  // asi se asigna assigned_at: new Date(),
   @Column({ type: 'int' })
   van_id!: number;
 
@@ -40,18 +40,12 @@ export class PackageListAssignment {
   @JoinColumn({ name: 'couriers_id', referencedColumnName: 'user_id' })
   courier!: User;
 
-  @ManyToOne(() => DeliveryVans)
+  @ManyToOne(() => DeliveryVans, (van) => van.assignments)
   @JoinColumn({ name: 'van_id', referencedColumnName: 'van_id' })
   van!: DeliveryVans;
 
-  @OneToMany(() => Package, (pkg) => pkg.assignment)
-  packages!: Package;
 
-  // Hook para realizar validaciones antes de insertar
-  @BeforeInsert()
-  validateAssignment() {
-    if (this.status === 'terminado' && this.packages.length === 0) {
-      throw new Error('No puede tener asignaciones sin paquetes');
-    }
-  }
+  @OneToMany(() => Package, (pkg) => pkg.assignment)
+  packages!: Package[];
+
 }

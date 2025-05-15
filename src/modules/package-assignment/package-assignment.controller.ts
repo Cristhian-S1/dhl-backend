@@ -33,14 +33,7 @@ export class PackageListAssignmentController {
 
   @Delete(':id')
   remove(@Param('id') id: number): Promise<void> {
-    return this.packageListAssignmentService.remove(id);
+    return this.packageListAssignmentService.delete(id);
   }
 }
 
-/*  
-POST /PACKAGE-ASSIGNMENT 
-GET ALL
-GET ID 
-PATCH ID
-DELETE ID
-*/
