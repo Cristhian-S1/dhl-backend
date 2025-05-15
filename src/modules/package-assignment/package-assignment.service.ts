@@ -120,7 +120,7 @@ export class PackageListAssignmentService {
     return assignment;
   }
 
-  async update(id: number, dto: UpdatePackageListAssignmentDto): Promise<PackageListAssignment> {
+    async update(id: number, dto: UpdatePackageListAssignmentDto): Promise<PackageListAssignment> {
     const existing = await this.findOne(id);
 
     if (dto.van_id && dto.van_id !== existing.van_id) {
@@ -163,9 +163,44 @@ export class PackageListAssignmentService {
       }
     }
 
+    // manejo de paquetes
+    if (dto.packages) {
+      if (dto.packages.length === 0) {
+        throw new BadRequestException('Debe proporcionar al menos un paquete para asignar o desasociar');
+      }
+
+      // Desasociar paquetes antiguos
+      await this.packageRepository.update(
+        { assignment_id: existing.assignment_id },
+        { assignment_id: null },
+      );
+
+      // Validar existencia y disponibilidad de nuevos paquetes
+      const paquetes = await this.packageRepository.find({
+        where: { tracking_number: In(dto.packages) },
+      });
+
+      if (paquetes.length !== dto.packages.length) {
+        throw new BadRequestException('Uno o más paquetes no existen');
+      }
+
+      const yaAsignados = paquetes.filter(p => p.assignment_id && p.assignment_id !== existing.assignment_id);
+      if (yaAsignados.length > 0) {
+        throw new BadRequestException('Uno o más paquetes ya están asignados a otra asignación');
+      }
+
+      // Asociar nuevos paquetes
+      await this.packageRepository.update(
+        { tracking_number: In(dto.packages) },
+        { assignment_id: existing.assignment_id },
+      );
+    }
+
+
     Object.assign(existing, dto);
     return this.packageListAssignmentRepository.save(existing);
   }
+
 
   async delete(id: number): Promise<void> {
     const assignment = await this.packageListAssignmentRepository.findOne({

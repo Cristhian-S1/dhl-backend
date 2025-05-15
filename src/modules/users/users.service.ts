@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
@@ -11,15 +10,20 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
 import { CreateCourierDto } from './dto/create-courier.dto';
+import { PackageListAssignment } from 'src/database/entities/package-assignment.entity';
 import { UpdateCourierDto } from './dto/update-courier.dto';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectRepository(User) private userRepo: Repository<User>) {}
+  constructor(
+    @InjectRepository(User) 
+    private userRepo: Repository<User>,
+    @InjectRepository(PackageListAssignment)
+    private packageListAssignmentRepository: Repository<PackageListAssignment>,){}
 
   async createCourier(dto: CreateCourierDto): Promise<string> {
     const userExists = await this.userRepo.findOne({
@@ -122,11 +126,27 @@ export class UsersService {
       );
     }
 
+    // Validar si el courier tiene asignaciones activas
+    const asignacionesActivas = await this.packageListAssignmentRepository.find({
+      where: {
+        couriers_id: id,
+        status: In(['creado', 'en progreso']),
+      },
+    });
+
+    if (asignacionesActivas.length > 0) {
+      throw new BadRequestException(
+        'No se puede eliminar el repartidor porque tiene asignaciones activas (creado o en progreso).',
+      );
+    }
+
+    // Desactivar courier
     courier.isActive = false;
     await this.userRepo.save(courier);
 
     return { deleted: true };
   }
+
 
   private checkIfDataChanged(user: User, dto: UpdateCourierDto): boolean {
     let isChanged = false;
