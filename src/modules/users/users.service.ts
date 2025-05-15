@@ -20,10 +20,13 @@ import * as bcrypt from 'bcrypt';
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectRepository(User) 
+    @InjectRepository(User)
     private userRepo: Repository<User>,
+
     @InjectRepository(PackageListAssignment)
-    private packageListAssignmentRepository: Repository<PackageListAssignment>,){}
+    private packageListAssignmentRepository: Repository<PackageListAssignment>,
+  ) {}
+
 
   async createCourier(dto: CreateCourierDto): Promise<string> {
     const userExists = await this.userRepo.findOne({
