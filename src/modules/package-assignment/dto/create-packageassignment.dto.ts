@@ -2,7 +2,7 @@ import { IsInt, IsEnum, IsArray, IsOptional, IsDate ,IsString } from 'class-vali
 
 export class CreatePackageListAssignmentDto {
   @IsEnum(['creado', 'en progreso', 'terminado'])
-  status!: string;
+  status!: 'creado' | 'en progreso' | 'terminado';
 
   @IsInt()
   couriers_id!: number;

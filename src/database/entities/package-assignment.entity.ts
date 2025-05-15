@@ -28,7 +28,7 @@ export class PackageListAssignment {
   @Column({ type: 'timestamp' })
   assigned_at!: Date;
 
-  // asi se asigna assigned_at: new Date(),
+  // asi se asigna 
   @Column({ type: 'int' })
   van_id!: number;
 

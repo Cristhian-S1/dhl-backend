@@ -3,7 +3,7 @@ import { IsEnum, IsOptional, IsInt, IsArray, IsString } from 'class-validator';
 export class UpdatePackageListAssignmentDto {
   @IsEnum(['creado', 'en progreso', 'terminado'])
   @IsOptional()
-  status?: string;
+  status?: 'creado' | 'en progreso' | 'terminado';
 
   @IsInt()
   @IsOptional()
@@ -16,7 +16,7 @@ export class UpdatePackageListAssignmentDto {
   @IsArray()
   @IsOptional()
   @IsString({ each: true })
-  packages!: string[];
+  packages?: string[];
   
 }
 
