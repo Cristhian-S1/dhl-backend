@@ -82,59 +82,31 @@ ADMIN PARA MANEJO DE WEB
 
 DATOS DE LAS VAN UTILIZADAS
 
--- Van 1 - activa y en uso - sucursal 1
-INSERT INTO delivery_vans (license_plate, capacity_kg, volume_capacity_m3, isActive, isInUse, branches_id)
-VALUES ('ABC123', 1200, 10, true, true, 1);
-
--- Van 2 - activa y no en uso - sucursal 2
-INSERT INTO delivery_vans (license_plate, capacity_kg, volume_capacity_m3, isActive, isInUse, branches_id)
-VALUES ('DEF456', 1500, 12, true, false, 2);
-
--- Van 3 - activa y en uso - sucursal 3
-INSERT INTO delivery_vans (license_plate, capacity_kg, volume_capacity_m3, isActive, isInUse, branches_id)
-VALUES ('GHI789', 1000, 8, true, true, 3);
-
--- Van 4 - inactiva y no en uso - sucursal 4
-INSERT INTO delivery_vans (license_plate, capacity_kg, volume_capacity_m3, isActive, isInUse, branches_id)
-VALUES ('JKL012', 1300, 9, false, false, 4);
-
+INSERT INTO delivery_vans 
+  (license_plate, capacity_kg, volume_capacity_m3, isActive, isInUse, branches_id)
+VALUES
+  ('ABC123', 1200, 10, true, true, 1),
+  ('DEF456', 1500, 12, true, true, 2),
+  ('GHI789', 1000, 8, true, true, 3),
+  ('JKL012', 1300, 9, false, false, 4),
+  ('MNO345', 1100, 10, true, false, 5),
+  ('PQR678', 1400, 11, true, false, 6),
+  ('STU901', 1250, 10, true, true, 7),
+  ('VWX234', 1600, 13, true, true, 8),
+  ('YZA567', 1350, 10, true, false, 9),
+  ('BCD890', 1450, 13, true, false, 10);
 
 DATOS DE LAS SUCURSALES (BRANCH)
 
-[
-  {
-    "name": "Sucursal Santiago Centro",
-    "address": "Av. Libertador Bernardo O'Higgins 123",
-    "country": "Chile",
-    "open_time": "08:00",
-    "close_time": "20:00"
-  },
-  {
-    "name": "Sucursal Providencia",
-    "address": "Av. Providencia 456",
-    "country": "Chile",
-    "open_time": "09:00",
-    "close_time": "18:30"
-  },
-  {
-    "name": "Sucursal Las Condes",
-    "address": "Camino El Alba 789",
-    "country": "Chile",
-    "open_time": "07:30",
-    "close_time": "19:30"
-  },
-  {
-    "name": "Sucursal La Florida",
-    "address": "Av. Vicuña Mackenna 1000",
-    "country": "Chile",
-    "open_time": "08:30",
-    "close_time": "19:00"
-  },
-  {
-    "name": "Sucursal Maipú",
-    "address": "Av. Pajaritos 2345",
-    "country": "Chile",
-    "open_time": "09:00",
-    "close_time": "18:00"
-  }
-]
+  INSERT INTO branches (address, country, name, open_time, close_time) VALUES
+    ('Av. Libertador Bernardo O''Higgins 123', 'Chile', 'Sucursal Santiago Centro', '08:00:00', '20:00:00'),
+    ('Av. Providencia 456', 'Chile', 'Sucursal Providencia', '09:00:00', '18:30:00'),
+    ('Camino El Alba 789', 'Chile', 'Sucursal Las Condes', '07:30:00', '19:30:00'),
+    ('Av. Vicuña Mackenna 1000', 'Chile', 'Sucursal La Florida', '08:30:00', '19:00:00'),
+    ('Av. Pajaritos 2345', 'Chile', 'Sucursal Maipú', '09:00:00', '18:00:00'),
+    ('Av. Apoquindo 1234', 'Chile', 'Sucursal Las Tranqueras', '08:15:00', '17:45:00'),
+    ('Camino a Melipilla 567', 'Chile', 'Sucursal Padre Hurtado', '09:00:00', '18:00:00'),
+    ('Calle Chacabuco 890', 'Chile', 'Sucursal San Miguel', '07:45:00', '16:15:00'),
+    ('Av. Grecia 456', 'Chile', 'Sucursal Ñuñoa', '10:00:00', '19:30:00'),
+    ('Ruta G-25 Km 12', 'Chile', 'Sucursal Cajón del Maipo', '06:30:00', '15:30:00');
+
