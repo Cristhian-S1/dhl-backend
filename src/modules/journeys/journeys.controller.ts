@@ -25,6 +25,8 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { JourneyRoute } from 'src/database/entities/journey-route.entity';
+import { UpdateJourneyRouteDto } from './dto/update-journey-route.dto';
 
 @ApiExtraModels(CreateJourneyDto, UpdateJourneyDto)
 @ApiTags('Journeys')
@@ -140,4 +142,76 @@ export class JourneysController {
     return this.journeysService.remove(journey_id);
   }
   */
+  //Apartado de JourneyRoute
+
+  @Get('journey-route')
+  //@UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Listar todos los JourneyRoutes' })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de JourneyRoutes',
+    type: [JourneyRoute],
+  })
+  getJourneyRoutes() {
+    return this.journeysService.findAllJourneyRoute();
+  }
+
+  @Get(':journey_route_id/:journeys_id/:assignment_id/:couriers_id')
+  //@UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Obtener un JourneyRoute por clave compuesta' })
+  @ApiParam({ name: 'journey_route_id', type: Number })
+  @ApiParam({ name: 'journeys_id', type: Number })
+  @ApiParam({ name: 'assignment_id', type: Number })
+  @ApiParam({ name: 'couriers_id', type: Number })
+  @ApiResponse({
+    status: 200,
+    description: 'JourneyRoute encontrado',
+    type: JourneyRoute,
+  })
+  @ApiResponse({ status: 404, description: 'JourneyRoute no encontrado' })
+  findOneJourneyRoute(
+    @Param('journey_route_id') journey_route_id: number,
+    @Param('journeys_id') journeys_id: number,
+    @Param('assignment_id') assignment_id: number,
+    @Param('couriers_id') couriers_id: number,
+  ): Promise<JourneyRoute> {
+    return this.journeysService.findOneJourneyRoute(
+      journey_route_id,
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    );
+  }
+
+  @Patch(':journey_route_id/:journeys_id/:assignment_id/:couriers_id')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Actualizar un JourneyRoute' })
+  @ApiParam({ name: 'journey_route_id', type: Number })
+  @ApiParam({ name: 'journeys_id', type: Number })
+  @ApiParam({ name: 'assignment_id', type: Number })
+  @ApiParam({ name: 'couriers_id', type: Number })
+  @ApiResponse({
+    status: 200,
+    description: 'JourneyRoute actualizado',
+    type: JourneyRoute,
+  })
+  @ApiResponse({ status: 400, description: 'Datos inválidos' })
+  @ApiResponse({ status: 404, description: 'JourneyRoute no encontrado' })
+  updateJourneyRoute(
+    @Param('journey_route_id') journey_route_id: number,
+    @Param('journeys_id') journeys_id: number,
+    @Param('assignment_id') assignment_id: number,
+    @Param('couriers_id') couriers_id: number,
+    @Body() updateDto: UpdateJourneyRouteDto,
+  ): Promise<JourneyRoute> {
+    return this.journeysService.updateJourneyRoute(
+      journey_route_id,
+      journeys_id,
+      assignment_id,
+      couriers_id,
+      updateDto,
+    );
+  }
 }

@@ -2,6 +2,8 @@ import {
   BadRequestException,
   ConflictException,
   forwardRef,
+  HttpException,
+  HttpStatus,
   Inject,
   Injectable,
   NotFoundException,
@@ -11,8 +13,10 @@ import { UpdateJourneyDto } from './dto/update-journey.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Journeys } from 'src/database/entities/journeys.entity';
 import { Repository } from 'typeorm';
-import { JourneyRouteService } from '../journey-route/journey-route.service';
 import { Route } from 'src/database/entities/route.entity';
+import { JourneyRoute } from 'src/database/entities/journey-route.entity';
+import { UpdateJourneyRouteDto } from './dto/update-journey-route.dto';
+import { RouteService } from '../route/route.service';
 
 @Injectable()
 export class JourneysService {
@@ -20,11 +24,14 @@ export class JourneysService {
     @InjectRepository(Journeys)
     private journeyRepository: Repository<Journeys>,
 
-    @InjectRepository(Route)
-    private readonly routeRepository: Repository<Route>,
+    @InjectRepository(JourneyRoute)
+    private journeyRouteRepository: Repository<JourneyRoute>,
 
-    @Inject(forwardRef(() => JourneyRouteService))
-    private readonly journeyRouteService: JourneyRouteService,
+    @InjectRepository(Route)
+    private routeRepository: Repository<Route>,
+
+    @Inject(forwardRef(() => RouteService)) // Añadir forwardRef
+    private routeService: RouteService,
   ) {}
 
   async create(createJourneyDto: CreateJourneyDto): Promise<Journeys> {
@@ -48,10 +55,7 @@ export class JourneysService {
     //Retorna las id simuladas de las rutas mas optimas que son [1,2,3]
     const optimalRouteIds = await this.calculateOptimalRoutes(createJourneyDto);
 
-    await this.journeyRouteService.createMultiple(
-      savedJourney,
-      optimalRouteIds,
-    );
+    await this.createMultiple(savedJourney, optimalRouteIds);
 
     return savedJourney;
   }
@@ -167,5 +171,156 @@ export class JourneysService {
     return this.journeyRepository.find({
       where: { status: 'en progreso' },
     });
+  }
+
+  //Apartado de JourneyRoute
+
+  async createMultiple(journey: Journeys, routeIds: number[]): Promise<void> {
+    const unique = Array.from(new Set(routeIds));
+
+    // Si no hay rutas nuevas, no hacer nada
+    if (unique.length === 0) {
+      return;
+    }
+    // Validar rutas activas
+    const routes = await this.routeService.findByIds(unique);
+    const inactiveRoutes = routes.filter((r) => !r.isActive);
+    if (inactiveRoutes.length) {
+      throw new HttpException(
+        `Rutas inactivas: ${inactiveRoutes.map((r) => r.routes_id).join(', ')}`,
+        HttpStatus.CONFLICT,
+      );
+    }
+
+    // Obtener conteo existente
+    const existingCount = await this.journeyRouteRepository.count({
+      where: {
+        journeys_id: journey.journeys_id,
+        assignment_id: journey.assignment_id,
+        couriers_id: journey.couriers_id,
+      },
+    });
+
+    // Crear nuevos registros
+    const journeyRoutes = unique.map((routeId, idx) => {
+      const jrId = existingCount + idx + 1;
+
+      return {
+        journey_route_id: jrId,
+        journeys_id: journey.journeys_id,
+        assignment_id: journey.assignment_id,
+        couriers_id: journey.couriers_id,
+        routes_id: routeId,
+        position: existingCount + idx + 1,
+        planned_at: new Date(),
+        visited: false,
+        active_plan: true,
+      };
+    });
+
+    await this.journeyRouteRepository.save(journeyRoutes);
+
+    // Actualizar estado de la Journey a "en proceso"
+    await this.updateStatus(
+      journey.journeys_id,
+      journey.assignment_id,
+      journey.couriers_id,
+      'en progreso',
+    );
+  }
+
+  async findAllJourneyRoute(): Promise<JourneyRoute[]> {
+    return await this.journeyRouteRepository.find();
+  }
+
+  async findOneJourneyRoute(
+    journey_route_id: number,
+    journeys_id: number,
+    assignment_id: number,
+    couriers_id: number,
+  ): Promise<JourneyRoute> {
+    const jr = await this.journeyRouteRepository.findOneBy({
+      journey_route_id,
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    });
+
+    if (!jr) {
+      throw new NotFoundException(
+        `JourneyRoute ${journey_route_id}/${journeys_id}/${assignment_id}/${couriers_id} not found`,
+      );
+    }
+    return jr;
+  }
+
+  async updateJourneyRoute(
+    journey_route_id: number,
+    journeys_id: number,
+    assignment_id: number,
+    couriers_id: number,
+    updateDto: UpdateJourneyRouteDto,
+  ): Promise<JourneyRoute> {
+    // Validar existencia
+    const existing = await this.findOneJourneyRoute(
+      journey_route_id,
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    );
+
+    if (!existing) {
+      throw new NotFoundException(
+        `JourneyRoute ${journey_route_id}/${journeys_id}/${assignment_id}/${couriers_id} not found`,
+      );
+    }
+
+    // Ejecuta el update con la clave compuesta
+    await this.journeyRouteRepository.update(
+      { journey_route_id, journeys_id, assignment_id, couriers_id },
+      updateDto,
+    );
+
+    // Obtener la entidad actualizada
+    const updated = await this.findOneJourneyRoute(
+      journey_route_id,
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    );
+
+    // Verificar estado de la Journey solo si se marcó como visitado
+    if (updateDto.visited === true) {
+      await this.checkAndUpdateJourneyStatus(
+        journeys_id,
+        assignment_id,
+        couriers_id,
+      );
+    }
+
+    // Devuelve la entidad actualizada
+    return updated;
+  }
+
+  private async checkAndUpdateJourneyStatus(
+    journeys_id: number,
+    assignment_id: number,
+    couriers_id: number,
+  ): Promise<void> {
+    // Obtener todas las journey routes asociadas
+    const allRoutes = await this.journeyRouteRepository.find({
+      where: { journeys_id, assignment_id, couriers_id },
+    });
+
+    // Verificar si todas están visitadas
+    const allVisited = allRoutes.every((route) => route.visited);
+
+    // Actualizar estado de la Journey
+    await this.updateStatus(
+      journeys_id,
+      assignment_id,
+      couriers_id,
+      allVisited ? 'terminado' : 'en progreso',
+    );
   }
 }

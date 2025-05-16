@@ -14,7 +14,6 @@ import { Branch } from 'src/database/entities/branch.entity';
 import { UpdateRoute } from './dto/updateRoute.dto';
 import { JourneyRoute } from 'src/database/entities/journey-route.entity';
 import { JourneysService } from '../journeys/journeys.service';
-import { JourneyRouteService } from '../journey-route/journey-route.service';
 @Injectable()
 export class RouteService {
   constructor(
@@ -26,9 +25,6 @@ export class RouteService {
 
     @InjectRepository(JourneyRoute)
     private journeyRouteRepo: Repository<JourneyRoute>,
-
-    @Inject(forwardRef(() => JourneyRouteService)) // Inyección correcta
-    private journeyRouteService: JourneyRouteService,
 
     @Inject(forwardRef(() => JourneysService))
     private journeysService: JourneysService,
@@ -143,7 +139,7 @@ export class RouteService {
 
         // 4. Crear nuevas journeyRoutes si hay rutas válidas
         if (filteredIds.length > 0) {
-          await this.journeyRouteService.createMultiple(journey, filteredIds);
+          await this.journeysService.createMultiple(journey, filteredIds);
         } else {
           // Marcar viaje como terminado si no hay rutas pendientes
           await this.journeysService.updateStatus(
@@ -242,7 +238,7 @@ export class RouteService {
       );
 
       // Crear nuevas journeyRoutes
-      await this.journeyRouteService.createMultiple(journey, newIds);
+      await this.journeysService.createMultiple(journey, newIds);
     }
   }
 
