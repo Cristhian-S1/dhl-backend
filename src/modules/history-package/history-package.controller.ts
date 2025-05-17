@@ -50,6 +50,17 @@ export class HistoryPackageController {
     return this.historyPackageService.findOne(id);
   }
 
+  @ApiOperation({ summary: 'Obtener todos los historiales del paquete' })
+  @ApiParam({ name: 'trackingNumber', type: String })
+  @ApiResponse({
+    status: 200,
+    description: 'Historial del paquete obtenido exitosamente',
+  })
+  @Get('tracking/:trackingNumber')
+  async findAllbyTrackingNumber(@Param('trackingNumber') trackingNumber: string) {
+    return this.historyPackageService.findAllByTrackingNumber(trackingNumber);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Listar todos los historiales de paquetes' })
   @ApiResponse({ status: 200, description: 'Lista de historiales' })

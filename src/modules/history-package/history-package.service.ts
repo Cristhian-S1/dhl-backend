@@ -11,6 +11,7 @@ import { newHistoryPackageDto } from './dto/create-history-package.dto';
 import { Branch } from 'src/database/entities/branch.entity';
 import { Package } from 'src/database/entities/package.entity';
 import { updateHistoryPkgDto } from './dto/update-history-package.dto';
+import { error } from 'console';
 @Injectable()
 export class HistoryPackageService {
   constructor(
@@ -63,6 +64,11 @@ export class HistoryPackageService {
     }
     return history;
   }
+  async findAllByTrackingNumber(trackingNumber:string ): Promise<HistoryPackage[]> {
+    return await this.historyPackageRepository.find({
+      where: { tracking_number : trackingNumber },
+    });
+  }
 
   async findAll(): Promise<HistoryPackage[]> {
     return await this.historyPackageRepository.find({});
@@ -83,7 +89,6 @@ export class HistoryPackageService {
       );
     }
 
-    // Actualización parcial
     if (updateHistoryPkgDto.date !== undefined)
       upHistPkg.date = updateHistoryPkgDto.date;
     if (updateHistoryPkgDto.description !== undefined)
@@ -110,6 +115,15 @@ export class HistoryPackageService {
     return updatedPkg;
   }
   async delete(id: number) {
+    const deleteHistory = await this.historyPackageRepository.findOne({
+      where: { history_id: id },
+    });
+    if (!deleteHistory) {
+      throw new HttpException(
+        'No se encontro un historial del paquete con ese id',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     await this.historyPackageRepository.delete({ history_id: id });
     return 'se ha eliminado de forma correcta el historial de paquete';
   }

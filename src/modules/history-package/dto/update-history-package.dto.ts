@@ -23,6 +23,7 @@ export class updateHistoryPkgDto {
   @IsString()
   @IsOptional()
   description?: string; //check
+  
 @ApiPropertyOptional({example: "3000"})
   @IsNumber()
   @IsPositive()
