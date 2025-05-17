@@ -1,16 +1,31 @@
-import { IsDate, IsIn, IsNumber, IsPositive, IsString } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsDate,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+} from 'class-validator';
 
 export class updateHistoryPkgDto {
+  @ApiPropertyOptional({ type: String, format: 'date-time' })
   @IsDate()
-  date!: Date; //check
+  @IsOptional()
+  date?: Date; //check
 
+  @ApiPropertyOptional({ enum: ['received', 'in transit', 'delivered', 'cancelled'] })
   @IsIn(['received', 'in transit', 'delivered', 'cancelled'])
-  status!: string; //check
+  @IsOptional()
+  status?: string; //check
 
+  @ApiPropertyOptional({example: "El paquete se encuentra en transito hacia su destino"},)
   @IsString()
-  description!: string; //check
-
+  @IsOptional()
+  description?: string; //check
+@ApiPropertyOptional({example: "3000"})
   @IsNumber()
   @IsPositive()
+  @IsOptional()
   partial_cost?: number; //check
 }

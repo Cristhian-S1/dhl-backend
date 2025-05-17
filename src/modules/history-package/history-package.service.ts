@@ -43,7 +43,6 @@ export class HistoryPackageService {
     if (!findPackage) {
       throw new NotFoundException('No existe el paquete');
     }
-    console.log('esta fallando aca1');
     const newHistPkg = this.historyPackageRepository.create({
       ...newHistoryPackageDto,
       branch: findBranch,
@@ -62,7 +61,6 @@ export class HistoryPackageService {
         HttpStatus.BAD_REQUEST,
       );
     }
-    console.log('falla al retornar');
     return history;
   }
 
@@ -80,7 +78,7 @@ export class HistoryPackageService {
 
     if (!upHistPkg) {
       throw new HttpException(
-        'El historial no fue encontrado de inicio no está habilitada',
+        'El historial no fue encontrado',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -99,7 +97,7 @@ export class HistoryPackageService {
 
     const updatedPkg = await this.historyPackageRepository.findOne({
       where: { history_id: id },
-      relations: ['branches_id', 'tracking_number'],
+      relations: ['branch', 'package'],
     });
 
     if (!updatedPkg) {

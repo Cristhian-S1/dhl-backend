@@ -14,8 +14,9 @@ export class HistoryPackage {
   @PrimaryGeneratedColumn()
   history_id!: number; //check
 
-  @PrimaryColumn({ type: 'varchar', length: 25 })
-  tracking_number!: string;
+@Column({ type: 'varchar', length: 25 })
+tracking_number!: string;
+
 
   @Column({ type: 'int' })
   branches_id!: number;
