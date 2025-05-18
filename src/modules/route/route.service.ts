@@ -96,152 +96,6 @@ export class RouteService {
     return 'Ruta creada exitosamente';
   }
 
-  private async recalculateAllActiveJourneys(): Promise<void> {
-    // Obtener todos los viajes en progreso
-    const activeJourneys = await this.journeysService.findAllActive();
-
-    for (const journey of activeJourneys) {
-      try {
-        // 1. Eliminar rutas pendientes del viaje
-        await this.journeyRouteRepo.delete({
-          journeys_id: journey.journeys_id,
-          assignment_id: journey.assignment_id,
-          couriers_id: journey.couriers_id,
-          visited: false,
-        });
-
-        // 2. Recalcular rutas óptimas
-        const newRouteIds = await this.journeysService.calculateOptimalRoutes({
-          journeys_id: journey.journeys_id,
-          assignment_id: journey.assignment_id,
-          couriers_id: journey.couriers_id,
-          start_time: journey.start_time,
-          status: journey.status,
-          end_time: journey.end_time,
-        });
-
-        // 3. Filtrar rutas ya visitadas en ESTE viaje
-        const existingRoutes = await this.journeyRouteRepo.find({
-          where: {
-            journeys_id: journey.journeys_id,
-            assignment_id: journey.assignment_id,
-            couriers_id: journey.couriers_id,
-          },
-        });
-
-        const visitedRouteIds = existingRoutes
-          .filter((jr) => jr.visited)
-          .map((jr) => jr.routes_id);
-
-        const filteredIds = newRouteIds.filter(
-          (id) => !visitedRouteIds.includes(id),
-        );
-
-        // 4. Crear nuevas journeyRoutes si hay rutas válidas
-        if (filteredIds.length > 0) {
-          await this.journeysService.createMultiple(journey, filteredIds);
-        } else {
-          // Marcar viaje como terminado si no hay rutas pendientes
-          await this.journeysService.updateStatus(
-            journey.journeys_id,
-            journey.assignment_id,
-            journey.couriers_id,
-            'terminado',
-          );
-        }
-      } catch (error) {
-        console.error(
-          `Error recalculando journey ${journey.journeys_id}:`,
-          error,
-        );
-      }
-    }
-  }
-
-  private async recalculateAffectedJourneys(routeId: number): Promise<void> {
-    // 1) Sacar la lista de viajes afectados y eliminar de inmediato sus JR de esta ruta
-    const affectedJR = await this.journeyRouteRepo.find({
-      where: { route: { routes_id: routeId } },
-      relations: ['journey'],
-    });
-
-    const journeysKeys = new Set(
-      affectedJR.map(
-        (jr) =>
-          `${jr.journey.journeys_id}|${jr.journey.assignment_id}|${jr.journey.couriers_id}`,
-      ),
-    );
-
-    // Eliminar TODOS los JR que referencian esta routeId con visited=false
-    await this.journeyRouteRepo.delete({
-      route: { routes_id: routeId },
-      visited: false,
-    });
-
-    // Marcar como inactive_plan los históricos (visited===true)
-    const visitedToClose = affectedJR.filter((jr) => jr.visited);
-    if (visitedToClose.length) {
-      await this.journeyRouteRepo.save(
-        visitedToClose.map((jr) => ({ ...jr, active_plan: false })),
-      );
-    }
-
-    // 2) Para cada viaje afectado, reprocesar su historial y plan actual
-    for (const key of journeysKeys) {
-      const [journeys_id, assignment_id, couriers_id] = key
-        .split('|')
-        .map(Number);
-
-      // Obtener TODOS los JR del viaje
-      const allJR = await this.journeyRouteRepo.find({
-        where: { journeys_id, assignment_id, couriers_id },
-      });
-
-      // Marcar inactive_plan en los visitados activos
-      const toClose = allJR.filter((jr) => jr.visited && jr.active_plan);
-      if (toClose.length) {
-        await this.journeyRouteRepo.save(
-          toClose.map((jr) => ({ ...jr, active_plan: false })),
-        );
-      }
-
-      // Eliminar pendientes
-      await this.journeyRouteRepo.delete({
-        journeys_id,
-        assignment_id,
-        couriers_id,
-        visited: false,
-      });
-
-      // Recalcular rutas óptimas
-      const journey = await this.journeysService.findOne(
-        journeys_id,
-        assignment_id,
-        couriers_id,
-      );
-      let newIds = await this.journeysService.calculateOptimalRoutes({
-        journeys_id,
-        assignment_id,
-        couriers_id,
-        start_time: journey.start_time,
-        status: journey.status,
-        end_time: journey.end_time,
-      });
-
-      // Filtrar rutas ya presentes en el historial
-      const visitedRouteIds = allJR
-        .filter((jr) => jr.visited)
-        .map((jr) => jr.routes_id);
-
-      newIds = Array.from(
-        new Set(newIds.filter((id) => !visitedRouteIds.includes(id))),
-      );
-
-      // Crear nuevas journeyRoutes
-      await this.journeysService.createMultiple(journey, newIds);
-    }
-  }
-
   async findOne(id: number): Promise<Route> {
     const route = await this.routeRepo.findOne({
       where: { routes_id: id },
@@ -396,5 +250,154 @@ export class RouteService {
     }
 
     return routes;
+  }
+
+  //Recalculos
+  //Se llama cuando se agrega una nueva ruta
+  private async recalculateAllActiveJourneys(): Promise<void> {
+    // Obtener todos los viajes en progreso
+    const activeJourneys = await this.journeysService.findAllActive();
+
+    for (const journey of activeJourneys) {
+      try {
+        // Eliminar rutas pendientes del viaje
+        await this.journeyRouteRepo.delete({
+          journeys_id: journey.journeys_id,
+          assignment_id: journey.assignment_id,
+          couriers_id: journey.couriers_id,
+          visited: false,
+        });
+
+        // Recalcular rutas óptimas
+        const newRouteIds = await this.journeysService.calculateOptimalRoutes({
+          journeys_id: journey.journeys_id,
+          assignment_id: journey.assignment_id,
+          couriers_id: journey.couriers_id,
+          start_time: journey.start_time,
+          status: journey.status,
+          end_time: journey.end_time,
+        });
+
+        // Filtrar rutas ya visitadas en ESTE viaje
+        const existingRoutes = await this.journeyRouteRepo.find({
+          where: {
+            journeys_id: journey.journeys_id,
+            assignment_id: journey.assignment_id,
+            couriers_id: journey.couriers_id,
+          },
+        });
+
+        const visitedRouteIds = existingRoutes
+          .filter((jr) => jr.visited)
+          .map((jr) => jr.routes_id);
+
+        const filteredIds = newRouteIds.filter(
+          (id) => !visitedRouteIds.includes(id),
+        );
+
+        // Crear nuevas journeyRoutes si hay rutas válidas
+        if (filteredIds.length > 0) {
+          await this.journeysService.createMultiple(journey, filteredIds);
+        } else {
+          // Marcar viaje como terminado si no hay rutas pendientes
+          await this.journeysService.updateStatus(
+            journey.journeys_id,
+            journey.assignment_id,
+            journey.couriers_id,
+            'terminado',
+          );
+        }
+      } catch (error) {
+        console.error(
+          `Error recalculando journey ${journey.journeys_id}:`,
+          error,
+        );
+      }
+    }
+  }
+
+  //Se llama cuando una ruta existente es modificada o desactivada
+  private async recalculateAffectedJourneys(routeId: number): Promise<void> {
+    //Sacar la lista de viajes afectados y eliminar de inmediato sus JR de esta ruta
+    const affectedJR = await this.journeyRouteRepo.find({
+      where: { route: { routes_id: routeId } },
+      relations: ['journey'],
+    });
+
+    const journeysKeys = new Set(
+      affectedJR.map(
+        (jr) =>
+          `${jr.journey.journeys_id}|${jr.journey.assignment_id}|${jr.journey.couriers_id}`,
+      ),
+    );
+
+    // Eliminar TODOS los JR que referencian esta routeId con visited=false
+    await this.journeyRouteRepo.delete({
+      route: { routes_id: routeId },
+      visited: false,
+    });
+
+    // Marcar como inactive_plan los históricos (visited===true)
+    const visitedToClose = affectedJR.filter((jr) => jr.visited);
+    if (visitedToClose.length) {
+      await this.journeyRouteRepo.save(
+        visitedToClose.map((jr) => ({ ...jr, active_plan: false })),
+      );
+    }
+
+    // Para cada viaje afectado, reprocesar su historial y plan actual
+    for (const key of journeysKeys) {
+      const [journeys_id, assignment_id, couriers_id] = key
+        .split('|')
+        .map(Number);
+
+      // Obtener TODOS los JR del viaje
+      const allJR = await this.journeyRouteRepo.find({
+        where: { journeys_id, assignment_id, couriers_id },
+      });
+
+      // Marcar inactive_plan en los visitados activos
+      const toClose = allJR.filter((jr) => jr.visited && jr.active_plan);
+      if (toClose.length) {
+        await this.journeyRouteRepo.save(
+          toClose.map((jr) => ({ ...jr, active_plan: false })),
+        );
+      }
+
+      // Eliminar pendientes
+      await this.journeyRouteRepo.delete({
+        journeys_id,
+        assignment_id,
+        couriers_id,
+        visited: false,
+      });
+
+      // Recalcular rutas óptimas
+      const journey = await this.journeysService.findOne(
+        journeys_id,
+        assignment_id,
+        couriers_id,
+      );
+      let newIds = await this.journeysService.calculateOptimalRoutes({
+        journeys_id,
+        assignment_id,
+        couriers_id,
+        start_time: journey.start_time,
+        status: journey.status,
+        end_time: journey.end_time,
+      });
+
+      // Filtrar rutas ya presentes en el historial
+      const visitedRouteIds = allJR
+        .filter((jr) => jr.visited)
+        .map((jr) => jr.routes_id);
+
+      newIds = Array.from(
+        new Set(newIds.filter((id) => !visitedRouteIds.includes(id))),
+      );
+
+      // Crear nuevas journeyRoutes
+      await this.journeysService.createMultiple(journey, newIds);
+    }
   }
 }

@@ -17,6 +17,7 @@ import { Route } from 'src/database/entities/route.entity';
 import { JourneyRoute } from 'src/database/entities/journey-route.entity';
 import { UpdateJourneyRouteDto } from './dto/update-journey-route.dto';
 import { RouteService } from '../route/route.service';
+import { CreateJourneyRouteDto } from './dto/create-journey-route.dto';
 
 @Injectable()
 export class JourneysService {
@@ -30,9 +31,11 @@ export class JourneysService {
     @InjectRepository(Route)
     private routeRepository: Repository<Route>,
 
-    @Inject(forwardRef(() => RouteService)) // Añadir forwardRef
+    @Inject(forwardRef(() => RouteService))
     private routeService: RouteService,
   ) {}
+
+  //============== JOURNEY ==============
 
   async create(createJourneyDto: CreateJourneyDto): Promise<Journeys> {
     //Validar por temas de la clave parcial que se ingresa manualmente
@@ -173,7 +176,88 @@ export class JourneysService {
     });
   }
 
-  //Apartado de JourneyRoute
+  //============== JOURNEY ROUTE ==============
+
+  async createJourneyRoute(
+    createDto: CreateJourneyRouteDto,
+  ): Promise<JourneyRoute> {
+    const { journeys_id, assignment_id, couriers_id } = createDto;
+
+    // Validar Journey padre
+    const journey = await this.findOne(journeys_id, assignment_id, couriers_id);
+
+    if (!journey) {
+      throw new NotFoundException('El viaje especificado no existe');
+    }
+
+    if (journey.status === 'terminado') {
+      throw new BadRequestException(
+        'No se pueden agregar rutas a viajes terminados',
+      );
+    }
+
+    // Validar Route
+    const route = await this.routeService.findOne(createDto.routes_id);
+
+    if (!route) {
+      throw new NotFoundException('La ruta especificada no existe');
+    }
+
+    if (
+      !route.isActive ||
+      !route.startBranch.isActive ||
+      !route.endBranch.isActive
+    ) {
+      throw new BadRequestException('Ruta o sucursales inactivas');
+    }
+
+    // Validar routes_id único en el viaje, Garantiza que no se repita la misma routes_id en un mismo viaje
+    const existingRoute = await this.journeyRouteRepository.findOne({
+      where: {
+        journeys_id,
+        assignment_id,
+        couriers_id,
+        routes_id: createDto.routes_id,
+      },
+    });
+    if (existingRoute) {
+      throw new ConflictException('La ruta ya existe en este viaje');
+    }
+
+    // Autogenerar journey_route_id
+    const lastRoute = await this.journeyRouteRepository.find({
+      where: { journeys_id, assignment_id, couriers_id },
+      order: { journey_route_id: 'DESC' },
+      take: 1,
+    });
+    createDto.journey_route_id = lastRoute[0]?.journey_route_id + 1 || 1;
+
+    // Validar posición única
+    const existingPosition = await this.journeyRouteRepository.findOne({
+      where: {
+        journeys_id,
+        assignment_id,
+        couriers_id,
+        position: createDto.position,
+      },
+    });
+    if (existingPosition) {
+      throw new ConflictException('Posición ya ocupada en este viaje');
+    }
+
+    // Validar fecha
+    if (new Date(createDto.planned_at) < journey.start_time) {
+      throw new BadRequestException('Fecha planificada inválida');
+    }
+
+    // Crear y guardar
+    return this.journeyRouteRepository.save({
+      ...createDto,
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    });
+  }
 
   async createMultiple(journey: Journeys, routeIds: number[]): Promise<void> {
     const unique = Array.from(new Set(routeIds));
@@ -302,12 +386,118 @@ export class JourneysService {
     return updated;
   }
 
+  async deleteJourneyRoute(
+    routeId: number,
+    journeyId: number,
+    assignmentId: number,
+    courierId: number,
+  ): Promise<void> {
+    const journeyRoute = await this.journeyRouteRepository.findOne({
+      where: {
+        journey_route_id: routeId,
+        journeys_id: journeyId,
+        assignment_id: assignmentId,
+        couriers_id: courierId,
+      },
+    });
+
+    if (!journeyRoute) {
+      throw new NotFoundException('JourneyRoute no encontrada');
+    }
+
+    const journey = await this.findOne(journeyId, assignmentId, courierId);
+    if (journey.status === 'terminado') {
+      throw new BadRequestException('No se pueden modificar viajes terminados');
+    }
+
+    if (journeyRoute.visited) {
+      throw new BadRequestException('No se puede eliminar una ruta visitada');
+    }
+
+    const deletedPosition = journeyRoute.position;
+
+    await this.journeyRouteRepository.delete({
+      journey_route_id: routeId,
+      journeys_id: journeyId,
+      assignment_id: assignmentId,
+      couriers_id: courierId,
+    });
+
+    // Reordenar las posiciones
+    await this.reorderPositions(
+      journeyId,
+      assignmentId,
+      courierId,
+      deletedPosition, // <-- Pasar la posicion eliminada
+    );
+
+    // Validar si todas las rutas restantes están visitadas
+    const remainingRoutes = await this.journeyRouteRepository.find({
+      where: {
+        journeys_id: journeyId,
+        assignment_id: assignmentId,
+        couriers_id: courierId,
+      },
+    });
+
+    // Si no hay rutas restantes, marcar viaje como terminado
+    if (remainingRoutes.length === 0) {
+      await this.journeyRepository.update(
+        {
+          journeys_id: journeyId,
+          assignment_id: assignmentId,
+          couriers_id: courierId,
+        },
+        { status: 'terminado', end_time: new Date() },
+      );
+    }
+    // Si hay rutas restantes, verificar si todas están visitadas
+    else {
+      await this.checkAndUpdateJourneyStatus(
+        journeyId,
+        assignmentId,
+        courierId,
+      );
+    }
+  }
+
+  private async reorderPositions(
+    journeyId: number,
+    assignmentId: number,
+    courierId: number,
+    deletedPosition: number,
+  ) {
+    await this.journeyRouteRepository
+      .createQueryBuilder()
+      .update(JourneyRoute)
+      .set({ position: () => 'position - 1' })
+      .where({
+        journeys_id: journeyId,
+        assignment_id: assignmentId,
+        couriers_id: courierId,
+      })
+      .andWhere('position > :deletedPosition', { deletedPosition })
+      .execute();
+  }
+
+  //Verificar si todas las rutas de un viaje han sido completadas y actualizar su estado a "terminado" y registrar el "end_time"
   private async checkAndUpdateJourneyStatus(
     journeys_id: number,
     assignment_id: number,
     couriers_id: number,
   ): Promise<void> {
-    // Obtener todas las journey routes asociadas
+    // Obtener el viaje completo con su start_time
+    const journey = await this.journeyRepository.findOneBy({
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    });
+
+    if (!journey) {
+      throw new NotFoundException('Journey no encontrada');
+    }
+
+    // Obtener todas las rutas asociadas
     const allRoutes = await this.journeyRouteRepository.find({
       where: { journeys_id, assignment_id, couriers_id },
     });
@@ -315,12 +505,29 @@ export class JourneysService {
     // Verificar si todas están visitadas
     const allVisited = allRoutes.every((route) => route.visited);
 
-    // Actualizar estado de la Journey
-    await this.updateStatus(
-      journeys_id,
-      assignment_id,
-      couriers_id,
-      allVisited ? 'terminado' : 'en progreso',
+    // Determinar nuevo estado
+    const newStatus = allVisited ? 'terminado' : 'en progreso';
+
+    // Configurar end_time si se termina el viaje
+    let end_time: Date | undefined;
+    if (newStatus === 'terminado') {
+      end_time = new Date();
+
+      // Validar que end_time > start_time
+      if (end_time < journey.start_time) {
+        throw new BadRequestException(
+          `end_time (${end_time.toISOString()}) no puede ser anterior a start_time (${journey.start_time.toISOString()})`,
+        );
+      }
+    }
+
+    // Actualizar la journey
+    await this.journeyRepository.update(
+      { journeys_id, assignment_id, couriers_id },
+      {
+        status: newStatus,
+        ...(end_time && { end_time }), // Spread condicional para end_time
+      },
     );
   }
 }

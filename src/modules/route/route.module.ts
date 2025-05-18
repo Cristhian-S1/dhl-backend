@@ -6,6 +6,7 @@ import { Route } from 'src/database/entities/route.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JourneyRoute } from 'src/database/entities/journey-route.entity';
 import { JourneysModule } from '../journeys/journeys.module';
+import { GatewayModule } from 'src/gateways/gateway.module';
 
 @Module({
   imports: [

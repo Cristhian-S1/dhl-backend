@@ -1,10 +1,18 @@
-import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  Unique,
+} from 'typeorm';
 import { Journeys } from './journeys.entity';
 import { Route } from './route.entity';
 import { ApiProperty } from '@nestjs/swagger';
 
 //Entidad hijo de Routes y Journeys
 @Entity('Journey_routes')
+@Unique(['journey_route_id', 'journeys_id', 'assignment_id', 'couriers_id'])
 export class JourneyRoute {
   //Clave parcial
   @ApiProperty({ example: 1, description: 'ID del recorrido dentro del viaje' })

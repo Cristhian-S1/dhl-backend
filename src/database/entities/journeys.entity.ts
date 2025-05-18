@@ -1,10 +1,11 @@
-import { Entity, Column, OneToMany, PrimaryColumn } from 'typeorm';
+import { Entity, Column, OneToMany, PrimaryColumn, Unique } from 'typeorm';
 import { PackageListAssignment } from './package-assignment.entity';
 import { JourneyRoute } from './journey-route.entity';
 import { Notification } from './notifications.entity';
 import { ApiProperty } from '@nestjs/swagger';
 
 @Entity('Journeys')
+@Unique(['journeys_id', 'assignment_id', 'couriers_id'])
 export class Journeys {
   //Clave parcial
   @ApiProperty({ example: 10, description: 'ID del viaje' })
@@ -57,14 +58,8 @@ export class Journeys {
 
   //Para no tener que crear un registro de package-assignment
   /*
-  //@PrimaryColumn({ type: 'int' })
-  //assignment_id!: number;
 
-  //@PrimaryColumn({ type: 'int' })
-  //couriers_id!: number;
-
-    //Doble name porque esas claves componen a la FK
-     @OneToOne(() => PackageListAssignment)
+  @OneToOne(() => PackageListAssignment)
   @JoinColumn([
     { name: 'assignment_id', referencedColumnName: 'assignment_id' },
     { name: 'couriers_id', referencedColumnName: 'couriers_id' },
