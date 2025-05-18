@@ -10,7 +10,7 @@ import {
 import { Branch } from './branch.entity';
 import { PackageListAssignment } from './package-assignment.entity';
 
-@Entity('Delivery_vans')
+@Entity('delivery_vans')
 export class DeliveryVans {
   @PrimaryGeneratedColumn({ type: 'int' })
   van_id!: number;

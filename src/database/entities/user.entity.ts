@@ -6,9 +6,7 @@ import {
   Column } from 'typeorm';
 import { PackageListAssignment } from './package-assignment.entity';
 
-
-
-@Entity('User')
+@Entity('user')
 export class User {
   @PrimaryGeneratedColumn({ type: 'int' })
   user_id!: number;
@@ -38,6 +36,7 @@ export class User {
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
 
+  //courier
   @OneToMany(() => PackageListAssignment, (assignment) => assignment.courier)
   packageAssignments!: PackageListAssignment[];
 

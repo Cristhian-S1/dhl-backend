@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
-@Entity('Branches')
+@Entity('branches')
 export class Branch {
   @ApiProperty({ example: 1, description: 'ID único de la sucursal' })
   @PrimaryGeneratedColumn({ type: 'int' })

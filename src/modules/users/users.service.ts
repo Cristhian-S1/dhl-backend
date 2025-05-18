@@ -115,40 +115,48 @@ export class UsersService {
   }
 
   async deleteCourier(id: number): Promise<{ deleted: boolean }> {
+    // Buscar al courier activo
     const courier = await this.userRepo.findOne({
-      where: {
-        user_id: id,
-        role: 'courier',
-        isActive: true,
-      },
+      where: { user_id: id, role: 'courier', isActive: true },
     });
 
     if (!courier) {
-      throw new NotFoundException(
-        `Repartidor con ID ${id} no encontrado o no es un repartidor`,
-      );
+      throw new NotFoundException(`Repartidor con ID ${id} no encontrado o no es un repartidor activo`);
     }
 
-    // Validar si el courier tiene asignaciones activas
-    const asignacionesActivas = await this.packageListAssignmentRepository.find({
-      where: {
-        couriers_id: id,
-        status: In(['creado', 'en progreso']),
-      },
+    // Obtener todas las asignaciones del courier
+    const asignaciones = await this.packageListAssignmentRepository.find({
+      where: { couriers_id: id },
     });
 
-    if (asignacionesActivas.length > 0) {
+    // Si alguna asignación está en progreso, no se puede eliminar
+    const tieneEnProgreso = asignaciones.some(
+      a => a.status === 'en progreso',
+    );
+    if (tieneEnProgreso) {
       throw new BadRequestException(
-        'No se puede eliminar el repartidor porque tiene asignaciones activas (creado o en progreso).',
+        'No se puede eliminar el repartidor porque tiene asignaciones en progreso.',
       );
     }
 
-    // Desactivar courier
+    // Si tiene alguna en "creado", desvincularlas
+    const tieneEnCreado = asignaciones.some(a => a.status === 'creado');
+    if (tieneEnCreado) {
+      await this.packageListAssignmentRepository
+        .createQueryBuilder()
+        .update(PackageListAssignment)
+        .set({ couriers_id: null })
+        .where('couriers_id = :id AND status = :status', { id, status: 'creado' })
+        .execute();
+    }
+
+    // Si tiene solo "terminado" o una combinación de "creado" y "terminado", desactivar
     courier.isActive = false;
     await this.userRepo.save(courier);
 
     return { deleted: true };
   }
+
 
 
   private checkIfDataChanged(user: User, dto: UpdateCourierDto): boolean {

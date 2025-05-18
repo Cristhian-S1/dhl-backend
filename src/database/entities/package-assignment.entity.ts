@@ -10,7 +10,7 @@ import { User } from './user.entity';
 import { Package } from './package.entity';
 import { DeliveryVans } from './delivery-van.entity';
 
-@Entity('PackageList_Assignment')
+@Entity('packagelist_assignment')
 export class PackageListAssignment {
   @PrimaryGeneratedColumn({ type: 'int' })
   assignment_id!: number;
@@ -22,8 +22,8 @@ export class PackageListAssignment {
   })
   status!: string;
 
-  @Column({ type: 'int' })
-  couriers_id!: number;
+  @Column({ type: 'int' , nullable: true })
+  couriers_id!: number | null;
 
   @Column({ type: 'timestamp' })
   assigned_at!: Date;

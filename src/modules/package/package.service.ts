@@ -139,6 +139,7 @@ export class PackageService {
     if (assignmentId !== null) {
       const assignment = await this.assignmentRepo.findOne({
         where: { assignment_id: assignmentId },
+        relations: ['van'],
       });
 
       if (!assignment) {
@@ -149,7 +150,17 @@ export class PackageService {
 
       if (assignment.status !== 'creado') {
         throw new BadRequestException(
-          'La asignación no está disponible para asignar paquetes.',
+          'La PackageListAssignment esta "en progreso" no está disponible para asignar paquetes.',
+        );
+      }
+
+      // NUEVO : validaciones sobre startsbranches_id === branches_id (VAN) de packagelistassignment
+      if (!assignment.van) {
+        throw new BadRequestException('La asignación no tiene una van asociada.');
+      }
+      if (pkg.startsbranches_id !== assignment.van.branches_id) {
+        throw new BadRequestException(
+          `La sucursal de origen del paquete (${pkg.startsbranches_id}) no coincide con la sucursal de la van (${assignment.van.branches_id}).`,
         );
       }
     }
@@ -160,7 +171,7 @@ export class PackageService {
       return await this.packageRepo.save(pkg);
     } catch (error) {
       console.error(error);
-      throw new BadRequestException('Error updating assignment.');
+      throw new BadRequestException('Error al actualizar la asignación del paquete.');
     }
   }
 }

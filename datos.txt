@@ -71,13 +71,14 @@ RECEPTOR DE PAQUETE
 ADMIN PARA MANEJO DE WEB
 
 {
-  "email": "admin01@mail.com",
-  "firstName": "Ana",
-  "lastName": "García",
+  "email": "admin@example.com",
   "password": "admin123",
-  "role": "admin",
-  "phone": "+56931122335"
+  "firstName": "Admin",
+  "lastName": "Principal",
+  "phone": "+56921111131",
+  "role": "admin"
 }
+
 
 
 DATOS DE LAS VAN UTILIZADAS
@@ -85,16 +86,16 @@ DATOS DE LAS VAN UTILIZADAS
 INSERT INTO delivery_vans 
   (license_plate, capacity_kg, volume_capacity_m3, isActive, isInUse, branches_id)
 VALUES
-  ('ABC123', 1200, 10, true, true, 1),
-  ('DEF456', 1500, 12, true, true, 2),
-  ('GHI789', 1000, 8, true, true, 3),
+  ('ABC123', 1200, 10, true, true, 2),
+  ('DEF456', 1500, 12, true, false, 2),
+  ('GHI789', 1000, 8, true, false, 2),
   ('JKL012', 1300, 9, false, false, 4),
-  ('MNO345', 1100, 10, true, false, 5),
+  ('MNO345', 1100, 10, true, false, 4),
   ('PQR678', 1400, 11, true, false, 6),
-  ('STU901', 1250, 10, true, true, 7),
-  ('VWX234', 1600, 13, true, true, 8),
-  ('YZA567', 1350, 10, true, false, 9),
-  ('BCD890', 1450, 13, true, false, 10);
+  ('STU901', 1250, 10, true, false, 6),
+  ('VWX234', 1600, 13, true, true, 1),
+  ('YZA567', 1350, 10, true, false, 1),
+  ('BCD890', 1450, 13, true, false, 1);
 
 DATOS DE LAS SUCURSALES (BRANCH)
 
@@ -110,3 +111,40 @@ DATOS DE LAS SUCURSALES (BRANCH)
     ('Av. Grecia 456', 'Chile', 'Sucursal Ñuñoa', '10:00:00', '19:30:00'),
     ('Ruta G-25 Km 12', 'Chile', 'Sucursal Cajón del Maipo', '06:30:00', '15:30:00');
 
+Users 
+
+INSERT INTO user (user_id, email, firstName, lastName, password, role, phone, isActive)
+VALUES
+  (1, 'admin1@example.com',   'Alice',   'Admin',     'hashed_admin1',   'admin',   '3001000001', true),
+  (2, 'admin2@example.com',   'Bob',     'Admin',     'hashed_admin2',   'admin',   '3001000002', true),
+  (3, 'client1@example.com',  'Clara',   'Cliente',   'hashed_client1',  'client',  '3001000003', true),
+  (4, 'client2@example.com',  'David',   'Cliente',   'hashed_client2',  'client',  '3001000004', true),
+  (5, 'courier1@example.com', 'Juan',    'Pérez',     'hashed_courier1', 'courier', '3001112233', true),
+  (6, 'courier2@example.com', 'María',   'García',    'hashed_courier2', 'courier', '3002223344', true),
+  (7, 'courier3@example.com', 'Carlos',  'Ramírez',   'hashed_courier3', 'courier', '3003334455', true),
+  (8, 'courier4@example.com', 'Laura',   'Martínez',  'hashed_courier4', 'courier', '3004445566', true),
+  (9, 'courier5@example.com', 'Luis',    'Rodríguez', 'hashed_courier5', 'courier', '3005556677', true),
+  (10,'courier6@example.com', 'Ana',     'López',     'hashed_courier6', 'courier', '3006667788', true);
+
+
+PACKAGES 
+
+INSERT INTO package (
+  tracking_number, weight, height, length, width,
+  sender_id, receiveuser_id, endbranches_id, startsbranches_id, assignment_id
+)
+VALUES
+-- Ruta 1: Sucursal 2 → 5
+  ('PKG001', 2.5, 10, 20, 15, 3, 4, 5, 2, NULL),
+  ('PKG002', 1.8,  9, 18, 12, 3, 4, 5, 2, NULL),
+  ('PKG003', 3.0, 11, 22, 17, 3, 4, 5, 2, NULL),
+
+-- Ruta 2: Sucursal 4 → 7
+  ('PKG004', 2.9, 12, 25, 18, 3, 4, 7, 4, NULL),
+  ('PKG005', 3.3, 13, 28, 20, 3, 4, 7, 4, NULL),
+  ('PKG006', 1.6,  8, 15, 11, 3, 4, 7, 4, NULL),
+
+-- Ruta 3: Sucursal 6 → 9
+  ('PKG007', 4.1, 14, 30, 19, 3, 4, 9, 6, NULL),
+  ('PKG008', 2.0, 10, 21, 16, 3, 4, 9, 6, NULL),
+  ('PKG009', 3.7, 13, 26, 18, 3, 4, 9, 6, NULL);
