@@ -29,14 +29,15 @@ export class PackageListAssignmentService {
   ) {}
 
   async create(dto: CreatePackageListAssignmentDto): Promise<PackageListAssignment> {
-
     const van = await this.deliveryVansRepository.findOne({
       where: { van_id: dto.van_id },
+      relations: ['branch'],
     });
 
     if (!van || !van.isActive || van.isInUse) {
       throw new BadRequestException('La van no está disponible (inactiva o en uso)');
     }
+
     if (!van.branch || !van.branch.isActive) {
       throw new BadRequestException('La sucursal asociada a la van está inactiva');
     }
@@ -53,53 +54,30 @@ export class PackageListAssignmentService {
       throw new BadRequestException('El courier no existe o no está activo');
     }
 
-    // Creamos la asignación (aún sin validar paquetes)
     const assignment = this.packageListAssignmentRepository.create({
       ...dto,
-      assigned_at: new Date(),
-      status: "creado"
+      assigned_at: dto.assigned_at ?? new Date(),
+      status: 'creado',
     });
 
     const savedAssignment = await this.packageListAssignmentRepository.save(assignment);
 
-    try {
-      // Validación: todos los paquetes con assignment_id = savedAssignment.assignment_id
-      // deben tener startsbranches_id igual a van.branches_id
-      const assignedPackages = await this.packageRepository.find({
-        where: { assignment_id: savedAssignment.assignment_id },
-      });
+    // Marcar van como en uso
+    van.isInUse = true;
+    await this.deliveryVansRepository.save(van);
 
-      for (const pkg of assignedPackages) {
-        if (pkg.startsbranches_id !== van.branches_id) {
-          // Si falla, eliminamos la asignación y lanzamos error
-          await this.packageListAssignmentRepository.delete(savedAssignment.assignment_id);
-          throw new BadRequestException(
-            `El paquete ${pkg.tracking_number} tiene una sucursal de origen (${pkg.startsbranches_id}) diferente a la sucursal de la van (${van.branches_id})`,
-          );
-        }
-      }
+    const assignmentWithRelations = await this.packageListAssignmentRepository.findOne({
+      where: { assignment_id: savedAssignment.assignment_id },
+      relations: ['packages', 'courier', 'van'],
+    });
 
-      // Marcar van como en uso
-      van.isInUse = true;
-      await this.deliveryVansRepository.save(van);
-
-      // Buscar con relaciones y devolver
-      const assignmentWithRelations = await this.packageListAssignmentRepository.findOne({
-        where: { assignment_id: savedAssignment.assignment_id },
-        relations: ['packages', 'courier', 'van'],
-      });
-
-      if (!assignmentWithRelations) {
-        throw new NotFoundException('La asignación creada no pudo ser encontrada');
-      }
-
-      return assignmentWithRelations;
-    } catch (error) {
-      // Asegurarse de hacer rollback si algo más falla
-      await this.packageListAssignmentRepository.delete(savedAssignment.assignment_id);
-      throw error;
+    if (!assignmentWithRelations) {
+      throw new NotFoundException('La asignación creada no pudo ser encontrada');
     }
+
+    return assignmentWithRelations;
   }
+
 
   async findAll(): Promise<PackageListAssignment[]> {
     const assignments = await this.packageListAssignmentRepository.find({
@@ -130,17 +108,50 @@ export class PackageListAssignmentService {
     const existing = await this.findOne(id);
     const statusToUse = dto.status || existing.status;
 
+    // No se permite modificar si ya está en 'terminado'
     if (existing.status === 'terminado') {
       throw new BadRequestException("No se puede modificar una PackageListAssignment en estado 'terminado'");
     }
 
-    // Validar que no exista otra asignación "en progreso" para el mismo courier
-    if (statusToUse === 'en progreso' && existing.status !== 'en progreso') {
-      if (existing.couriers_id === null) {
-        throw new BadRequestException('Esta asignación no tiene courier asignado');
+    // Validar si se intenta asignar un nuevo courier
+    if (dto.couriers_id && dto.couriers_id !== existing.couriers_id) {
+      // Solo permitir si el couriers_id actual es null
+      if (existing.couriers_id !== null) {
+        throw new BadRequestException('No se puede cambiar el courier una vez asignado');
       }
 
-      const activeAssignment = await this.packageListAssignmentRepository.findOne({
+      const newCourier = await this.userRepository.findOne({
+        where: {
+          user_id: dto.couriers_id,
+          role: 'courier',
+          isActive: true,
+        },
+      });
+
+      if (!newCourier) {
+        throw new BadRequestException('El nuevo courier no existe o no está activo');
+      }
+
+      // Si el nuevo estado será 'en progreso', validar que no tenga otra asignación activa
+      if (dto.status === 'en progreso') {
+        const hasAnotherInProgress = await this.packageListAssignmentRepository.findOne({
+          where: {
+            couriers_id: dto.couriers_id,
+            status: 'en progreso',
+            assignment_id: Not(id),
+          },
+        });
+
+        if (hasAnotherInProgress) {
+          throw new BadRequestException('El nuevo courier ya tiene otra asignación "en progreso"');
+        }
+      }
+    }
+
+    // Si se actualiza a 'en progreso', verificar que el courier actual no tenga otra en progreso
+    if (dto.status === 'en progreso' && existing.couriers_id && dto.couriers_id === undefined // no se está cambiando el courier
+    ) {
+      const hasAnotherInProgress = await this.packageListAssignmentRepository.findOne({
         where: {
           couriers_id: existing.couriers_id,
           status: 'en progreso',
@@ -148,13 +159,12 @@ export class PackageListAssignmentService {
         },
       });
 
-      if (activeAssignment) {
-        throw new BadRequestException('El courier ya tiene otra asignación "en progreso"');
+      if (hasAnotherInProgress) {
+        throw new BadRequestException('El courier actual ya tiene otra asignación "en progreso"');
       }
     }
 
-
-    // Obtener van para validación
+    // VALIDAR VAN ENTRANTE
     let vanToValidate: DeliveryVans | null;
 
     if (dto.van_id && dto.van_id !== existing.van_id) {
@@ -164,16 +174,17 @@ export class PackageListAssignmentService {
           isActive: true,
           isInUse: false,
         },
+        relations: ['branch'],
       });
 
       if (!vanToValidate) {
         throw new BadRequestException('La van seleccionada no está disponible');
       }
+      // VALIDACION DE EXISTENCIA Y DISPONBILIDAD DE VAN
       if (!vanToValidate.branch || !vanToValidate.branch.isActive) {
         throw new BadRequestException('La sucursal asociada a la van está inactiva');
       }
-
-      // Nueva validación: sucursales deben coincidir
+      // VAN ACTUAL
       const currentVan = await this.deliveryVansRepository.findOne({
         where: { van_id: existing.van_id },
       });
@@ -181,13 +192,12 @@ export class PackageListAssignmentService {
       if (!currentVan) {
         throw new BadRequestException('La van actual no existe');
       }
-
+      // VALIDACION DE VAN ENTRANTE (BRANCHES_ID) != VAN ACTUAL (BRANCHES_ID)
       if (vanToValidate.branches_id !== currentVan.branches_id) {
         throw new BadRequestException(
           `No se puede cambiar a una van de otra sucursal. La van actual pertenece a la sucursal ${currentVan.branches_id} y la nueva a ${vanToValidate.branches_id}`,
         );
       }
-
     } else {
       vanToValidate = await this.deliveryVansRepository.findOne({
         where: { van_id: existing.van_id },
@@ -198,9 +208,7 @@ export class PackageListAssignmentService {
       }
     }
 
-    // Ya no se valida startsbranches_id de paquetes en update
-
-    // Si cambia la van, actualizar isInUse
+    // Si cambia la van, actualizar ATRIBUTOS
     if (dto.van_id && dto.van_id !== existing.van_id) {
       const oldVan = await this.deliveryVansRepository.findOne({
         where: { van_id: existing.van_id },
@@ -215,7 +223,7 @@ export class PackageListAssignmentService {
       await this.deliveryVansRepository.save(vanToValidate);
     }
 
-    // Si cambia a 'terminado', liberar la van
+    // Si el nuevo estado es 'terminado', liberar la van
     if (statusToUse === 'terminado') {
       const van = await this.deliveryVansRepository.findOne({
         where: { van_id: dto.van_id || existing.van_id },
@@ -230,6 +238,8 @@ export class PackageListAssignmentService {
     Object.assign(existing, dto);
     return this.packageListAssignmentRepository.save(existing);
   }
+
+
 
 
 
