@@ -18,7 +18,11 @@ export class CreatePackageListAssignmentDto {
 
   @ApiPropertyOptional({
     description: 'Fecha y hora de la asignación',
+<<<<<<< HEAD
     example: '2025-06-01T10:00:00Z',
+=======
+    example: '2024-06-01T10:00:00Z',
+>>>>>>> Doc
     type: String,
     format: 'date-time',
   })
