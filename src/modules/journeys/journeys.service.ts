@@ -8,7 +8,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CreateJourneyDto } from './dto/create-journey.dto';
+import { CreateJourneyDto, JourneyStatus } from './dto/create-journey.dto';
 import { UpdateJourneyDto } from './dto/update-journey.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Journeys } from 'src/database/entities/journeys.entity';
@@ -49,6 +49,16 @@ export class JourneysService {
 
     if (existingJourney) {
       throw new ConflictException('Ya existe un Journey con este ID');
+    }
+
+    //Si no se ingreso el start_time, asignar uno
+    if (!createJourneyDto.start_time) {
+      createJourneyDto.start_time = new Date();
+    }
+
+    //Si no se ingreso el status, asignar "en progreso"
+    if (!createJourneyDto.status) {
+      createJourneyDto.status = JourneyStatus.EN_PROGRESO;
     }
 
     //Crear Journey
@@ -203,11 +213,7 @@ export class JourneysService {
       throw new NotFoundException('La ruta especificada no existe');
     }
 
-    if (
-      !route.isActive ||
-      !route.startBranch.isActive ||
-      !route.endBranch.isActive
-    ) {
+    if (!route.isActive) {
       throw new BadRequestException('Ruta o sucursales inactivas');
     }
 
@@ -317,6 +323,20 @@ export class JourneysService {
     return await this.journeyRouteRepository.find();
   }
 
+  async findByJourney(
+    journeys_id: number,
+    assignment_id: number,
+    couriers_id: number,
+  ): Promise<JourneyRoute[]> {
+    return await this.journeyRouteRepository.find({
+      where: {
+        journeys_id,
+        assignment_id,
+        couriers_id,
+      },
+    });
+  }
+
   async findOneJourneyRoute(
     journey_route_id: number,
     journeys_id: number,
@@ -405,6 +425,7 @@ export class JourneysService {
       throw new NotFoundException('JourneyRoute no encontrada');
     }
 
+    //journeyRoute.journey.status
     const journey = await this.findOne(journeyId, assignmentId, courierId);
     if (journey.status === 'terminado') {
       throw new BadRequestException('No se pueden modificar viajes terminados');
@@ -423,6 +444,7 @@ export class JourneysService {
       couriers_id: courierId,
     });
 
+    //ATENCION!!
     // Reordenar las posiciones
     await this.reorderPositions(
       journeyId,

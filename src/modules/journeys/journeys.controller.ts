@@ -145,7 +145,7 @@ export class JourneysController {
 
   //couriers_id se obtiene del logeo
   @Get('journey/:journeys_id/assignment/:assignment_id/courier/:couriers_id')
-  @UseGuards(JwtAuthGuard)
+  //@UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Obtener un Journey por clave compuesta',
     description:
@@ -397,6 +397,82 @@ export class JourneysController {
   })
   getJourneyRoutes() {
     return this.journeysService.findAllJourneyRoute();
+  }
+
+  //@UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: 'Listar todas las JourneyRoutes de un Journey',
+    description:
+      'Devuelve un arreglo con todas las JourneyRoutes asociadas al Journey indicado por journeys_id, assignment_id y couriers_id.',
+  })
+  @ApiParam({
+    name: 'journeys_id',
+    type: Number,
+    description: 'ID del Journey padre',
+    example: 1,
+  })
+  @ApiParam({
+    name: 'assignment_id',
+    type: Number,
+    description: 'ID del Assignment asociado',
+    example: 7,
+  })
+  @ApiParam({
+    name: 'couriers_id',
+    type: Number,
+    description: 'ID del Courier (extraído del token JWT)',
+    example: 2,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de JourneyRoutes encontrada',
+    type: [JourneyRoute],
+    content: {
+      'application/json': {
+        example: [
+          {
+            journey_route_id: 5,
+            journeys_id: 1,
+            assignment_id: 7,
+            couriers_id: 2,
+            routes_id: 12,
+            position: 1,
+            visited: false,
+            active_plan: true,
+            planned_at: '2025-05-20T14:00:00Z',
+          },
+          {
+            journey_route_id: 6,
+            journeys_id: 1,
+            assignment_id: 7,
+            couriers_id: 2,
+            routes_id: 15,
+            position: 2,
+            visited: true,
+            active_plan: false,
+            planned_at: '2025-05-21T09:30:00Z',
+          },
+        ],
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Journey o JourneyRoutes no encontradas',
+  })
+  @Get(
+    'get-journey-route/journey/:journeys_id/assignment/:assignment_id/courier/:couriers_id',
+  )
+  async getAllInJourney(
+    @Param('journeys_id') journeys_id: number,
+    @Param('assignment_id') assignment_id: number,
+    @Param('couriers_id') couriers_id: number,
+  ): Promise<JourneyRoute[]> {
+    return await this.journeysService.findByJourney(
+      journeys_id,
+      assignment_id,
+      couriers_id,
+    );
   }
 
   @Get(

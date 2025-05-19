@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
   IsDate,
@@ -35,11 +35,14 @@ export class CreateJourneyRouteDto {
   @IsInt()
   routes_id!: number;
 
-  @ApiProperty({ example: 1, description: 'Posición de la ruta en el journey' })
+  @ApiProperty({
+    example: 1,
+    description: 'Posicion o orden de esta ruta dentro del Journey',
+  })
   @IsInt()
   position!: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: false,
     description: 'Si la ruta ya fue visitada',
     required: false,
@@ -48,7 +51,7 @@ export class CreateJourneyRouteDto {
   @IsOptional()
   visited?: boolean;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: false,
     description: 'Si está activa en el plan',
     required: false,
