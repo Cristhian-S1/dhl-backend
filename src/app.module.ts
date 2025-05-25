@@ -10,6 +10,7 @@ import { BranchModule } from './modules/branch/branch.module';
 import { RouteModule } from './modules/route/route.module';
 import { UsersModule } from './modules/users/users.module';
 import { PackageAssignmentModule } from './modules/package-assignment/package-assignment.module';
+import { DeliveryVanModule } from './modules/delivery-van/delivery-van.module';
 
 @Module({
   imports: [
@@ -20,7 +21,8 @@ import { PackageAssignmentModule } from './modules/package-assignment/package-as
     BranchModule,
     RouteModule,
     UsersModule,
-    PackageAssignmentModule
+    PackageAssignmentModule,
+    DeliveryVanModule
   ],
   controllers: [AppController],
   providers: [AppService],

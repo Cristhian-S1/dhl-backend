@@ -26,9 +26,9 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 
 @ApiTags('Asignaciones de Listas de Paquetes')
-@ApiBearerAuth()
+//@ApiBearerAuth()
 @Controller('package-assignments')
-@UseGuards(JwtAuthGuard, RolesGuard)
+//@UseGuards(JwtAuthGuard, RolesGuard)
 export class PackageListAssignmentController {
   constructor(
     private readonly packageListAssignmentService: PackageListAssignmentService,
@@ -36,7 +36,7 @@ export class PackageListAssignmentController {
 
   // Solo admin
   @Post()
-  @Roles('admin')
+  //@Roles('admin')
   @ApiOperation({ summary: 'Crear una nueva asignación de paquetes' })
   @ApiResponse({ status: 201, description: 'Asignación creada exitosamente', type: PackageListAssignment })
   @ApiResponse({ status: 400, description: 'Datos inválidos' })
@@ -49,7 +49,7 @@ export class PackageListAssignmentController {
 
   // Solo admin
   @Get()
-  @Roles('admin')
+  //@Roles('admin')
   @ApiOperation({ summary: 'Obtener todas las asignaciones de paquetes' })
   @ApiResponse({ status: 200, description: 'Listado de todas las asignaciones', type: [PackageListAssignment] })
   findAll(): Promise<PackageListAssignment[]> {
@@ -58,7 +58,7 @@ export class PackageListAssignmentController {
 
   // admin y courier
   @Get(':id')
-  @Roles('admin', 'courier')
+  //@Roles('admin', 'courier')
   @ApiOperation({ summary: 'Obtener una asignación por ID' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Asignación encontrada', type: PackageListAssignment })
@@ -69,7 +69,7 @@ export class PackageListAssignmentController {
 
   // admin y courier
   @Patch(':id')
-  @Roles('admin', 'courier')
+  //@Roles('admin', 'courier')
   @ApiOperation({ summary: 'Actualizar una asignación por ID' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Asignación actualizada', type: PackageListAssignment })
@@ -84,7 +84,7 @@ export class PackageListAssignmentController {
 
   // Solo admin
   @Delete(':id')
-  @Roles('admin')
+  //@Roles('admin')
   @ApiOperation({ summary: 'Eliminar una asignación por ID' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Asignación eliminada correctamente' })

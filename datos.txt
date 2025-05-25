@@ -1,85 +1,90 @@
 /* COURIER: para trabajar */
-[
-  {
-    "email": "juan.reparto@example.com",
-    "firstName": "Juan",
-    "lastName": "Pérez",
-    "password": "hashed_password_123",
-    "role": "courier",
-    "phone": "+5491123456789",
-    "isActive": true
-  },
-  {
-    "email": "laura.envios@example.com",
-    "firstName": "Laura",
-    "lastName": "Gómez",
-    "password": "hashed_password_456",
-    "role": "courier",
-    "phone": "+54935198765432",
-    "isActive": true
-  },
-  {
-    "email": "carlos.mensajeria@example.com",
-    "firstName": "Carlos",
-    "lastName": "Fernández",
-    "password": "hashed_password_789",
-    "role": "courier",
-    "phone": "+54926111223344",
-    "isActive": true
-  },
-  {
-    "email": "mariana.entregas@example.com",
-    "firstName": "Mariana",
-    "lastName": "López",
-    "password": "hashed_password_321",
-    "role": "courier",
-    "phone": "+54938355667788",
-    "isActive": true
-  }
-]
 
-{
-    "email": "cesar.jimenez@example.com",
-    "firstName": "cesar",
-    "lastName": "jimenez",
-    "password": "contraseña123",
-    "role": "courier",
-    "phone": "+56938355662",
-    "isActive": false
-  }
-
-CLIENTE DE ENVIO DE PAQUETE
   {
-  "email": "cliente01@mail.com",
-  "firstName": "Luis",
-  "lastName": "Pérez",
-  "password": "cliente123",
-  "role": "client",
-  "phone": "+56987654321"
+  "email": "courier1@example.com",
+  "firstName": "Courier",
+  "lastName": "Uno",
+  "password": "Courier123!",
+  "role": "courier",
+  "phone": "+34900000004",
+  "isActive": true
 }
 
-RECEPTOR DE PAQUETE
 {
-    "email": "receptor1@correo.cl",
-    "firstName": "Receptor",
-    "lastName": "de Package",
-    "password": "contrasena123",
-    "role": "client",
-    "phone": "+56938346778"
+  "email": "courier2@example.com",
+  "firstName": "Courier",
+  "lastName": "Dos",
+  "password": "Courier456!",
+  "role": "courier",
+  "phone": "+34900000005",
+  "isActive": true
+}
+
+{
+  "email": "courier3@example.com",
+  "firstName": "Courier",
+  "lastName": "Tres",
+  "password": "Courier789!",
+  "role": "courier",
+  "phone": "+34900000006",
+  "isActive": true
+}
+
+{
+  "email": "courier4@example.com",
+  "firstName": "Courier",
+  "lastName": "Cuatro",
+  "password": "Courier321!",
+  "role": "courier",
+  "phone": "+34900000007",
+  "isActive": true
+}
+
+
+CLIENTE DE ENVIO DE PAQUETE
+
+{
+  "email": "cliente1@example.com",
+  "firstName": "Cliente",
+  "lastName": "Uno",
+  "password": "Cliente123!",
+  "role": "client",
+  "phone": "+34900000002",
+  "isActive": true
+}
+
+
+RECEPTOR DE PAQUETE
+
+{
+  "email": "cliente2@example.com",
+  "firstName": "Cliente",
+  "lastName": "Dos",
+  "password": "Cliente456!",
+  "role": "client",
+  "phone": "+34900000003",
+  "isActive": true
 }
 
 ADMIN PARA MANEJO DE WEB
 
 {
   "email": "admin@example.com",
-  "password": "admin123",
   "firstName": "Admin",
   "lastName": "Principal",
-  "phone": "+56921111131",
-  "role": "admin"
+  "password": "AdminSecure1!",
+  "role": "admin",
+  "phone": "+34900000001",
+  "isActive": true
 }
 
+--------------------------------------------------------------------------------------
 
+
+
+
+
+--------------------------------------------------------------------------------------
 
 DATOS DE LAS VAN UTILIZADAS
 

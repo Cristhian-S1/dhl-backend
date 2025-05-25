@@ -28,9 +28,9 @@ export class PackageListAssignment {
   @Column({ type: 'timestamp' })
   assigned_at!: Date;
 
-  // asi se asigna 
-  @Column({ type: 'int' })
-  van_id!: number;
+  @Column({ type: 'int', nullable: true })
+  van_id!: number | null;
+
 
   // Relaciones
   @ManyToOne(() => User, (user) => user.packageAssignments, {
@@ -40,9 +40,13 @@ export class PackageListAssignment {
   @JoinColumn({ name: 'couriers_id', referencedColumnName: 'user_id' })
   courier!: User;
 
-  @ManyToOne(() => DeliveryVans, (van) => van.assignments)
+  @ManyToOne(() => DeliveryVans, (van) => van.assignments, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
   @JoinColumn({ name: 'van_id', referencedColumnName: 'van_id' })
   van!: DeliveryVans;
+
 
 
   @OneToMany(() => Package, (pkg) => pkg.assignment)

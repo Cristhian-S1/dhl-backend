@@ -150,6 +150,15 @@ export class UsersService {
         .execute();
     }
 
+    /*// Si tiene alguna en "creado", desvincularlas
+  const tieneEnCreado = asignaciones.some(a => a.status === 'creado');
+  if (tieneEnCreado) {
+    await this.packageListAssignmentRepository.update(
+      { couriers_id: id, status: 'creado' },
+      { couriers_id: null }
+    );
+  }*/
+
     // Si tiene solo "terminado" o una combinación de "creado" y "terminado", desactivar
     courier.isActive = false;
     await this.userRepo.save(courier);

@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import {
   BadRequestException,
   ConflictException,
@@ -12,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Branch } from 'src/database/entities/branch.entity';
 import { Repository } from 'typeorm';
 import { Route } from 'src/database/entities/route.entity';
+import { DeliveryVans } from 'src/database/entities/delivery-van.entity';
 
 @Injectable()
 export class BranchService {
@@ -20,6 +20,8 @@ export class BranchService {
     private branchRepository: Repository<Branch>,
     @InjectRepository(Route)
     private routeRepo: Repository<Route>,
+    @InjectRepository(DeliveryVans)
+    private readonly deliveryVanRepository: Repository<DeliveryVans>,
   ) {}
 
   async create(createBranchDto: CreateBranchDto): Promise<Branch> {
@@ -138,6 +140,12 @@ export class BranchService {
       .where('startBranch = :id OR endBranch = :id', { id })
       .andWhere('isActive = true')
       .execute();
+
+    // Desvincular todas las vans asociadas a la sucursal eliminada
+    await this.deliveryVanRepository.update(
+        { branches_id: id },
+        { branches_id: null },
+    );
 
     return `Branch with ID ${id} has been successfully deactivated, along with its related active routes.`;
   }

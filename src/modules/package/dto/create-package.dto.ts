@@ -2,7 +2,7 @@ import { IsEmail, IsInt, IsOptional, IsPositive } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreatePackageDto {
-  @ApiProperty({ description: 'Peso del paquete en gramos', example: 1200 })
+  @ApiProperty({ description: 'Peso del paquete en cm', example: 10 })
   @IsInt()
   @IsPositive({ message: 'El peso debe ser un número positivo.' })
   weight!: number;

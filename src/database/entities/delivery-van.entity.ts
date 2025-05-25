@@ -30,12 +30,19 @@ export class DeliveryVans {
   @Column({ type: 'boolean', default: false })
   isInUse!: boolean; // Indica si la van está en uso
 
-  @Column({ type: 'int' })
-  branches_id!: number;
+  // **************** NUEVO *******************
+  @Column({ type: 'int', nullable: true, default: null }) 
+  branches_id!: number | null;
 
-  @ManyToOne(() => Branch)
-  @JoinColumn({ name: 'branches_id' })
-  branch!: Branch;
+  // **************** NUEVO *******************
+  @ManyToOne(() => Branch, (branch) => branch.vans, {
+  nullable: true,
+  onDelete: 'SET NULL', 
+  })
+  @JoinColumn({ name: 'branches_id', referencedColumnName: 'branches_id' })
+  branch!: Branch | null;
+
+
 
   @OneToMany(() => PackageListAssignment, (assignment) => assignment.van)
   assignments!: PackageListAssignment[];

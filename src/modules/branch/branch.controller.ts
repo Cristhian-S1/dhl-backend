@@ -26,14 +26,14 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 
 @ApiExtraModels(CreateBranchDto, UpdateBranchDto)
 @ApiTags('Branches')
-@ApiBearerAuth() // Para indicar que se necesita token JWT en Swagger UI
+//@ApiBearerAuth() Para indicar que se necesita token JWT en Swagger UI
 @Controller('branch')
 export class BranchController {
   constructor(private readonly branchService: BranchService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @HttpCode(201)
   @ApiOperation({ summary: 'Crear nueva sucursal' })
   @ApiResponse({
@@ -50,8 +50,8 @@ export class BranchController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @ApiOperation({ summary: 'Obtener todas las sucursales' })
   @ApiResponse({
     status: 200,
@@ -63,8 +63,8 @@ export class BranchController {
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @ApiOperation({ summary: 'Obtener una sucursal por ID' })
   @ApiResponse({
     status: 200,
@@ -80,8 +80,8 @@ export class BranchController {
   }
 
   @Patch(':id') // Actualización parcial
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @HttpCode(200)
   @ApiOperation({ summary: 'Actualizar sucursal' })
   @ApiResponse({
@@ -105,8 +105,8 @@ export class BranchController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @ApiOperation({ summary: 'Eliminar sucursal' })
   @ApiResponse({
     status: 200,

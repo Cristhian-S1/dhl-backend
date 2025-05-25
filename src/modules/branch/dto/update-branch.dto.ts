@@ -1,8 +1,8 @@
-/* eslint-disable prettier/prettier */
 import { PartialType } from '@nestjs/mapped-types';
 import { CreateBranchDto } from './create-branch.dto';
 import { IsOptional, IsString, Matches } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+
 export class UpdateBranchDto extends PartialType(CreateBranchDto) {
   @ApiPropertyOptional({ example: 'Sucursal Actualizada' })
   @IsString()
@@ -23,7 +23,7 @@ export class UpdateBranchDto extends PartialType(CreateBranchDto) {
   @IsString()
   @IsOptional()
   @Matches(/^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/, {
-    message: 'Aca puedo escribir mensajes, formato invalido',
+    message: 'Formato de hora inválido (HH:mm)',
   })
   open_time?: string;
 
@@ -31,7 +31,8 @@ export class UpdateBranchDto extends PartialType(CreateBranchDto) {
   @IsString()
   @IsOptional()
   @Matches(/^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/, {
-    message: 'Aca puedo escribir mensajes, formato invalido',
+    message: 'Formato de hora inválido (HH:mm)',
   })
   close_time?: string;
+
 }

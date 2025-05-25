@@ -150,17 +150,52 @@ export class PackageService {
 
       if (assignment.status !== 'creado') {
         throw new BadRequestException(
-          'La PackageListAssignment esta "en progreso" no está disponible para asignar paquetes.',
+          'La PackageListAssignment está en progreso o finalizada y no puede recibir más paquetes.',
         );
       }
 
-      // NUEVO : validaciones sobre startsbranches_id === branches_id (VAN) de packagelistassignment
       if (!assignment.van) {
-        throw new BadRequestException('La asignación no tiene una van asociada.');
+        throw new BadRequestException(
+          'La asignación no tiene una van asociada.',
+        );
       }
+
       if (pkg.startsbranches_id !== assignment.van.branches_id) {
         throw new BadRequestException(
           `La sucursal de origen del paquete (${pkg.startsbranches_id}) no coincide con la sucursal de la van (${assignment.van.branches_id}).`,
+        );
+      }
+
+      // Obtener paquetes ya asignados
+      const paquetesAsignados = await this.packageRepo.find({
+        where: { assignment_id: assignmentId },
+      });
+
+      // Conversiones a gramos y cm
+      const capacidadPesoGramos = assignment.van.capacity_kg * 1000; // kg a gramos
+      const capacidadVolumenCm3 = assignment.van.volume_capacity_m3 * 1000000; // m a cm
+
+      let pesoTotal = 0;
+      let volumenTotal = 0;
+
+      for (const p of paquetesAsignados) {
+        pesoTotal += p.weight; // ya en gramos
+        volumenTotal += p.height * p.width * p.length; // en cm
+      }
+
+      // Incluir el nuevo paquete
+      pesoTotal += pkg.weight;
+      volumenTotal += pkg.height * pkg.width * pkg.length;
+
+      if (pesoTotal > capacidadPesoGramos) {
+        throw new BadRequestException(
+          `La van excede su capacidad máxima de peso (${capacidadPesoGramos} gramos). Peso actual con este paquete: ${pesoTotal} gramos.`,
+        );
+      }
+
+      if (volumenTotal > capacidadVolumenCm3) {
+        throw new BadRequestException(
+          `La van excede su capacidad máxima de volumen (${capacidadVolumenCm3} cm³). Volumen actual con este paquete: ${volumenTotal} cm³.`,
         );
       }
     }
@@ -171,7 +206,10 @@ export class PackageService {
       return await this.packageRepo.save(pkg);
     } catch (error) {
       console.error(error);
-      throw new BadRequestException('Error al actualizar la asignación del paquete.');
+      throw new BadRequestException(
+        'Error al actualizar la asignación del paquete.',
+      );
     }
   }
+
 }
