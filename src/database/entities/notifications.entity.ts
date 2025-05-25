@@ -25,8 +25,19 @@ export class Notification {
     enum: ['info', 'alert', 'status delivery'],
     default: 'alert',
   })
-  type!: string;
+  type!: 'info' | 'alert' | 'status delivery';
 
+  // Añadir estas columnas para la FK compuesta
+  @Column({ type: 'int' })
+  journeys_id!: number;
+
+  @Column({ type: 'int' })
+  assignment_id!: number;
+
+  @Column({ type: 'int' })
+  couriers_id!: number;
+
+  //Relaciones
   @ManyToOne(() => User)
   @JoinColumn({ name: 'user_id' })
   user!: User;
@@ -38,7 +49,11 @@ export class Notification {
   })
   package!: Package;
 
-  @ManyToOne(() => Journeys)
-  @JoinColumn({ name: 'journeys_id' })
+  @ManyToOne(() => Journeys, (journey) => journey.notifications)
+  @JoinColumn([
+    { name: 'journeys_id', referencedColumnName: 'journeys_id' },
+    { name: 'assignment_id', referencedColumnName: 'assignment_id' },
+    { name: 'user_id', referencedColumnName: 'couriers_id' },
+  ])
   journey!: Journeys;
 }

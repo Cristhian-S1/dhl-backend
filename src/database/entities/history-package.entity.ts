@@ -37,9 +37,9 @@ tracking_number!: string;
   @Column({ nullable: true })
   partial_cost?: number; //check
 
-  @ManyToOne(() => Package)
+  @ManyToOne(() => Package, { nullable: false })
   @JoinColumn({
-    name: 'tracking_number',
+    name: 'has',
     referencedColumnName: 'tracking_number',
   })
   package!: Package; //check

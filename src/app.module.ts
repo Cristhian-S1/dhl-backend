@@ -9,6 +9,7 @@ import { BranchModule } from './modules/branch/branch.module';
 import { RouteModule } from './modules/route/route.module';
 import { UsersModule } from './modules/users/users.module';
 import { HistoryPackageModule } from './modules/history-package/history-package.module';
+import { JourneysModule } from './modules/journeys/journeys.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { HistoryPackageModule } from './modules/history-package/history-package.
     BranchModule,
     RouteModule,
     UsersModule,
+    JourneysModule,
     HistoryPackageModule
   ],
   controllers: [AppController],

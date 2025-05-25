@@ -10,6 +10,7 @@ import {
   ValidationPipe,
   UsePipes,
   UseGuards,
+  HttpStatus,
 } from '@nestjs/common';
 import { RouteService } from './route.service';
 import { newRouteRequest } from './dto/create-route.dto';
@@ -86,6 +87,7 @@ export class RouteController {
   }
 
   @Delete(':id')
+  @HttpCode(HttpStatus.ACCEPTED)
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiOperation({ summary: 'Eliminar una ruta especificada' })
@@ -95,6 +97,10 @@ export class RouteController {
     type: Route,
   })
   async deleteRoute(@Param('id') id: number) {
-    return this.routeService.deleteRoute(id);
+    await this.routeService.deleteRoute(id);
+    return {
+      message: 'Route deleted successfully',
+      status: HttpStatus.ACCEPTED,
+    };
   }
 }
