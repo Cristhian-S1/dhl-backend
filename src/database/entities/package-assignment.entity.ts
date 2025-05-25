@@ -1,25 +1,26 @@
 import {
   Entity,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
   JoinColumn,
   OneToMany,
+  PrimaryColumn,
 } from 'typeorm';
 import { User } from './user.entity';
 import { DeliveryVans } from './delivery-van.entity';
 import { Package } from './package.entity';
 
-@Entity('PackageList_Assignment')
+@Entity('packagelist_assignment')
 export class PackageListAssignment {
-  @PrimaryColumn({ type: 'int' })
+  @PrimaryGeneratedColumn({ type: 'int' })
   assignment_id!: number;
 
   @PrimaryColumn({ type: 'int' }) // Ya no es @PrimaryColumn
-  couriers_id!: number;
+  couriers_id!: number | null;
 
-  @Column({ type: 'int' })
-  assigned_at!: number;
+  @Column({ type: 'timestamp' })
+  assigned_at!: Date;
 
   @Column({
     type: 'enum',
@@ -28,8 +29,10 @@ export class PackageListAssignment {
   })
   status!: string;
 
-  //Relaciones
+  @Column({ type: 'int' })
+  van_id!: number;
 
+  // Relaciones
   @ManyToOne(() => User)
   @JoinColumn({ name: 'couriers_id', referencedColumnName: 'user_id' })
   courier!: User;
@@ -39,11 +42,6 @@ export class PackageListAssignment {
   van?: DeliveryVans;
 
   @OneToMany(() => Package, (pkg) => pkg.assignment)
-  package?: Package[];
+  packages?: Package[];
 
-  //Para no molestar a Journeys por el momento
-  /* 
-    @OneToOne(() => Journeys, (journeys) => journeys.assignment)
-  journeys?: Journeys[];
-  */
 }

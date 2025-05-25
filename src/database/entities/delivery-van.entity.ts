@@ -1,3 +1,4 @@
+
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -9,7 +10,7 @@ import {
 import { Branch } from './branch.entity';
 import { PackageListAssignment } from './package-assignment.entity';
 
-@Entity('Delivery_vans')
+@Entity('delivery_vans')
 export class DeliveryVans {
   @PrimaryGeneratedColumn({ type: 'int' })
   van_id!: number;
@@ -32,15 +33,11 @@ export class DeliveryVans {
   @Column({ type: 'int' })
   branches_id!: number;
 
-  //Relaciones
+  @ManyToOne(() => Branch)
+  @JoinColumn({ name: 'branches_id' })
+  branch!: Branch;
 
-  @ManyToOne(() => Branch, { nullable: false })
-  @JoinColumn({ name: 'branches_id', referencedColumnName: 'branches_id' })
-  branches!: Branch;
+  @OneToMany(() => PackageListAssignment, (assignment) => assignment.van)
+  assignments!: PackageListAssignment[];
 
-  @OneToMany(
-    () => PackageListAssignment,
-    (assignment) => assignment.assignment_id,
-  )
-  assignment?: PackageListAssignment[];
 }

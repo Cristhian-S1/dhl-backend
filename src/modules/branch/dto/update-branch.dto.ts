@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { PartialType } from '@nestjs/mapped-types';
 import { CreateBranchDto } from './create-branch.dto';
 import { IsOptional, IsString, Matches } from 'class-validator';

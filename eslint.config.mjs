@@ -17,7 +17,7 @@ export default tseslint.config(
         ...globals.node,
         ...globals.jest,
       },
-      ecmaVersion: 5,
+      ecmaVersion: 2020,
       sourceType: 'module',
       parserOptions: {
         projectService: true,
@@ -31,7 +31,14 @@ export default tseslint.config(
       '@typescript-eslint/no-floating-promises': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',
       '@typescript-eslint/no-unsafe-assignment': 'error',
-      '@typescript-eslint/no-unsafe-member-access': 'error'
+      '@typescript-eslint/no-unsafe-member-access': 'error',
+      'prettier/prettier': ['off', {
+        printWidth: 100,
+        singleQuote: true,
+        trailingComma: 'all',
+        semi: true,
+        tabWidth: 2,
+      }],
     },
   },
 );

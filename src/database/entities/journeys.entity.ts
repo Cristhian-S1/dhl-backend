@@ -1,4 +1,13 @@
-import { Entity, Column, OneToMany, PrimaryColumn, Unique } from 'typeorm';
+
+import {
+  Entity,
+  PrimaryColumn,
+  Unique,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  OneToMany
+} from 'typeorm';
 import { PackageListAssignment } from './package-assignment.entity';
 import { JourneyRoute } from './journey-route.entity';
 import { Notification } from './notifications.entity';

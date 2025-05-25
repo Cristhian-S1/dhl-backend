@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -19,7 +22,7 @@ import { join } from 'path';
           password: db.password,
           database: db.name,
           entities: [join(process.cwd(), 'dist/**/*.entity.{ts,js}')],
-          synchronize: false, // Solo en desarrollo
+          synchronize: true, // Solo en desarrollo
           autoLoadEntities: true,
         };
       },

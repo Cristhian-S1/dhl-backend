@@ -65,9 +65,26 @@ export class PackageService {
       );
     }
 
+    // Validar asignación si se proporciona assignment_id en el DTO
+    if (dto.assignment_id) {
+      const assignment = await this.assignmentRepo.findOne({
+        where: { assignment_id: dto.assignment_id },
+      });
+
+      if (!assignment) {
+        throw new BadRequestException('La asignación indicada no existe.');
+      }
+
+      if (assignment.status !== 'creado') {
+        throw new BadRequestException(
+          'La asignación no está disponible para asignar paquetes.',
+        );
+      }
+    }
+
     const pkg = this.packageRepo.create({
       ...dto,
-      receiveuser_id: receiver.user_id, // Convertimos el email en ID para persistencia
+      receiveuser_id: receiver.user_id,
     });
 
     try {
@@ -81,7 +98,7 @@ export class PackageService {
   async getUserPackageHistory(userId: number): Promise<Package[]> {
     return this.packageRepo.find({
       where: [{ sender_id: userId }, { receiveuser_id: userId }],
-      relations: ['sender', 'receiver', 'destinationBranch', 'originBranch'], // si quieres otras relaciones
+      relations: ['sender', 'receiver', 'destinationBranch', 'originBranch'],
     });
   }
 
@@ -91,9 +108,7 @@ export class PackageService {
     });
 
     if (!assignment) {
-      throw new NotFoundException(
-        `Assignment with ID ${assignmentId} not found`,
-      );
+      throw new NotFoundException(`Assignment with ID ${assignmentId} not found`);
     }
 
     return this.packageRepo.find({
@@ -124,11 +139,28 @@ export class PackageService {
     if (assignmentId !== null) {
       const assignment = await this.assignmentRepo.findOne({
         where: { assignment_id: assignmentId },
+        relations: ['van'],
       });
 
       if (!assignment) {
         throw new BadRequestException(
           `Assignment with ID ${assignmentId} not found`,
+        );
+      }
+
+      if (assignment.status !== 'creado') {
+        throw new BadRequestException(
+          'La PackageListAssignment esta "en progreso" no está disponible para asignar paquetes.',
+        );
+      }
+
+      // NUEVO : validaciones sobre startsbranches_id === branches_id (VAN) de packagelistassignment
+      if (!assignment.van) {
+        throw new BadRequestException('La asignación no tiene una van asociada.');
+      }
+      if (pkg.startsbranches_id !== assignment.van.branches_id) {
+        throw new BadRequestException(
+          `La sucursal de origen del paquete (${pkg.startsbranches_id}) no coincide con la sucursal de la van (${assignment.van.branches_id}).`,
         );
       }
     }
@@ -139,7 +171,7 @@ export class PackageService {
       return await this.packageRepo.save(pkg);
     } catch (error) {
       console.error(error);
-      throw new BadRequestException('Error updating assignment.');
+      throw new BadRequestException('Error al actualizar la asignación del paquete.');
     }
   }
 }

@@ -54,5 +54,9 @@ export class RegisterDto {
 
   @IsOptional()
   @IsIn(['client', 'courier', 'admin'])
-  role?: string;
+  role!: string;
+
+  @IsOptional()
+  isActive!: boolean;
+
 }

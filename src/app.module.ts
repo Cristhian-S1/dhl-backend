@@ -1,3 +1,4 @@
+
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -10,6 +11,7 @@ import { RouteModule } from './modules/route/route.module';
 import { UsersModule } from './modules/users/users.module';
 import { HistoryPackageModule } from './modules/history-package/history-package.module';
 import { JourneysModule } from './modules/journeys/journeys.module';
+import { PackageAssignmentModule } from './modules/package-assignment/package-assignment.module';
 
 @Module({
   imports: [
@@ -21,7 +23,8 @@ import { JourneysModule } from './modules/journeys/journeys.module';
     RouteModule,
     UsersModule,
     JourneysModule,
-    HistoryPackageModule
+    HistoryPackageModule,
+    PackageAssignmentModule
   ],
   controllers: [AppController],
   providers: [AppService],

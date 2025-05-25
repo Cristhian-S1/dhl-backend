@@ -1,3 +1,4 @@
+
 import {
   Entity,
   PrimaryColumn,
@@ -65,13 +66,13 @@ export class Package {
   @JoinColumn({ name: 'startsbranches_id' })
   originBranch!: Branch;
 
-  @ManyToOne(() => PackageListAssignment)
+  @ManyToOne(() => PackageListAssignment, (assignment) => assignment.packages, { nullable: true })
   @JoinColumn({ name: 'assignment_id', referencedColumnName: 'assignment_id' })
   assignment?: PackageListAssignment;
 
   // Hook para generar automáticamente el tracking_number
   @BeforeInsert()
   generateTrackingNumber() {
-    this.tracking_number = nanoid(15);
-  }
+  this.tracking_number = nanoid(15);
+}
 }

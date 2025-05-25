@@ -1,9 +1,10 @@
+
 import { ApiProperty } from '@nestjs/swagger';
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 import { DeliveryVans } from './delivery-van.entity';
 import { Route } from './route.entity';
 
-@Entity('Branches')
+@Entity('branches')
 export class Branch {
   //Clave primaria autogenerada
   @ApiProperty({ example: 1, description: 'ID único de la sucursal' })
@@ -48,7 +49,7 @@ export class Branch {
   isActive!: boolean;
 
   //Relaciones
-  @OneToMany(() => DeliveryVans, (van) => van.branches)
+  @OneToMany(() => DeliveryVans, (van) => van.branch)
   vans?: DeliveryVans[]; //Puede no tener vans
 
   @OneToMany(() => Route, (route) => route.startBranch)
