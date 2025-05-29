@@ -9,6 +9,14 @@ dotenv.config();
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // Configuración CORS (¡Agrega esto!)
+  app.enableCors({
+    origin: true, // Permite todos los orígenes (en producción especifica dominios)
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    credentials: true, // Si necesitas enviar cookies/tokens
+    allowedHeaders: 'Content-Type,Authorization,X-Requested-With,Accept',
+  });
+  
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,

@@ -23,7 +23,7 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<string> {
+  async register(dto: RegisterDto): Promise<{message:string}> {
     const userExists = await this.userRepo.findOne({
       where: { email: dto.email },
     });
@@ -36,7 +36,7 @@ export class AuthService {
 
     await this.userRepo.save(newUser);
 
-    return 'user successfully registered';
+    return { message: 'user successfully registered' };
   }
 
   async validateUser(email: string, password: string): Promise<User | null> {
