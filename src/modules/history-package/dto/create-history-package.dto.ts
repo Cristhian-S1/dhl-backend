@@ -1,51 +1,37 @@
-import {
-  IsDate,
-  IsIn,
-  IsNotEmpty,
-  IsNumber,
-  IsPositive,
-  IsString,
-} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { IsDate, IsEnum, IsInt, IsNumber, IsOptional } from 'class-validator';
+import {
+  PACKAGE_HISTORY_STATUS,
+  PackageHistoryStatus,
+} from 'src/common/constants/package.constants';
 
-export class newHistoryPackageDto {
-  @ApiProperty({ example: 1, description: 'ID de la sucursal asociada' })
-  @IsNumber()
-  @IsNotEmpty()
-  branches_id!: number;
+export class CreatePackageHistoryDto {
+  @ApiProperty({ example: 5, description: 'ID del paquete asociado' })
+  @IsInt()
+  package_id?: number;
 
-  @ApiProperty({ example: 'PKG123456789', description: 'Número de guía del paquete' })
-  @IsNotEmpty()
-  @IsString()
-  tracking_number!: string;
-
-  @ApiProperty({
-    type: String,
-    format: 'date-time',
-    example: '2024-05-17T15:30:00.000Z',
-    description: 'Fecha del evento en el historial',
-  })
-  @IsDate()
-  @Type(() => Date)
-  date!: Date;
+  @ApiProperty({ example: 3, description: 'ID de la sucursal (branch)' })
+  @IsInt()
+  branch_id!: number;
 
   @ApiProperty({
-    enum: ['received', 'in transit', 'delivered', 'cancelled'],
+    enum: PACKAGE_HISTORY_STATUS,
     example: 'in transit',
-    description: 'Estado del paquete en el historial',
+    description: 'Estado del paquete en esta etapa',
   })
-  @IsIn(['received', 'in transit', 'delivered', 'cancelled'])
-  status!: string;
+  @IsEnum(PACKAGE_HISTORY_STATUS)
+  status!: PackageHistoryStatus;
 
-  @ApiProperty({ example: 'Paquete entregado en oficina', description: 'Descripción del evento' })
-  @IsString()
-  @IsNotEmpty()
-  description!: string;
-
-  @ApiProperty({ example: 45.50, description: 'Costo parcial del servicio', minimum: 0 })
+  @ApiProperty({ example: 1500, description: 'Costo parcial registrado' })
   @IsNumber()
-  @IsNotEmpty()
-  @IsPositive()
-  partial_cost?: number;
+  partial_cost!: number;
+
+  @ApiProperty({
+    example: new Date().toISOString(),
+    description: 'Fecha del registro (opcional)',
+    required: false,
+  })
+  @IsOptional()
+  @IsDate()
+  date?: Date;
 }

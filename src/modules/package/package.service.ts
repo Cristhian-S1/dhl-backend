@@ -4,174 +4,231 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CreatePackageDto } from './dto/create-package.dto';
-import { InjectRepository } from '@nestjs/typeorm';
 import { Package } from 'src/database/entities/package.entity';
 import { IsNull, Repository } from 'typeorm';
 import { User } from 'src/database/entities/user.entity';
-import { PackageListAssignment } from 'src/database/entities/package-assignment.entity';
+import { InjectRepository } from '@nestjs/typeorm';
 import { Branch } from 'src/database/entities/branch.entity';
+import { ListAssignment } from 'src/database/entities/list-assignment.entity';
+import { UpdatePackageDto } from './dto/update-package.dto';
 
 @Injectable()
 export class PackageService {
   constructor(
-    @InjectRepository(Package)
-    private packageRepo: Repository<Package>,
+    @InjectRepository(ListAssignment)
+    private assignmentRepo: Repository<ListAssignment>,
     @InjectRepository(User)
     private userRepo: Repository<User>,
-    @InjectRepository(PackageListAssignment)
-    private assignmentRepo: Repository<PackageListAssignment>,
     @InjectRepository(Branch)
     private branchRepo: Repository<Branch>,
+    @InjectRepository(Package)
+    private packageRepo: Repository<Package>,
   ) {}
 
-  async create(dto: CreatePackageDto): Promise<Package> {
-    const receiver = await this.userRepo.findOne({
-      where: { email: dto.receiveuser_email },
-    });
-
-    if (!receiver) {
-      throw new BadRequestException('El usuario receptor no existe.');
-    }
-
-    if (dto.sender_id === receiver.user_id) {
-      throw new BadRequestException(
-        'El remitente y el receptor no pueden ser el mismo usuario.',
-      );
-    }
-
-    if (receiver.role !== 'client') {
-      throw new BadRequestException(
-        'Solo los usuarios con rol CLIENT pueden recibir paquetes.',
-      );
-    }
-
-    const originBranch = await this.branchRepo.findOne({
-      where: { branches_id: dto.startsbranches_id },
-    });
-
-    if (!originBranch || !originBranch.isActive) {
-      throw new BadRequestException(
-        'La sucursal de origen no existe o está inactiva.',
-      );
-    }
-
-    const destinationBranch = await this.branchRepo.findOne({
-      where: { branches_id: dto.endbranches_id },
-    });
-
-    if (!destinationBranch || !destinationBranch.isActive) {
-      throw new BadRequestException(
-        'La sucursal de destino no existe o está inactiva.',
-      );
-    }
-
-    // Validar asignación si se proporciona assignment_id en el DTO
-    if (dto.assignment_id) {
-      const assignment = await this.assignmentRepo.findOne({
-        where: { assignment_id: dto.assignment_id },
-      });
-
-      if (!assignment) {
-        throw new BadRequestException('La asignación indicada no existe.');
-      }
-
-      if (assignment.status !== 'creado') {
-        throw new BadRequestException(
-          'La asignación no está disponible para asignar paquetes.',
-        );
-      }
-    }
-
-    const pkg = this.packageRepo.create({
-      ...dto,
-      receiveuser_id: receiver.user_id,
-    });
-
-    try {
-      return await this.packageRepo.save(pkg);
-    } catch (err) {
-      console.error(err);
-      throw new BadRequestException('Error al crear el paquete.');
-    }
-  }
-
-  async getUserPackageHistory(userId: number): Promise<Package[]> {
-    return this.packageRepo.find({
-      where: [{ sender_id: userId }, { receiveuser_id: userId }],
-      relations: ['sender', 'receiver', 'destinationBranch', 'originBranch'],
-    });
-  }
-
-  async findByAssignmentId(assignmentId: number): Promise<Package[]> {
-    const assignment = await this.assignmentRepo.findOne({
-      where: { assignment_id: assignmentId },
-    });
-
-    if (!assignment) {
-      throw new NotFoundException(`Assignment with ID ${assignmentId} not found`);
-    }
-
-    return this.packageRepo.find({
-      where: { assignment_id: assignmentId },
-    });
-  }
-
-  async findUnassignedPackages(): Promise<Package[]> {
-    return this.packageRepo.find({
-      where: { assignment_id: IsNull() },
-    });
-  }
-
-  async updateAssignment(
-    trackingNumber: string,
-    assignmentId: number | null,
+  async createPackage(
+    user_id: number,
+    dto: CreatePackageDto,
   ): Promise<Package> {
+    // 1. Buscar sender (remitente) por ID
+    const sender = await this.userRepo.findOne({
+      where: { user_id, isActive: true },
+    });
+    if (!sender) {
+      throw new NotFoundException('Remitente no encontrado o inactivo');
+    }
+
+    // 2. Buscar receiver por email
+    const receiver = await this.userRepo.findOne({
+      where: { email: dto.receiver_email, isActive: true },
+    });
+    if (!receiver) {
+      throw new NotFoundException(
+        'Receptor con ese email no existe o está inactivo',
+      );
+    }
+
+    // 3. Validar sucursales
+    const [origin, destination] = await Promise.all([
+      this.branchRepo.findOne({
+        where: { branch_id: dto.origin_id, isActive: true },
+      }),
+      this.branchRepo.findOne({
+        where: { branch_id: dto.destination_id, isActive: true },
+      }),
+    ]);
+
+    if (!origin) {
+      throw new NotFoundException(
+        'Sucursal de origen no encontrada o inactiva',
+      );
+    }
+    if (!destination) {
+      throw new NotFoundException(
+        'Sucursal de destino no encontrada o inactiva',
+      );
+    }
+
+    // 4. Crear y guardar el paquete
+    const pkg = this.packageRepo.create({
+      sender,
+      receiver,
+      origin_branch: origin,
+      destination_branch: destination,
+      weight: dto.weight,
+      height: dto.height,
+      length: dto.length,
+    });
+
+    return this.packageRepo.save(pkg);
+  }
+
+  async findSentByUser(user_id: number): Promise<Package[]> {
+    const user = await this.userRepo.findOne({
+      where: { user_id: user_id, isActive: true },
+    });
+    if (!user)
+      throw new NotFoundException('Remitente no encontrado o inactivo');
+
+    return this.packageRepo.find({
+      where: { sender: { user_id: user_id } },
+      relations: [
+        'receiver',
+        'origin_branch',
+        'destination_branch',
+        'assignment',
+      ],
+      order: { package_id: 'DESC' },
+    });
+  }
+
+  async findReceivedByUser(user_id: number): Promise<Package[]> {
+    const user = await this.userRepo.findOne({
+      where: { user_id: user_id, isActive: true },
+    });
+    if (!user) throw new NotFoundException('Receptor no encontrado o inactivo');
+
+    return this.packageRepo.find({
+      where: { receiver: { user_id: user_id } },
+      relations: [
+        'sender',
+        'origin_branch',
+        'destination_branch',
+        'assignment',
+      ],
+      order: { package_id: 'DESC' },
+    });
+  }
+
+  async findByAssignment(assignment_id: number): Promise<Package[]> {
+    const assignment = await this.assignmentRepo.findOne({
+      where: { assignment_id: assignment_id },
+    });
+    if (!assignment) throw new NotFoundException('Asignación no encontrada');
+
+    return this.packageRepo.find({
+      where: { assignment: { assignment_id: assignment_id } },
+      relations: ['sender', 'receiver', 'origin_branch', 'destination_branch'],
+      order: { package_id: 'DESC' },
+    });
+  }
+
+  async findUnassigned(): Promise<Package[]> {
+    return this.packageRepo.find({
+      where: { assignment: IsNull() },
+      relations: ['sender', 'receiver', 'origin_branch', 'destination_branch'],
+      order: { package_id: 'DESC' },
+    });
+  }
+
+  async updatePackage(id: string, dto: UpdatePackageDto): Promise<Package> {
     const pkg = await this.packageRepo.findOne({
-      where: { tracking_number: trackingNumber },
+      where: { tracking_number: id },
+      relations: ['assignment', 'destination_branch'],
     });
 
     if (!pkg) {
-      throw new NotFoundException(
-        `Package with tracking number ${trackingNumber} not found`,
+      throw new NotFoundException('Paquete no encontrado');
+    }
+
+    if (
+      dto.destination_id &&
+      dto.destination_id !== pkg.destination_branch.branch_id
+    ) {
+      if (pkg.status === 'delivered') {
+        throw new BadRequestException(
+          'No se puede cambiar la sucursal: el paquete ya fue entregado',
+        );
+      }
+
+      const newBranch = await this.branchRepo.findOne({
+        where: { branch_id: dto.destination_id, isActive: true },
+      });
+
+      if (!newBranch) {
+        throw new NotFoundException(
+          'Sucursal de destino no encontrada o inactiva',
+        );
+      }
+
+      pkg.destination_branch = newBranch;
+    }
+
+    if (pkg.status !== 'pending') {
+      throw new BadRequestException(
+        'Solo se pueden modificar paquetes en estado pendiente',
       );
     }
 
-    if (assignmentId !== null) {
-      const assignment = await this.assignmentRepo.findOne({
-        where: { assignment_id: assignmentId },
-        relations: ['van'],
-      });
+    if ('assignment_id' in dto) {
+      if (dto.assignment_id === null) {
+        pkg.assignment = null;
+      } else {
+        const assignment = await this.assignmentRepo.findOne({
+          where: { assignment_id: dto.assignment_id },
+        });
 
-      if (!assignment) {
-        throw new BadRequestException(
-          `Assignment with ID ${assignmentId} not found`,
-        );
-      }
+        if (!assignment) {
+          throw new NotFoundException('Asignación no encontrada');
+        }
 
-      if (assignment.status !== 'creado') {
-        throw new BadRequestException(
-          'La PackageListAssignment esta "en progreso" no está disponible para asignar paquetes.',
-        );
-      }
+        if (assignment.status !== 'pending') {
+          throw new BadRequestException(
+            'Solo se pueden asignar paquetes a listas en estado pendiente',
+          );
+        }
 
-      // NUEVO : validaciones sobre startsbranches_id === branches_id (VAN) de packagelistassignment
-      if (!assignment.van) {
-        throw new BadRequestException('La asignación no tiene una van asociada.');
+        pkg.assignment = assignment;
       }
-      if (pkg.startsbranches_id !== assignment.van.branches_id) {
+    }
+
+    if (dto.weight) pkg.weight = dto.weight;
+    if (dto.height) pkg.height = dto.height;
+    if (dto.length) pkg.length = dto.length;
+
+    return this.packageRepo.save(pkg);
+  }
+
+  async deletePackage(id: number): Promise<{ msg: string }> {
+    const pkg = await this.packageRepo.findOne({
+      where: { package_id: id },
+      relations: ['assignment'],
+    });
+
+    if (!pkg) {
+      throw new NotFoundException('Paquete no encontrado');
+    }
+
+    if (pkg.assignment) {
+      const status = pkg.assignment.status;
+
+      if (status !== 'pending') {
         throw new BadRequestException(
-          `La sucursal de origen del paquete (${pkg.startsbranches_id}) no coincide con la sucursal de la van (${assignment.van.branches_id}).`,
+          'No se puede eliminar: el paquete está en una asignación en progreso o completada',
         );
       }
     }
 
-    pkg.assignment_id = assignmentId;
-
-    try {
-      return await this.packageRepo.save(pkg);
-    } catch (error) {
-      console.error(error);
-      throw new BadRequestException('Error al actualizar la asignación del paquete.');
-    }
+    await this.packageRepo.remove(pkg);
+    return { msg: 'Package eliminado correctamente (soft delete)' };
   }
 }

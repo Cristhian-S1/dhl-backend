@@ -1,107 +1,112 @@
-/* eslint-disable prettier/prettier */
 import {
   Body,
   Controller,
-  Get,
-  Param,
-  Post,
-  Patch,
   Delete,
+  Get,
   HttpCode,
-  ValidationPipe,
-  UsePipes,
+  Param,
+  Patch,
+  Post,
   UseGuards,
-  HttpStatus,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { RouteService } from './route.service';
-import { newRouteRequest } from './dto/create-route.dto';
+import { CreateRouteDto } from './dto/create-route.dto';
+import { UpdateRouteDto } from './dto/update-route.dto';
 import {
   ApiBearerAuth,
-  ApiExtraModels,
   ApiOperation,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { UpdateRoute } from './dto/updateRoute.dto';
-import { Route } from 'src/database/entities/route.entity';
+import { Roles } from 'src/common/decorators/roles.decorator';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
-import { Roles } from 'src/common/decorators/roles.decorator';
 
-@ApiExtraModels(newRouteRequest, UpdateRoute)
 @ApiTags('Routes')
-@ApiBearerAuth()
+//@ApiBearerAuth()
 @Controller('route')
 export class RouteController {
   constructor(private readonly routeService: RouteService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @UsePipes(new ValidationPipe())
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
   @HttpCode(201)
   @ApiOperation({ summary: 'Registrar una nueva ruta entre sucursales' })
   @ApiResponse({
     status: 201,
     description: 'Ruta creada exitosamente',
-    type: Route,
   })
   @ApiResponse({
     status: 409,
-    description: 'Ya existe una ruta con la misma informacion',
+    description:
+      'Ya existe una ruta con la misma información (origin_id y destination_id)',
   })
-  async createRoute(@Body() newRouteDto: newRouteRequest) {
-    return this.routeService.createRoute(newRouteDto);
+  create(@Body() createRouteDto: CreateRouteDto) {
+    return this.routeService.create(createRouteDto);
   }
 
-  @Get(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @ApiOperation({ summary: 'Visualizar una ruta en especifico' })
-  @ApiResponse({ status: 201, description: 'route information listed' })
-  async findOne(@Param('id') id: number) {
-    return this.routeService.findOne(id);
-  }
   @Get()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @ApiOperation({ summary: 'Mostrar todas las Rutas' })
-  @ApiResponse({ status: 200, description: 'Lista de Rutas', type: Route })
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
+  @ApiOperation({ summary: 'Mostrar todas las rutas activas' })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de rutas activas',
+  })
   findAll() {
     return this.routeService.findAll();
   }
 
-  @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @UsePipes(new ValidationPipe())
-  @ApiOperation({
-    summary: 'actualizar informacion  de forma parcial de una ruta',
+  @Get(':id')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
+  @ApiOperation({ summary: 'Visualizar una ruta específica por ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Información de la ruta obtenida correctamente',
   })
   @ApiResponse({
-    status: 201,
-    description: 'Se actualizo la informacion de la ruta',
-    type: Route,
+    status: 404,
+    description: 'Ruta no encontrada',
   })
-  async updateRoute(@Param('id') id: number, @Body() updateRoute: UpdateRoute) {
-    return this.routeService.updatePartialRoute(id, updateRoute);
+  findOne(@Param('id') id: string) {
+    return this.routeService.findOne(+id);
+  }
+
+  @Patch(':id')
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
+  @ApiOperation({
+    summary: 'Actualizar parcialmente la información de una ruta',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Ruta actualizada exitosamente',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Ruta no encontrada',
+  })
+  update(@Param('id') id: string, @Body() updateRouteDto: UpdateRouteDto) {
+    return this.routeService.update(+id, updateRouteDto);
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.ACCEPTED)
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @ApiOperation({ summary: 'Eliminar una ruta especificada' })
+  //@UseGuards(JwtAuthGuard, RolesGuard)
+  //@Roles('admin')
+  @ApiOperation({ summary: 'Eliminar (soft delete) una ruta' })
   @ApiResponse({
     status: 200,
-    description: ' route selecte deleted',
-    type: Route,
+    description: 'Ruta eliminada correctamente',
   })
-  async deleteRoute(@Param('id') id: number) {
-    await this.routeService.deleteRoute(id);
-    return {
-      message: 'Route deleted successfully',
-      status: HttpStatus.ACCEPTED,
-    };
+  @ApiResponse({
+    status: 404,
+    description: 'Ruta no encontrada',
+  })
+  remove(@Param('id') id: string) {
+    return this.routeService.remove(+id);
   }
 }

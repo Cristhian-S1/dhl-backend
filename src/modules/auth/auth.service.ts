@@ -1,17 +1,16 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
 import {
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { User } from '../../database/entities/user.entity';
-import { Repository } from 'typeorm';
-import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import * as bcrypt from 'bcrypt';
+
+import { User } from '../../database/entities/user.entity';
+
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
@@ -23,10 +22,11 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<{message:string}> {
+  async register(dto: RegisterDto): Promise<{ msg: string }> {
     const userExists = await this.userRepo.findOne({
       where: { email: dto.email },
     });
+
     if (userExists && userExists.isActive) {
       throw new ConflictException('El email ya está en uso');
     }
@@ -35,21 +35,19 @@ export class AuthService {
     const newUser = this.userRepo.create({ ...dto, password: hash });
 
     await this.userRepo.save(newUser);
-
-    return { message: 'user successfully registered' };
+    return { msg: 'user successfully registered' };
   }
 
   async validateUser(email: string, password: string): Promise<User | null> {
-    const user = await this.userRepo
-      .createQueryBuilder('user')
-      .addSelect('user.password')
-      .where('user.email = :email', { email })
-      .andWhere('user.isActive = true')
-      .getOne();
+    const user = await this.userRepo.findOne({
+      where: { email, isActive: true },
+      select: ['user_id', 'email', 'role', 'password'],
+    });
 
     if (!user) return null;
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
+
     if (!isPasswordValid) return null;
 
     return user;
@@ -58,9 +56,7 @@ export class AuthService {
   async login(dto: LoginDto): Promise<{ access_token: string }> {
     const user = await this.validateUser(dto.email, dto.password);
 
-    if (!user) {
-      throw new UnauthorizedException('Credenciales inválidas');
-    }
+    if (!user) throw new UnauthorizedException('Credenciales inválidas');
 
     const payload = {
       sub: user.user_id,

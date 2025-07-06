@@ -1,130 +1,109 @@
 import {
-  HttpException,
-  HttpStatus,
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { CreatePackageHistoryDto } from './dto/create-history-package.dto';
+import { PackageHistory } from 'src/database/entities/package-history.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { HistoryPackage } from 'src/database/entities/history-package.entity';
-import { Repository } from 'typeorm';
-import { newHistoryPackageDto } from './dto/create-history-package.dto';
 import { Branch } from 'src/database/entities/branch.entity';
+import { Repository } from 'typeorm';
 import { Package } from 'src/database/entities/package.entity';
-import { updateHistoryPkgDto } from './dto/update-history-package.dto';
-import { error } from 'console';
+import { UpdatePackageHistoryDto } from './dto/update-history-package.dto';
+
 @Injectable()
 export class HistoryPackageService {
   constructor(
-    @InjectRepository(HistoryPackage)
-    private historyPackageRepository: Repository<HistoryPackage>,
-
+    @InjectRepository(PackageHistory)
+    private historyRepo: Repository<PackageHistory>,
     @InjectRepository(Branch)
-    private branchRepository: Repository<Branch>,
-
+    private branchRepo: Repository<Branch>,
     @InjectRepository(Package)
-    private packageRepository: Repository<Package>,
+    private packageRepo: Repository<Package>,
   ) {}
 
-  async createhistoryPackage(
-    newHistoryPackageDto: newHistoryPackageDto,
-  ): Promise<HistoryPackage> {
-    const findBranch = await this.branchRepository.findOne({
-      where: [
-        { branches_id: newHistoryPackageDto.branches_id },
-        { isActive: true },
-      ],
+  async createHistory(dto: CreatePackageHistoryDto): Promise<PackageHistory> {
+    const pkg = await this.packageRepo.findOne({
+      where: { package_id: dto.package_id },
     });
-    const findPackage = await this.packageRepository.findOne({
-      where: [{ tracking_number: newHistoryPackageDto.tracking_number }],
-    });
-    if (!findBranch) {
-      throw new NotFoundException('No es un sucursal valida');
-    }
+    if (!pkg) throw new NotFoundException('Paquete no encontrado');
 
-    if (!findPackage) {
-      throw new NotFoundException('No existe el paquete');
-    }
-    const newHistPkg = this.historyPackageRepository.create({
-      ...newHistoryPackageDto,
-      branch: findBranch,
-      package: findPackage,
+    const branch = await this.branchRepo.findOne({
+      where: { branch_id: dto.branch_id, isActive: true },
     });
-    return await this.historyPackageRepository.save(newHistPkg);
+    if (!branch) throw new NotFoundException('Sucursal no encontrada');
+
+    const history = this.historyRepo.create({
+      package: pkg,
+      branch: branch,
+      status: dto.status,
+      date: dto.date ?? new Date(),
+      partial_cost: dto.partial_cost,
+    });
+
+    return this.historyRepo.save(history);
   }
 
-  async findOne(id: number): Promise<HistoryPackage> {
-    const history = await this.historyPackageRepository.findOne({
-      where: { history_id: id },
+  async findByTrackingNumber(tracking: string): Promise<PackageHistory[]> {
+    const pkg = await this.packageRepo.findOne({
+      where: { tracking_number: tracking },
     });
+
+    if (!pkg) throw new NotFoundException('Paquete no encontrado');
+
+    return this.historyRepo.find({
+      where: { package: { package_id: pkg.package_id } },
+      relations: ['branch'],
+      order: { date: 'ASC' },
+    });
+  }
+
+  async findOneByTrackingAndId(
+    tracking: string,
+    id: number,
+  ): Promise<PackageHistory> {
+    const history = await this.historyRepo.findOne({
+      where: { history_id: id },
+      relations: ['package', 'branch'],
+    });
+
     if (!history) {
-      throw new HttpException(
-        'No existe el historial del paquete ',
-        HttpStatus.BAD_REQUEST,
+      throw new NotFoundException('Historial no encontrado');
+    }
+
+    if (history.package.tracking_number !== tracking) {
+      throw new BadRequestException(
+        'El historial no pertenece al paquete con ese tracking number',
       );
     }
-    return history;
-  }
-  async findAllByTrackingNumber(trackingNumber:string ): Promise<HistoryPackage[]> {
-    return await this.historyPackageRepository.find({
-      where: { tracking_number : trackingNumber },
-    });
-  }
 
-  async findAll(): Promise<HistoryPackage[]> {
-    return await this.historyPackageRepository.find({});
+    return history;
   }
 
   async updateHistory(
     id: number,
-    updateHistoryPkgDto: updateHistoryPkgDto,
-  ): Promise<HistoryPackage> {
-    const upHistPkg = await this.historyPackageRepository.findOne({
+    dto: UpdatePackageHistoryDto,
+  ): Promise<PackageHistory> {
+    const history = await this.historyRepo.findOne({
       where: { history_id: id },
+      relations: ['package', 'branch'],
     });
+    if (!history) throw new NotFoundException('Historial no encontrado');
 
-    if (!upHistPkg) {
-      throw new HttpException(
-        'El historial no fue encontrado',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    if (dto.status) history.status = dto.status;
+    if (dto.date) history.date = dto.date;
+    if (dto.partial_cost !== undefined) history.partial_cost = dto.partial_cost;
 
-    if (updateHistoryPkgDto.date !== undefined)
-      upHistPkg.date = updateHistoryPkgDto.date;
-    if (updateHistoryPkgDto.description !== undefined)
-      upHistPkg.description = updateHistoryPkgDto.description;
-    if (updateHistoryPkgDto.partial_cost !== undefined)
-      upHistPkg.partial_cost = updateHistoryPkgDto.partial_cost;
-    if (updateHistoryPkgDto.status !== undefined)
-      upHistPkg.status = updateHistoryPkgDto.status;
-
-    await this.historyPackageRepository.save(upHistPkg);
-
-    const updatedPkg = await this.historyPackageRepository.findOne({
-      where: { history_id: id },
-      relations: ['branch', 'package'],
-    });
-
-    if (!updatedPkg) {
-      throw new HttpException(
-        'No se pudo obtener el historial actualizado',
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
-
-    return updatedPkg;
+    return this.historyRepo.save(history);
   }
-  async delete(id: number) {
-    const deleteHistory = await this.historyPackageRepository.findOne({
+
+  async removeHistory(id: number): Promise<{ msg: string }> {
+    const history = await this.historyRepo.findOne({
       where: { history_id: id },
     });
-    if (!deleteHistory) {
-      throw new HttpException(
-        'No se encontro un historial del paquete con ese id',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-    await this.historyPackageRepository.delete({ history_id: id });
-    return 'se ha eliminado de forma correcta el historial de paquete';
+    if (!history) throw new NotFoundException('Historial no encontrado');
+
+    await this.historyRepo.remove(history);
+    return { msg: 'History remove' };
   }
 }

@@ -1,37 +1,48 @@
-/* eslint-disable prettier/prettier */
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateBranchDto } from './create-branch.dto';
-import { IsOptional, IsString, Matches } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-export class UpdateBranchDto extends PartialType(CreateBranchDto) {
-  @ApiPropertyOptional({ example: 'Sucursal Actualizada' })
-  @IsString()
+import { IsOptional, IsString, Matches } from 'class-validator';
+
+export class UpdateBranchDto {
+  @ApiPropertyOptional({
+    example: 'Sucursal Norte',
+    description: 'Nombre de la sucursal',
+  })
   @IsOptional()
+  @IsString()
   name?: string;
 
-  @ApiPropertyOptional({ example: 'Nueva Dirección 456' })
-  @IsString()
+  @ApiPropertyOptional({
+    example: 'Calle Reforma 456',
+    description: 'Dirección física de la sucursal',
+  })
   @IsOptional()
+  @IsString()
   address?: string;
 
-  @ApiPropertyOptional({ example: 'Nuevo País Argentina' })
-  @IsString()
+  @ApiPropertyOptional({
+    example: 'México',
+    description: 'País donde se ubica la sucursal',
+  })
   @IsOptional()
+  @IsString()
   country?: string;
 
-  @ApiPropertyOptional({ example: '10:00' })
-  @IsString()
+  @ApiPropertyOptional({
+    example: '09:00',
+    description: 'Hora de apertura en formato HH:mm (24 horas)',
+  })
   @IsOptional()
-  @Matches(/^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/, {
-    message: 'Aca puedo escribir mensajes, formato invalido',
+  @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+    message: 'open_time debe tener el formato HH:mm (24 horas)',
   })
   open_time?: string;
 
-  @ApiPropertyOptional({ example: '22:00' })
-  @IsString()
+  @ApiPropertyOptional({
+    example: '17:00',
+    description: 'Hora de cierre en formato HH:mm (24 horas)',
+  })
   @IsOptional()
-  @Matches(/^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/, {
-    message: 'Aca puedo escribir mensajes, formato invalido',
+  @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+    message: 'close_time debe tener el formato HH:mm (24 horas)',
   })
   close_time?: string;
 }

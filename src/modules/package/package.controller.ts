@@ -1,101 +1,90 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
 import {
   Controller,
-  Get,
   Post,
   Body,
   Param,
+  Get,
+  Patch,
+  Delete,
+  ParseIntPipe,
   UseGuards,
   Req,
-  Patch,
 } from '@nestjs/common';
-import { PackageService } from './package.service';
-import { CreatePackageDto } from './dto/create-package.dto';
-import { Roles } from 'src/common/decorators/roles.decorator';
 import {
+  ApiBearerAuth,
   ApiOperation,
   ApiResponse,
   ApiTags,
-  ApiBearerAuth,
 } from '@nestjs/swagger';
+import { PackageService } from './package.service';
+import { CreatePackageDto } from './dto/create-package.dto';
+import { UpdatePackageDto } from './dto/update-package.dto';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
-import { Request } from 'express';
-import { UpdateAssignmentDto } from './dto/update-assignment.dto';
+import { Roles } from 'src/common/decorators/roles.decorator';
 
 @ApiTags('Packages')
-@ApiBearerAuth() // Para indicar que se necesita token JWT en Swagger UI
-@Controller('package')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Controller('packages')
 export class PackageController {
-  constructor(private readonly packageService: PackageService) {}
+  constructor(private readonly service: PackageService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('client')
-  @ApiOperation({ summary: 'Create a new package (Client only)' })
-  @ApiResponse({ status: 201, description: 'Package successfully created' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Role mismatch' })
-  create(@Body() dto: CreatePackageDto, @Req() req: Request) {
-    const user = req.user as any;
-    return this.packageService.create({ ...dto, sender_id: user.user_id });
+  @ApiOperation({ summary: 'Crear un nuevo paquete' })
+  @ApiResponse({ status: 201, description: 'Paquete creado exitosamente' })
+  create(@Req() req, @Body() dto: CreatePackageDto) {
+    return this.service.createPackage(req.user.user_id, dto);
   }
 
-  @Get()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('client')
-  @ApiOperation({
-    summary: 'Get package history for the logged-in user (sent and received)',
-  })
-  @ApiResponse({ status: 200, description: 'Package history retrieved' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  getUserPackageHistory(@Req() req: Request) {
-    const user = req.user as any;
-    return this.packageService.getUserPackageHistory(user.user_id);
+  @Get('sent/:user_id')
+  @ApiOperation({ summary: 'Obtener paquetes enviados por un usuario' })
+  @ApiResponse({ status: 200, description: 'Lista de paquetes enviados' })
+  findSent(@Param('user_id', ParseIntPipe) user_id: number) {
+    return this.service.findSentByUser(user_id);
   }
 
-  @Get('assignment/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('courier')
-  @ApiOperation({ summary: 'Get packages by assignment ID' })
+  @Get('received/:user_id')
+  @ApiOperation({ summary: 'Obtener paquetes recibidos por un usuario' })
+  @ApiResponse({ status: 200, description: 'Lista de paquetes recibidos' })
+  findReceived(@Param('user_id', ParseIntPipe) user_id: number) {
+    return this.service.findReceivedByUser(user_id);
+  }
+
+  @Get('by-assignment/:assignment_id')
+  @ApiOperation({ summary: 'Obtener paquetes por ID de asignación' })
   @ApiResponse({
     status: 200,
-    description: 'Packages assigned to a courier retrieved',
+    description: 'Lista de paquetes de una asignación',
   })
-  @ApiResponse({ status: 404, description: 'Assignment not found' })
-  getByAssignment(@Param('id') id: number) {
-    return this.packageService.findByAssignmentId(id);
+  findByAssignment(
+    @Param('assignment_id', ParseIntPipe) assignment_id: number,
+  ) {
+    return this.service.findByAssignment(assignment_id);
   }
 
   @Get('unassigned')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @ApiOperation({ summary: 'Get packages without assignment' })
-  @ApiResponse({ status: 200, description: 'Unassigned packages retrieved' })
-  getUnassignedPackages() {
-    return this.packageService.findUnassignedPackages();
+  @ApiOperation({ summary: 'Obtener paquetes sin asignación' })
+  @ApiResponse({ status: 200, description: 'Lista de paquetes no asignados' })
+  findUnassigned() {
+    return this.service.findUnassigned();
   }
 
-  @Patch(':id/assign')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @ApiOperation({
-    summary: 'Assign or unassign a package from an assignment (nullable)',
-  })
+  @Patch(':id')
+  @ApiOperation({ summary: 'Actualizar un paquete' })
   @ApiResponse({
     status: 200,
-    description: 'Package assignment updated or removed',
+    description: 'Paquete actualizado correctamente',
   })
-  updateAssignmentNullable(
-    @Param('id') trackingNumber: string,
-    @Body() updateAssignmentDto: UpdateAssignmentDto, // Aquí usas el DTO
-  ) {
-    return this.packageService.updateAssignment(
-      trackingNumber,
-      updateAssignmentDto.assignment_id ?? null,
-    );
+  update(@Param('id') id: string, @Body() dto: UpdatePackageDto) {
+    return this.service.updatePackage(id, dto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Eliminar un paquete (solo si está en pendiente)' })
+  @ApiResponse({ status: 200, description: 'Paquete eliminado correctamente' })
+  delete(@Param('id', ParseIntPipe) id: number) {
+    return this.service.deletePackage(id);
   }
 }

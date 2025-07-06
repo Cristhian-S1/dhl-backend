@@ -1,91 +1,61 @@
-
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
   ManyToOne,
-  JoinColumn,
   OneToMany,
+  JoinColumn,
 } from 'typeorm';
-import { Branch } from './branch.entity';
-
 import {
+  ROUTE_STATUS,
+  RouteStatus,
+  RouteTraffic,
+  RouteWeather,
   TRAFFIC_PATTERNS,
   WEATHER_CONDITIONS,
-  ROUTE_STATUSES,
-} from '../../common/constants/route.enums';
+} from 'src/common/constants/route.constants';
+import { Branch } from './branch.entity';
 import { JourneyRoute } from './journey-route.entity';
-import { ApiProperty } from '@nestjs/swagger';
 
-@Entity('Routes')
+@Entity('routes')
 export class Route {
-  //Clave primaria autogenerada
-  @ApiProperty({ example: 5, description: 'ID único de la ruta' })
-  @PrimaryGeneratedColumn({ type: 'int' })
-  routes_id!: number;
+  @PrimaryGeneratedColumn()
+  route_id!: number;
 
-  //Atributos
-  @ApiProperty({ example: 120, description: 'Distancia en kilómetros' })
-  @Column({ type: 'int' })
-  distance!: number;
+  @ManyToOne(() => Branch)
+  @JoinColumn({ name: 'origin_id', referencedColumnName: 'branch_id' })
+  origin!: Branch;
 
-  @ApiProperty({
-    example: TRAFFIC_PATTERNS[0],
-    enum: TRAFFIC_PATTERNS,
-    description: 'Patrón de tráfico',
-  })
+  @ManyToOne(() => Branch)
+  @JoinColumn({ name: 'destination_id', referencedColumnName: 'branch_id' })
+  destination!: Branch;
+
+  @Column({ type: 'enum', enum: ROUTE_STATUS, default: ROUTE_STATUS[0] })
+  status!: RouteStatus;
+
   @Column({
     type: 'enum',
     enum: TRAFFIC_PATTERNS,
     default: TRAFFIC_PATTERNS[0],
   })
-  traffic_pattern!: string;
+  traffic_pattern!: RouteTraffic;
 
-  @ApiProperty({
-    example: WEATHER_CONDITIONS[0],
-    enum: WEATHER_CONDITIONS,
-    description: 'Condición climática',
-  })
   @Column({
     type: 'enum',
     enum: WEATHER_CONDITIONS,
     default: WEATHER_CONDITIONS[0],
   })
-  weather_condition!: string;
+  weather_condition!: RouteWeather;
 
-  @ApiProperty({
-    example: ROUTE_STATUSES[0],
-    enum: ROUTE_STATUSES,
-    description: 'Estado de la ruta',
-  })
-  @Column({
-    type: 'enum',
-    enum: ROUTE_STATUSES,
-    default: ROUTE_STATUSES[0],
-  })
-  status?: string;
+  @Column({ type: 'float' })
+  distance_km!: number;
 
-  @ApiProperty({
-    example: 90,
-    description: 'Tiempo estimado en minutos',
-    required: false,
-  })
-  @Column({ nullable: true, type: 'int' })
-  estimated_time!: number;
+  @Column({ type: 'time' })
+  estimed_time!: string;
 
-  @ApiProperty({ example: true, description: 'Indica si la ruta está activa' })
   @Column({ type: 'boolean', default: true })
-  isActive!: boolean;
+  isActive?: boolean;
 
-  //Relaciones
-  @ManyToOne(() => Branch, (branch) => branch.startRoutes)
-  @JoinColumn({ name: 'branches_id' })
-  startBranch!: Branch;
-
-  @ManyToOne(() => Branch, (branch) => branch.endRoutes)
-  @JoinColumn({ name: 'endsbranches_id' })
-  endBranch!: Branch;
-
-  @OneToMany(() => JourneyRoute, (journeyRoute) => journeyRoute.route)
-  journeyRoutes?: JourneyRoute[];
+  @OneToMany(() => JourneyRoute, (jr) => jr.route)
+  journeyRoutes!: JourneyRoute[];
 }

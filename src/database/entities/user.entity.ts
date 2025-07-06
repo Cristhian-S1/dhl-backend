@@ -1,43 +1,45 @@
+// src/database/entities/user.entity.ts
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
+import { USER_ROLES, UserRole } from 'src/common/constants/roles.constant';
+import { ListAssignment } from './list-assignment.entity';
+import { Package } from './package.entity';
+import { Notification } from './notification.entity';
 
-import { 
-  Entity, 
-  PrimaryGeneratedColumn, 
-  OneToMany, 
-  Column } from 'typeorm';
-import { PackageListAssignment } from './package-assignment.entity';
-
-@Entity('user')
+@Entity('users')
 export class User {
-  @PrimaryGeneratedColumn({ type: 'int' })
+  @PrimaryGeneratedColumn()
   user_id!: number;
 
-  @Column({ type: 'varchar', length: 100 })
+  @Column({ type: 'varchar' })
   email!: string;
 
-  @Column({ type: 'varchar', length: 50 })
-  firstName!: string;
-
-  @Column({ type: 'varchar', length: 50 })
-  lastName!: string;
-
-  @Column({ type: 'varchar', length: 255, select: false })
+  @Column({ type: 'varchar', select: true })
   password!: string;
 
-  @Column({
-    type: 'enum',
-    enum: ['client', 'courier', 'admin'],
-    default: 'client',
-  })
-  role!: string;
+  @Column({ type: 'varchar' })
+  firstName!: string;
 
-  @Column({ type: 'varchar', length: 20 })
+  @Column({ type: 'varchar' })
+  lastName!: string;
+
+  @Column({ type: 'varchar' })
   phone!: string;
 
+  @Column({ type: 'enum', enum: USER_ROLES, default: USER_ROLES[0] })
+  role?: UserRole;
+
   @Column({ type: 'boolean', default: true })
-  isActive!: boolean;
+  isActive?: boolean;
 
-  //courier
-  @OneToMany(() => PackageListAssignment, (assignment) => assignment.courier)
-  packageAssignments!: PackageListAssignment[];
+  @OneToMany(() => ListAssignment, (assignment) => assignment.courier)
+  assignments!: ListAssignment[];
 
+  @OneToMany(() => Package, (pkg) => pkg.sender)
+  sentPackages!: Package[];
+
+  @OneToMany(() => Package, (pkg) => pkg.receiver)
+  receiverPackages!: Package[];
+
+  @OneToMany(() => Notification, (notification) => notification.user)
+  notifications!: Notification[];
 }

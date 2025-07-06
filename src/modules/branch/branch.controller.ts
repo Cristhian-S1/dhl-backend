@@ -8,7 +8,8 @@ import {
   Patch,
   HttpCode,
   UseGuards,
-  HttpStatus,
+  Req,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { BranchService } from './branch.service';
 import { CreateBranchDto } from './dto/create-branch.dto';
@@ -17,9 +18,10 @@ import {
   ApiBearerAuth,
   ApiExtraModels,
   ApiOperation,
-  ApiParam,
   ApiResponse,
   ApiTags,
+  ApiParam,
+  ApiBody,
 } from '@nestjs/swagger';
 import { Branch } from 'src/database/entities/branch.entity';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
@@ -28,20 +30,19 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 
 @ApiExtraModels(CreateBranchDto, UpdateBranchDto)
 @ApiTags('Branches')
-@ApiBearerAuth() // Para indicar que se necesita token JWT en Swagger UI
+//@UseGuards(JwtAuthGuard, RolesGuard)
+//@ApiBearerAuth()
 @Controller('branch')
 export class BranchController {
   constructor(private readonly branchService: BranchService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  @HttpCode(HttpStatus.CREATED)
+  @HttpCode(201)
   @ApiOperation({ summary: 'Crear nueva sucursal' })
   @ApiResponse({
     status: 201,
     description: 'Sucursal creada exitosamente',
-    type: Branch,
   })
   @ApiResponse({
     status: 409,
@@ -52,96 +53,62 @@ export class BranchController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  @ApiOperation({ summary: 'Obtener todas las sucursales' })
+  @ApiOperation({ summary: 'Obtener todas las sucursales activas' })
   @ApiResponse({
     status: 200,
-    description: 'Listado de sucursales obtenido',
-    type: [Branch],
+    description: 'Lista de sucursales activas',
   })
   findAll() {
     return this.branchService.findAll();
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Obtener una sucursal por ID' })
-  @ApiParam({
-    name: 'id',
-    type: Number,
-    description: 'Identificador de la sucursal',
-    example: 1,
-  })
+  @ApiOperation({ summary: 'Obtener sucursal por ID' })
+  @ApiParam({ name: 'id', description: 'ID de la sucursal', type: Number })
   @ApiResponse({
     status: 200,
     description: 'Sucursal encontrada',
-    type: Branch,
   })
-  @ApiResponse({
-    status: 404,
-    description: 'Sucursal no encontrada',
-  })
-  findOne(@Param('id') branch_id: number) {
-    return this.branchService.findOne(branch_id);
+  @ApiResponse({ status: 404, description: 'Sucursal no encontrada' })
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.branchService.findOne(id);
   }
 
-  @Patch(':id') // Actualización parcial
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Patch(':id')
   @Roles('admin')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Actualizar sucursal' })
-  @ApiParam({
-    name: 'id',
-    type: Number,
-    description: 'Identificador de la sucursal a actualizar',
-    example: 1,
-  })
+  @ApiOperation({ summary: 'Actualizar una sucursal' })
+  @ApiParam({ name: 'id', description: 'ID de la sucursal', type: Number })
+  @ApiBody({ type: UpdateBranchDto })
   @ApiResponse({
     status: 200,
-    description: 'Sucursal actualizada',
-    type: Branch,
+    description: 'Sucursal actualizada exitosamente',
   })
-  @ApiResponse({
-    status: 404,
-    description: 'Sucursal no encontrada',
-  })
-  @ApiResponse({
-    status: 409,
-    description: 'Conflicto: datos duplicados',
-  })
+  @ApiResponse({ status: 400, description: 'Datos inválidos' })
+  @ApiResponse({ status: 403, description: 'Sucursal inactiva' })
+  @ApiResponse({ status: 409, description: 'Conflicto con otra sucursal' })
   update(
-    @Param('id') branch_id: number,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateBranchDto: UpdateBranchDto,
   ) {
-    return this.branchService.update(branch_id, updateBranchDto);
+    return this.branchService.update(id, updateBranchDto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Eliminar sucursal' })
-  @ApiParam({
-    name: 'id',
-    type: Number,
-    description: 'Identificador de la sucursal a eliminar',
-    example: 1,
-  })
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Eliminar (soft delete) una sucursal' })
+  @ApiParam({ name: 'id', description: 'ID de la sucursal', type: Number })
   @ApiResponse({
-    status: 204,
-    description: 'Sucursal eliminada',
-    schema: {
-      example: { message: 'Branch with ID 1 has been successfully deleted' },
-    },
+    status: 200,
+    description: 'Sucursal y rutas relacionadas desactivadas',
   })
   @ApiResponse({
     status: 404,
-    description: 'Sucursal no encontrada',
+    description: 'Sucursal no encontrada o ya inactiva',
   })
-  remove(@Param('id') branch_id: number) {
-    return this.branchService.remove(branch_id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.branchService.remove(id);
   }
 }

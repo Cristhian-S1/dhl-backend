@@ -1,55 +1,40 @@
-import { IsEmail, IsInt, IsOptional, IsPositive } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsEmail,
+  IsString,
+  IsNumber,
+  IsPositive,
+  IsInt,
+} from 'class-validator';
 
 export class CreatePackageDto {
-  @ApiProperty({ description: 'Peso del paquete en gramos', example: 1200 })
+  @ApiProperty({
+    example: 'cliente@correo.com',
+    description: 'Email del receptor',
+  })
+  @IsEmail()
+  receiver_email!: string;
+
+  @ApiProperty({ example: 1, description: 'ID de la sucursal de origen' })
   @IsInt()
-  @IsPositive({ message: 'El peso debe ser un número positivo.' })
+  origin_id!: number;
+
+  @ApiProperty({ example: 3, description: 'ID de la sucursal de destino' })
+  @IsInt()
+  destination_id!: number;
+
+  @ApiProperty({ example: 2.5 })
+  @IsNumber()
+  @IsPositive()
   weight!: number;
 
-  @ApiProperty({ description: 'Altura del paquete en cm', example: 30 })
-  @IsInt()
-  @IsPositive({ message: 'La altura debe ser un número positivo.' })
+  @ApiProperty({ example: 10.5 })
+  @IsNumber()
+  @IsPositive()
   height!: number;
 
-  @ApiProperty({ description: 'Longitud del paquete en cm', example: 40 })
-  @IsInt()
-  @IsPositive({ message: 'La longitud debe ser un número positivo.' })
+  @ApiProperty({ example: 25.0 })
+  @IsNumber()
+  @IsPositive()
   length!: number;
-
-  @ApiProperty({ description: 'Ancho del paquete en cm', example: 25 })
-  @IsInt()
-  @IsPositive({ message: 'El ancho debe ser un número positivo.' })
-  width!: number;
-
-  @ApiPropertyOptional({
-    description: 'ID del remitente (cliente)',
-    example: 1,
-  })
-  @IsOptional()
-  @IsInt()
-  sender_id!: number;
-
-  @ApiProperty({
-    description: 'Email del usuario que recibirá el paquete',
-    example: 'cliente@email.com',
-  })
-  @IsEmail({}, { message: 'El email del receptor no es válido.' })
-  receiveuser_email!: string;
-
-  @ApiProperty({ description: 'ID de la sucursal de destino', example: 3 })
-  @IsInt()
-  endbranches_id!: number;
-
-  @ApiProperty({ description: 'ID de la sucursal de origen', example: 4 })
-  @IsInt()
-  startsbranches_id!: number;
-
-  @ApiPropertyOptional({
-    description: 'ID de la asignación de entrega',
-    example: 5,
-  })
-  @IsOptional()
-  @IsInt()
-  assignment_id?: number;
-} 
+}

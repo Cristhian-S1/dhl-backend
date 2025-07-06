@@ -1,32 +1,30 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsDate, IsEnum, IsInt, IsNumber, IsOptional } from 'class-validator';
 import {
-  IsDate,
-  IsIn,
-  IsNumber,
-  IsOptional,
-  IsPositive,
-  IsString,
-} from 'class-validator';
+  PACKAGE_HISTORY_STATUS,
+  PackageHistoryStatus,
+} from 'src/common/constants/package.constants';
 
-export class updateHistoryPkgDto {
-  @ApiPropertyOptional({ type: String, format: 'date-time' })
+export class UpdatePackageHistoryDto {
+  @ApiPropertyOptional({
+    enum: PACKAGE_HISTORY_STATUS,
+    example: 'delivered',
+    description: 'Nuevo estado del paquete',
+  })
+  @IsOptional()
+  @IsEnum(PACKAGE_HISTORY_STATUS)
+  status?: PackageHistoryStatus;
+
+  @ApiPropertyOptional({
+    example: new Date().toISOString(),
+    description: 'Fecha del registro',
+  })
+  @IsOptional()
   @IsDate()
-  @IsOptional()
-  date?: Date; //check
+  date?: Date;
 
-  @ApiPropertyOptional({ enum: ['received', 'in transit', 'delivered', 'cancelled'] })
-  @IsIn(['received', 'in transit', 'delivered', 'cancelled'])
+  @ApiPropertyOptional({ example: 2000, description: 'Nuevo costo parcial' })
   @IsOptional()
-  status?: string; //check
-
-  @ApiPropertyOptional({example: "El paquete se encuentra en transito hacia su destino"},)
-  @IsString()
-  @IsOptional()
-  description?: string; //check
-  
-@ApiPropertyOptional({example: "3000"})
   @IsNumber()
-  @IsPositive()
-  @IsOptional()
-  partial_cost?: number; //check
+  partial_cost?: number;
 }

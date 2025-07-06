@@ -16,7 +16,7 @@ async function bootstrap() {
     credentials: true, // Si necesitas enviar cookies/tokens
     allowedHeaders: 'Content-Type,Authorization,X-Requested-With,Accept',
   });
-  
+
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,

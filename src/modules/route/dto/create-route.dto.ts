@@ -1,59 +1,57 @@
-/* eslint-disable prettier/prettier */
+import {
+  IsInt,
+  IsPositive,
+  IsString,
+  IsNumber,
+  Matches,
+  IsIn,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import {
-  IsIn,
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsPositive,
-} from 'class-validator';
-import {
+  RouteTraffic,
+  RouteWeather,
   TRAFFIC_PATTERNS,
   WEATHER_CONDITIONS,
-  ROUTE_STATUSES,
-} from 'src/common/constants/route.enums';
+} from 'src/common/constants/route.constants';
 
-export class newRouteRequest {
-  @ApiProperty({ example: 10, required: true })
-  @IsPositive({ message: 'debe ser un mayor igual a 0' })
-  @IsNumber()
-  @IsNotEmpty()
-  distance!: number;
+export class CreateRouteDto {
+  @ApiProperty({ example: 1, description: 'ID de la sucursal de origen' })
+  @IsInt()
+  origin_id!: number;
 
-  @ApiProperty({ examples: TRAFFIC_PATTERNS })
-  @IsIn(TRAFFIC_PATTERNS, {
-    message: `El valor traffic_pattern no se encuentra dentro de los valores esperados: ${TRAFFIC_PATTERNS.join(', ')}`,
+  @ApiProperty({ example: 2, description: 'ID de la sucursal de destino' })
+  @IsInt()
+  destination_id!: number;
+
+  @ApiProperty({
+    enum: TRAFFIC_PATTERNS,
+    description: 'Patrón de tráfico actual en la ruta',
   })
-  @IsOptional()
-  traffic_pattern!: string;
+  @IsIn(TRAFFIC_PATTERNS)
+  traffic_pattern!: RouteTraffic;
 
-  @ApiProperty({ examples: WEATHER_CONDITIONS })
-  @IsIn(WEATHER_CONDITIONS, {
-    message: `El valor weather_condition no se encuentra dentro de los valores esperados: ${WEATHER_CONDITIONS.join(', ')}`,
+  @ApiProperty({
+    enum: WEATHER_CONDITIONS,
+    description: 'Condiciones climáticas actuales en la ruta',
   })
-  @IsOptional()
-  weather_condition!: string;
+  @IsIn(WEATHER_CONDITIONS)
+  weather_condition!: RouteWeather;
 
-  @ApiProperty({ examples: ROUTE_STATUSES })
-  @IsIn(ROUTE_STATUSES, {
-    message: `El valor status no se encuentra dentro de los valores esperados: ${ROUTE_STATUSES.join(', ')}`,
+  @ApiProperty({
+    example: 15.3,
+    description: 'Distancia de la ruta en kilómetros',
   })
-  @IsOptional()
-  status?: string;
-
-  @ApiProperty({ example: 1 })
   @IsNumber()
-  @IsNotEmpty()
-  startBranch!: number;
+  @IsPositive()
+  distance_km!: number;
 
-  @ApiProperty({ example: 2 })
-  @IsNumber()
-  @IsNotEmpty()
-  endBranch!: number;
-
-  @ApiProperty({ example: 5 })
-  @IsNumber()
-  @IsPositive({ message: 'debe ser un mayor igual a 0' })
-  @IsNotEmpty()
-  estimated_time!: number;
+  @ApiProperty({
+    example: '00:25:00',
+    description: 'Tiempo estimado de recorrido en formato HH:mm:ss',
+  })
+  @IsString()
+  @Matches(/^([0-1]\d|2[0-3]):([0-5]\d):([0-5]\d)$/, {
+    message: 'estimed_time debe estar en formato HH:mm:ss',
+  })
+  estimed_time!: string;
 }

@@ -1,78 +1,67 @@
-
+import {
+  PACKAGE_STATUS,
+  PackageStatus,
+} from 'src/common/constants/package.constants';
 import {
   Entity,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
+  OneToMany,
   JoinColumn,
   BeforeInsert,
 } from 'typeorm';
-import { nanoid} from 'nanoid'
 import { User } from './user.entity';
 import { Branch } from './branch.entity';
-import { PackageListAssignment } from './package-assignment.entity';
-import { IsPositive } from 'class-validator';
+import { ListAssignment } from './list-assignment.entity';
+import { PackageHistory } from './package-history.entity';
+import { nanoid } from 'nanoid';
 
-@Entity('Package')
+@Entity('packages')
 export class Package {
-  @PrimaryColumn({ type: 'varchar', length: 25 })
+  @PrimaryGeneratedColumn()
+  package_id!: number;
+
+  @Column({ type: 'varchar', unique: true })
   tracking_number!: string;
 
-  @Column({ type: 'int' })
-  @IsPositive()
+  @Column({ type: 'float' })
   weight!: number;
 
-  @Column({ type: 'int' })
-  @IsPositive()
+  @Column({ type: 'float' })
   height!: number;
 
-  @Column({ type: 'int' })
-  @IsPositive()
+  @Column({ type: 'float' })
   length!: number;
 
-  @Column({ type: 'int' })
-  @IsPositive()
-  width!: number;
+  @Column({ type: 'enum', enum: PACKAGE_STATUS, default: PACKAGE_STATUS[0] })
+  status!: PackageStatus;
 
-  @Column()
-  sender_id!: number;
-
-  @Column()
-  receiveuser_id!: number;
-
-  @Column()
-  endbranches_id!: number;
-
-  @Column()
-  startsbranches_id!: number;
-
-  @Column({ nullable: true })
-  assignment_id?: number | null;
-
-  // Relaciones
   @ManyToOne(() => User)
-  @JoinColumn({ name: 'sender_id' })
+  @JoinColumn({ name: 'sender_id', referencedColumnName: 'user_id' })
   sender!: User;
 
   @ManyToOne(() => User)
-  @JoinColumn({ name: 'receiveuser_id' })
+  @JoinColumn({ name: 'receiver_id', referencedColumnName: 'user_id' })
   receiver!: User;
 
   @ManyToOne(() => Branch)
-  @JoinColumn({ name: 'endbranches_id' })
-  destinationBranch!: Branch;
+  @JoinColumn({ name: 'origin_id', referencedColumnName: 'branch_id' })
+  origin_branch!: Branch;
 
   @ManyToOne(() => Branch)
-  @JoinColumn({ name: 'startsbranches_id' })
-  originBranch!: Branch;
+  @JoinColumn({ name: 'destination_id', referencedColumnName: 'branch_id' })
+  destination_branch!: Branch;
 
-  @ManyToOne(() => PackageListAssignment, (assignment) => assignment.packages, { nullable: true })
+  @ManyToOne(() => ListAssignment, { nullable: true })
   @JoinColumn({ name: 'assignment_id', referencedColumnName: 'assignment_id' })
-  assignment?: PackageListAssignment;
+  assignment!: ListAssignment | null;
 
-  // Hook para generar automáticamente el tracking_number
+  @OneToMany(() => PackageHistory, (history) => history.package)
+  history!: PackageHistory[];
+
   @BeforeInsert()
   generateTrackingNumber() {
-  this.tracking_number = nanoid(15);
-}
+    this.tracking_number = `PKG-${nanoid(15).toUpperCase()}`;
+  }
 }

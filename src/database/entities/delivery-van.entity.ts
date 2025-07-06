@@ -1,43 +1,42 @@
-
+// src/database/entities/delivery-van.entity.ts
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
   ManyToOne,
-  JoinColumn,
   OneToMany,
+  JoinColumn,
 } from 'typeorm';
+import { ListAssignment } from './list-assignment.entity';
 import { Branch } from './branch.entity';
-import { PackageListAssignment } from './package-assignment.entity';
 
 @Entity('delivery_vans')
-export class DeliveryVans {
-  @PrimaryGeneratedColumn({ type: 'int' })
+export class DeliveryVan {
+  @PrimaryGeneratedColumn()
   van_id!: number;
 
-  @Column({ type: 'varchar', length: 255, unique: true })
+  @Column({ type: 'varchar' })
   license_plate!: string;
 
-  @Column({ type: 'int' })
-  capacity_kg!: number;
+  @Column({ type: 'varchar' })
+  model!: string;
 
-  @Column({ type: 'int' })
-  volume_capacity_m3!: number;
+  @Column({ type: 'float' })
+  capacity!: number;
+
+  @Column({ type: 'float' })
+  volumen_capacity!: number;
+
+  @ManyToOne(() => Branch, { nullable: true })
+  @JoinColumn({ name: 'branch_id', referencedColumnName: 'branch_id' })
+  branch!: Branch | null;
+
+  @Column({ type: 'boolean', default: false })
+  isInUse!: boolean;
 
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
 
-  @Column({ type: 'boolean', default: false })
-  isInUse!: boolean; // Indica si la van está en uso
-
-  @Column({ type: 'int' })
-  branches_id!: number;
-
-  @ManyToOne(() => Branch)
-  @JoinColumn({ name: 'branches_id' })
-  branch!: Branch;
-
-  @OneToMany(() => PackageListAssignment, (assignment) => assignment.van)
-  assignments!: PackageListAssignment[];
-
+  @OneToMany(() => ListAssignment, (assignment) => assignment.van)
+  assignments!: ListAssignment[];
 }

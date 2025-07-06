@@ -1,62 +1,52 @@
-import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
   IsNotEmpty,
-  MinLength,
-  IsOptional,
-  IsIn,
   IsPhoneNumber,
+  IsString,
+  MinLength,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class RegisterDto {
   @ApiProperty({
-    description: 'El email del usuario. Debe ser un email válido.',
-    example: 'juan.perez@example.com',
-    type: String,
+    example: 'nuevo@correo.com',
+    description: 'Correo electrónico único del nuevo usuario',
   })
   @IsEmail()
+  @IsNotEmpty()
   email!: string;
 
   @ApiProperty({
-    description:
-      'La contraseña del usuario. Debe ser al menos de 6 caracteres.',
-    example: '12345678',
-    type: String,
+    example: 'miContraseñaSegura',
+    description: 'Contraseña del usuario (mínimo 6 caracteres)',
+    minLength: 6,
   })
-  @IsNotEmpty()
+  @IsString()
   @MinLength(6)
+  @IsNotEmpty()
   password!: string;
 
   @ApiProperty({
-    description: 'El primer nombre del usuario.',
     example: 'Juan',
-    type: String,
+    description: 'Nombre del usuario',
   })
+  @IsString()
   @IsNotEmpty()
   firstName!: string;
 
   @ApiProperty({
-    description: 'El apellido del usuario.',
     example: 'Pérez',
-    type: String,
+    description: 'Apellido del usuario',
   })
+  @IsString()
   @IsNotEmpty()
   lastName!: string;
 
   @ApiProperty({
-    description: 'El número de teléfono del usuario en formato internacional.',
-    example: '+521234567890',
-    type: String,
+    example: '+56992682394',
+    description: 'Número de teléfono válido con código de país',
   })
   @IsPhoneNumber()
   @IsNotEmpty()
   phone!: string;
-
-  @IsOptional()
-  @IsIn(['client', 'courier', 'admin'])
-  role!: string;
-
-  @IsOptional()
-  isActive!: boolean;
-
 }

@@ -1,34 +1,48 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, Matches } from 'class-validator';
+import { IsString, IsNotEmpty, Matches } from 'class-validator';
+
 export class CreateBranchDto {
-  @ApiProperty({ example: 'Sucursal Norte', required: true })
+  @ApiProperty({
+    example: 'Sucursal Central',
+    description: 'Nombre de la sucursal',
+  })
   @IsNotEmpty()
   @IsString()
   name!: string;
 
-  @ApiProperty({ example: 'Calle 123', required: true })
+  @ApiProperty({
+    example: 'Av. Siempre Viva 123',
+    description: 'Dirección física de la sucursal',
+  })
   @IsNotEmpty()
   @IsString()
   address!: string;
 
-  @ApiProperty({ example: 'Chile', required: true })
+  @ApiProperty({
+    example: 'México',
+    description: 'País donde se ubica la sucursal',
+  })
   @IsNotEmpty()
   @IsString()
   country!: string;
 
-  @ApiProperty({ example: '09:00', required: true })
+  @ApiProperty({
+    example: '08:00',
+    description: 'Hora de apertura en formato HH:mm (24 horas)',
+  })
   @IsNotEmpty()
-  @IsString()
-  @Matches(/^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/, {
-    message: 'Aca puedo escribir mensajes, formato invalido',
+  @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+    message: 'open_time debe tener el formato HH:mm (24 horas)',
   })
   open_time!: string;
 
-  @ApiProperty({ example: '20:00', required: true })
+  @ApiProperty({
+    example: '18:00',
+    description: 'Hora de cierre en formato HH:mm (24 horas)',
+  })
   @IsNotEmpty()
-  @IsString()
-  @Matches(/^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/, {
-    message: 'Aca puedo escribir mensajes, formato invalido',
+  @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+    message: 'close_time debe tener el formato HH:mm (24 horas)',
   })
   close_time!: string;
 }
