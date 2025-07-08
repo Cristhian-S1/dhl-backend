@@ -7,7 +7,7 @@ import {
 
 export class UpdateListAssignmentDto {
   @ApiProperty({
-    example: 1,
+    example: 6,
     description: 'ID del repartidor',
     required: false,
   })
@@ -16,20 +16,20 @@ export class UpdateListAssignmentDto {
   @IsPositive()
   courier_id?: number;
 
-  @ApiProperty({ example: 3, description: 'ID de la van', required: false })
+  @ApiProperty({ example: 1, description: 'ID de la van', required: false })
   @IsOptional()
   @IsInt()
   @IsPositive()
   van_id?: number;
 
-  @ApiProperty({ example: 2, description: 'ID de la branch', required: false })
+  @ApiProperty({ example: 1, description: 'ID de la branch', required: false })
   @IsOptional()
   @IsInt()
   @IsPositive()
   branch_id?: number;
 
   @ApiProperty({
-    example: 'in_progress',
+    example: 'in progress',
     enum: ASSIGNMENT_STATUS,
     required: false,
   })

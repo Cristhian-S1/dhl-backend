@@ -11,9 +11,9 @@ import { Route } from 'src/database/entities/route.entity';
 import { Repository } from 'typeorm';
 import { UpdateBranchDto } from './dto/update-branch.dto';
 import { CreateBranchDto } from './dto/create-branch.dto';
-import { DeliveryVan } from 'src/database/entities/delivery-van.entity';
 import { ListAssignment } from 'src/database/entities/list-assignment.entity';
 import { ListAssignmentService } from '../list-assignment/list-assignment.service';
+import { JourneyService } from '../journey/journey.service';
 
 @Injectable()
 export class BranchService {
@@ -22,6 +22,7 @@ export class BranchService {
     private readonly branchRepo: Repository<Branch>,
     @InjectRepository(Route)
     private readonly routeRepo: Repository<Route>,
+    private readonly journeyService: JourneyService,
     @InjectRepository(ListAssignment)
     private readonly assignmentRepo: Repository<ListAssignment>,
     private readonly listAssignmentService: ListAssignmentService,
@@ -144,6 +145,9 @@ export class BranchService {
       );
       deletedCount++;
     }
+
+    //Recalculo
+    await this.journeyService.recalculateUnvisitedJourneyRoutes();
 
     return {
       msg: `Sucursal ${id} desactivada. Se eliminaron ${deletedCount} listas pendientes y sus paquetes.`,

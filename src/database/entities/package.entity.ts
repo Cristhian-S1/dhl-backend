@@ -15,7 +15,7 @@ import { User } from './user.entity';
 import { Branch } from './branch.entity';
 import { ListAssignment } from './list-assignment.entity';
 import { PackageHistory } from './package-history.entity';
-import { nanoid } from 'nanoid';
+import nanoid from 'nanoid';
 
 @Entity('packages')
 export class Package {

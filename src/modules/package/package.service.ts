@@ -11,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Branch } from 'src/database/entities/branch.entity';
 import { ListAssignment } from 'src/database/entities/list-assignment.entity';
 import { UpdatePackageDto } from './dto/update-package.dto';
+import { JourneyService } from '../journey/journey.service';
 
 @Injectable()
 export class PackageService {
@@ -23,6 +24,7 @@ export class PackageService {
     private branchRepo: Repository<Branch>,
     @InjectRepository(Package)
     private packageRepo: Repository<Package>,
+    private readonly journeyService: JourneyService,
   ) {}
 
   async createPackage(
@@ -152,7 +154,7 @@ export class PackageService {
 
     if (
       dto.destination_id &&
-      dto.destination_id !== pkg.destination_branch.branch_id
+      dto.destination_id !== pkg.destination_branch?.branch_id
     ) {
       if (pkg.status === 'delivered') {
         throw new BadRequestException(
@@ -204,6 +206,8 @@ export class PackageService {
     if (dto.weight) pkg.weight = dto.weight;
     if (dto.height) pkg.height = dto.height;
     if (dto.length) pkg.length = dto.length;
+
+    await this.journeyService.recalculateUnvisitedJourneyRoutes();
 
     return this.packageRepo.save(pkg);
   }

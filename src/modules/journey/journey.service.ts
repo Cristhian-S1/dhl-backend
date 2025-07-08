@@ -295,4 +295,123 @@ export class JourneyService {
 
     return { msg: 'Recorrido-Ruta eliminado correctamente' };
   }
+
+  async recalculateUnvisitedJourneyRoutes(): Promise<void> {
+    const unvisitedRoutes = await this.journeyRouteRepo.find({
+      where: { visited: false },
+      relations: [
+        'journey',
+        'journey.assignment',
+        'journey.assignment.packages',
+        'journey.assignment.packages.destination_branch',
+        'journey.assignment.branch',
+        'route',
+      ],
+    });
+
+    const journeysMap = new Map<number, JourneyRoute[]>();
+    unvisitedRoutes.forEach((route) => {
+      const journeyId = route.journey.journey_id;
+      const routes = journeysMap.get(journeyId) ?? [];
+      routes.push(route);
+      journeysMap.set(journeyId, routes);
+    });
+
+    for (const [journeyId] of journeysMap.entries()) {
+      const journey = await this.journeyRepo.findOne({
+        where: { journey_id: journeyId },
+        relations: [
+          'assignment',
+          'assignment.packages',
+          'assignment.packages.destination_branch',
+          'assignment.branch',
+        ],
+      });
+
+      if (journey && journey.status === 'in progress') {
+        const assignment = journey.assignment;
+        if (!assignment || !assignment.branch) continue;
+
+        // Filtrar paquetes sin destino y mapear IDs
+        const destinationIds = assignment.packages
+          .filter((pkg) => pkg.destination_branch) // Filtrar paquetes con destino definido
+          .map((pkg) => pkg.destination_branch.branch_id);
+
+        // Eliminar duplicados y verificar que haya destinos
+        const uniqueDestinationIds = [...new Set(destinationIds)];
+        if (uniqueDestinationIds.length === 0) continue;
+
+        try {
+          const { ordered } = await this.optimizer.optimize(
+            assignment.branch.branch_id,
+            uniqueDestinationIds,
+          );
+          await this.updateJourneyRouteSequence(journey, ordered);
+        } catch (error) {
+          console.error(
+            `Error recalculando rutas para journey ${journeyId}:`,
+            error,
+          );
+        }
+      }
+    }
+  }
+
+  private async updateJourneyRouteSequence(
+    journey: Journey,
+    ordered: number[],
+  ): Promise<void> {
+    try {
+      await this.journeyRouteRepo
+        .createQueryBuilder()
+        .delete()
+        .where('journey_id = :journeyId AND visited = false', {
+          journeyId: journey.journey_id,
+        })
+        .execute();
+
+      const newRoutes: JourneyRoute[] = [];
+      let sequence = 1;
+
+      for (let i = 0; i < ordered.length - 1; i++) {
+        const from = ordered[i];
+        const to = ordered[i + 1];
+
+        const route = await this.routeRepo.findOne({
+          where: [
+            {
+              origin: { branch_id: from },
+              destination: { branch_id: to },
+              isActive: true,
+            },
+            {
+              origin: { branch_id: to },
+              destination: { branch_id: from },
+              isActive: true,
+            },
+          ],
+        });
+
+        if (!route) {
+          console.warn(`No se encontró ruta activa entre ${from} y ${to}`);
+          continue;
+        }
+
+        newRoutes.push(
+          this.journeyRouteRepo.create({
+            journey: { journey_id: journey.journey_id },
+            route: { route_id: route.route_id },
+            sequence: sequence++,
+            visited: false,
+          }),
+        );
+      }
+
+      if (newRoutes.length > 0) {
+        await this.journeyRouteRepo.save(newRoutes);
+      }
+    } catch (error) {
+      console.error('Error actualizando secuencia de rutas:', error);
+    }
+  }
 }

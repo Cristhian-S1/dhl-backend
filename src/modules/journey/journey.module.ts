@@ -12,6 +12,7 @@ import { PackageHistory } from 'src/database/entities/package-history.entity';
 import { ListAssignmentModule } from '../list-assignment/list-assignment.module';
 import { HistoryPackageModule } from '../history-package/history-package.module';
 import { OptimizerModule } from '../optimizer/optimizer.module';
+import { RouteModule } from '../route/route.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { OptimizerModule } from '../optimizer/optimizer.module';
       PackageHistory,
     ]),
     forwardRef(() => ListAssignmentModule),
+    forwardRef(() => RouteModule),
     HistoryPackageModule,
     OptimizerModule,
   ],

@@ -1,11 +1,9 @@
 import * as tf from '@tensorflow/tfjs';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { JourneyRoute } from 'src/database/entities/journey-route.entity';
-import { Journey } from 'src/database/entities/journey.entity';
 import { ListAssignment } from 'src/database/entities/list-assignment.entity';
 import { Route } from 'src/database/entities/route.entity';
-import { In, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import {
   RouteTraffic,
   RouteWeather,
@@ -37,6 +35,48 @@ export class RouteOptimizerService {
     @InjectRepository(Route)
     private routeRepo: Repository<Route>,
   ) {}
+
+  checkConnectivity(
+    startId: number,
+    destinationIds: number[],
+    routes: Route[],
+  ): boolean {
+    if (destinationIds.length === 0) return true;
+
+    // Construir grafo no dirigido
+    const graph: Record<number, number[]> = {};
+
+    routes.forEach((route) => {
+      const u = route.origin.branch_id;
+      const v = route.destination.branch_id;
+
+      // Agregar arista en ambas direcciones
+      graph[u] = graph[u] || [];
+      graph[u].push(v);
+      graph[v] = graph[v] || [];
+      graph[v].push(u);
+    });
+
+    // BFS para verificar conectividad
+    const visited = new Set<number>();
+    const queue = [startId];
+    visited.add(startId);
+
+    while (queue.length > 0) {
+      const node = queue.shift()!;
+
+      // Recorrer vecinos
+      for (const neighbor of graph[node] || []) {
+        if (!visited.has(neighbor)) {
+          visited.add(neighbor);
+          queue.push(neighbor);
+        }
+      }
+    }
+
+    // Verificar si todos los destinos fueron visitados
+    return destinationIds.every((id) => visited.has(id));
+  }
 
   /** Devuelve el array de branch_ids en el orden óptimo */
   async optimize(startId: number, destinationIds: number[]) {

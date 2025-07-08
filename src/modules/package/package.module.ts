@@ -6,9 +6,13 @@ import { User } from 'src/database/entities/user.entity';
 import { Package } from 'src/database/entities/package.entity';
 import { ListAssignment } from 'src/database/entities/list-assignment.entity';
 import { Branch } from 'src/database/entities/branch.entity';
+import { JourneyModule } from '../journey/journey.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Package, ListAssignment, Branch])],
+  imports: [
+    TypeOrmModule.forFeature([User, Package, ListAssignment, Branch]),
+    JourneyModule,
+  ],
   controllers: [PackageController],
   providers: [PackageService],
 })

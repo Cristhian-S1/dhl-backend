@@ -77,9 +77,9 @@ export class ListAssignmentController {
         assignment_id: 1,
         status: 'in progress',
         completed_at: null,
-        courier: { user_id: 10 },
-        van: { van_id: 5 },
-        branch: { branch_id: 3 },
+        courier: { user_id: 6 },
+        van: { van_id: 1 },
+        branch: { branch_id: 1 },
       },
     },
   })
