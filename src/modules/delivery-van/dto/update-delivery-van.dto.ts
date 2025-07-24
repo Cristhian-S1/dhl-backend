@@ -9,7 +9,7 @@ import {
 
 export class UpdateDeliveryVanDto {
   @ApiPropertyOptional({
-    example: 1500,
+    example: 1400,
     description: 'Capacidad de carga en kilogramos',
   })
   @IsOptional()

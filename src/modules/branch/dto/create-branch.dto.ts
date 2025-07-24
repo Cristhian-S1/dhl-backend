@@ -3,32 +3,35 @@ import { IsString, IsNotEmpty, Matches } from 'class-validator';
 
 export class CreateBranchDto {
   @ApiProperty({
-    example: 'Sucursal Central',
-    description: 'Nombre de la sucursal',
+    example: 'Sucursal Quito Norte',
+    description: 'Nombre único de la sucursal',
+    maxLength: 100,
   })
   @IsNotEmpty()
   @IsString()
   name!: string;
 
   @ApiProperty({
-    example: 'Av. Siempre Viva 123',
-    description: 'Dirección física de la sucursal',
+    example: 'Av. Amazonas N34-451',
+    description: 'Dirección física completa de la sucursal',
   })
   @IsNotEmpty()
   @IsString()
   address!: string;
 
   @ApiProperty({
-    example: 'México',
+    example: 'Ecuador',
     description: 'País donde se ubica la sucursal',
+    enum: ['Ecuador', 'Colombia', 'Perú', 'Chile'],
   })
   @IsNotEmpty()
   @IsString()
   country!: string;
 
   @ApiProperty({
-    example: '08:00',
+    example: '08:30',
     description: 'Hora de apertura en formato HH:mm (24 horas)',
+    pattern: '^([01]\\d|2[0-3]):([0-5]\\d)$',
   })
   @IsNotEmpty()
   @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {
@@ -37,8 +40,9 @@ export class CreateBranchDto {
   open_time!: string;
 
   @ApiProperty({
-    example: '18:00',
+    example: '18:30',
     description: 'Hora de cierre en formato HH:mm (24 horas)',
+    pattern: '^([01]\\d|2[0-3]):([0-5]\\d)$',
   })
   @IsNotEmpty()
   @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {

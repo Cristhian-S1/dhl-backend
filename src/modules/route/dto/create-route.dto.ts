@@ -25,6 +25,7 @@ export class CreateRouteDto {
 
   @ApiProperty({
     enum: TRAFFIC_PATTERNS,
+    example: 'moderado',
     description: 'Patrón de tráfico actual en la ruta',
   })
   @IsIn(TRAFFIC_PATTERNS)
@@ -32,6 +33,7 @@ export class CreateRouteDto {
 
   @ApiProperty({
     enum: WEATHER_CONDITIONS,
+    example: 'soleado',
     description: 'Condiciones climáticas actuales en la ruta',
   })
   @IsIn(WEATHER_CONDITIONS)
@@ -46,8 +48,9 @@ export class CreateRouteDto {
   distance_km!: number;
 
   @ApiProperty({
-    example: '00:25:00',
+    example: '01:15:00',
     description: 'Tiempo estimado de recorrido en formato HH:mm:ss',
+    pattern: '^([0-1]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)$',
   })
   @IsString()
   @Matches(/^([0-1]\d|2[0-3]):([0-5]\d):([0-5]\d)$/, {

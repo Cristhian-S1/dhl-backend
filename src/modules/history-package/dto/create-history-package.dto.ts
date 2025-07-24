@@ -10,7 +10,7 @@ export class CreatePackageHistoryDto {
   @IsInt()
   package_id?: number;
 
-  @ApiProperty({ example: 3, description: 'ID de la sucursal (branch)' })
+  @ApiProperty({ example: 4, description: 'ID de la sucursal (branch)' })
   @IsInt()
   branch_id!: number;
 

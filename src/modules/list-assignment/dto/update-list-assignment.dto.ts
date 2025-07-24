@@ -29,7 +29,7 @@ export class UpdateListAssignmentDto {
   branch_id?: number;
 
   @ApiProperty({
-    example: 'in_progress',
+    example: 'in progress',
     enum: ASSIGNMENT_STATUS,
     required: false,
   })

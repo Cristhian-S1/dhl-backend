@@ -5,6 +5,7 @@ export class LoginDto {
   @ApiProperty({
     example: 'usuario@correo.com',
     description: 'Correo electrónico del usuario',
+    format: 'email',
   })
   @IsEmail()
   email!: string;

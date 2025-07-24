@@ -26,6 +26,7 @@ export class UpdateRouteDto extends PartialType(CreateRouteDto) {
 
   @ApiPropertyOptional({
     enum: ROUTE_STATUS,
+    example: 'active',
     description: 'Nuevo estado de la ruta',
   })
   @IsOptional()
@@ -34,6 +35,7 @@ export class UpdateRouteDto extends PartialType(CreateRouteDto) {
 
   @ApiPropertyOptional({
     enum: TRAFFIC_PATTERNS,
+    example: 'pesado',
     description: 'Nuevo patrón de tráfico',
   })
   @IsOptional()
@@ -42,6 +44,7 @@ export class UpdateRouteDto extends PartialType(CreateRouteDto) {
 
   @ApiPropertyOptional({
     enum: WEATHER_CONDITIONS,
+    example: 'lluvioso',
     description: 'Nuevas condiciones climáticas',
   })
   @IsOptional()

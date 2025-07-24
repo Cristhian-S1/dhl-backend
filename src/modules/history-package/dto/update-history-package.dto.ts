@@ -23,7 +23,7 @@ export class UpdatePackageHistoryDto {
   @IsDate()
   date?: Date;
 
-  @ApiPropertyOptional({ example: 2000, description: 'Nuevo costo parcial' })
+  @ApiPropertyOptional({ example: 2500, description: 'Nuevo costo parcial' })
   @IsOptional()
   @IsNumber()
   partial_cost?: number;

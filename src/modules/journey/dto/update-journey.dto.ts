@@ -8,8 +8,8 @@ import {
 export class UpdateJourneyDto {
   @ApiProperty({
     enum: JOURNEY_STATUS,
-    description: 'Nuevo estado del journey',
     example: 'completed',
+    description: 'Nuevo estado del journey',
   })
   @IsEnum(JOURNEY_STATUS, {
     message: `El estado debe ser uno de: ${JOURNEY_STATUS.join(', ')}`,

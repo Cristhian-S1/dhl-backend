@@ -9,17 +9,18 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateCourierDto {
   @ApiProperty({
-    example: 'correo@ejemplo.com',
-    description: 'Correo electrónico único del repartidor',
+    example: 'courier@dhl.com',
+    description: 'Email único para el repartidor',
+    format: 'email',
   })
   @IsEmail()
   @IsNotEmpty()
   email!: string;
 
   @ApiProperty({
-    example: 'contrasena123',
-    minLength: 6,
+    example: 'SecurePass123',
     description: 'Contraseña con mínimo 6 caracteres',
+    minLength: 6,
   })
   @IsString()
   @MinLength(6)
@@ -27,7 +28,7 @@ export class CreateCourierDto {
   password!: string;
 
   @ApiProperty({
-    example: 'Juan',
+    example: 'Carlos',
     description: 'Nombre del repartidor',
   })
   @IsString()
@@ -43,8 +44,9 @@ export class CreateCourierDto {
   lastName!: string;
 
   @ApiProperty({
-    example: '+56992682394',
-    description: 'Número de teléfono del repartidor en formato internacional',
+    example: '+593991234567',
+    description: 'Número de teléfono con código de país',
+    format: 'phone',
   })
   @IsPhoneNumber()
   @IsNotEmpty()

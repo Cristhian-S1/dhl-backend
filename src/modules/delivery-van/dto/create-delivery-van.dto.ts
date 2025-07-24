@@ -11,15 +11,15 @@ import {
 export class CreateDeliveryVanDto {
   @ApiProperty({
     example: 'ABC-1234',
-    description: 'Placa única del vehículo',
+    description: 'Placa de matrícula única del vehículo',
   })
   @IsNotEmpty()
   @IsString()
   license_plate!: string;
 
   @ApiProperty({
-    example: 'Ford Transit 2023',
-    description: 'Modelo del vehículo',
+    example: 'Mercedes Sprinter 2023',
+    description: 'Modelo y año del vehículo',
   })
   @IsNotEmpty()
   @IsString()
@@ -27,7 +27,8 @@ export class CreateDeliveryVanDto {
 
   @ApiProperty({
     example: 1500,
-    description: 'Capacidad de carga en kilogramos',
+    description: 'Capacidad máxima de carga en kilogramos',
+    minimum: 500,
   })
   @IsNotEmpty()
   @IsNumber()
@@ -36,7 +37,8 @@ export class CreateDeliveryVanDto {
 
   @ApiProperty({
     example: 12.5,
-    description: 'Capacidad volumétrica en metros cúbicos',
+    description: 'Volumen máximo de carga en metros cúbicos',
+    minimum: 5,
   })
   @IsNotEmpty()
   @IsNumber()
@@ -44,8 +46,9 @@ export class CreateDeliveryVanDto {
   volumen_capacity!: number;
 
   @ApiProperty({
-    example: 1,
+    example: 3,
     description: 'ID de la sucursal asignada',
+    type: 'integer',
   })
   @IsNotEmpty()
   @IsInt()

@@ -12,7 +12,11 @@ export class CreateJourneyRouteDto {
   @IsPositive()
   route_id!: number;
 
-  @ApiProperty({ example: 1, description: 'Secuencia en el recorrido' })
+  @ApiProperty({
+    example: 1,
+    description: 'Secuencia en el recorrido',
+    minimum: 0,
+  })
   @IsInt()
   @Min(0)
   sequence!: number;
@@ -21,6 +25,7 @@ export class CreateJourneyRouteDto {
     example: true,
     description: 'TRUE: origin→destination; FALSE: destination→origin',
     required: false,
+    default: true,
   })
   @IsBoolean()
   @IsOptional()

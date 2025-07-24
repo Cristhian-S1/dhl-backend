@@ -7,13 +7,13 @@ export class CreateListAssignmentDto {
   @IsPositive()
   courier_id!: number;
 
-  @ApiProperty({ example: 2, description: 'ID de la van asignada' })
+  @ApiProperty({ example: 3, description: 'ID de la van asignada' })
   @IsInt()
   @IsPositive()
   van_id!: number;
 
   @ApiProperty({
-    example: 3,
+    example: 5,
     description: 'ID de la sucursal (branch) de origen',
   })
   @IsInt()

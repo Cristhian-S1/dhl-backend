@@ -8,8 +8,8 @@ import {
   Patch,
   HttpCode,
   UseGuards,
-  Req,
   ParseIntPipe,
+  HttpStatus,
 } from '@nestjs/common';
 import { BranchService } from './branch.service';
 import { CreateBranchDto } from './dto/create-branch.dto';
@@ -22,54 +22,110 @@ import {
   ApiTags,
   ApiParam,
   ApiBody,
+  ApiUnauthorizedResponse,
+  ApiForbiddenResponse,
 } from '@nestjs/swagger';
-import { Branch } from 'src/database/entities/branch.entity';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 
 @ApiExtraModels(CreateBranchDto, UpdateBranchDto)
 @ApiTags('Branches')
-//@UseGuards(JwtAuthGuard, RolesGuard)
-//@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
+@Roles('admin')
 @Controller('branch')
 export class BranchController {
   constructor(private readonly branchService: BranchService) {}
 
   @Post()
-  @Roles('admin')
-  @HttpCode(201)
-  @ApiOperation({ summary: 'Crear nueva sucursal' })
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Crear sucursal',
+    description: 'Crea una nueva sucursal de distribución (requiere rol admin)',
+  })
+  @ApiBody({
+    type: CreateBranchDto,
+    examples: {
+      example1: {
+        value: {
+          name: 'Sucursal Quito Norte',
+          address: 'Av. Amazonas N34-451',
+          country: 'Ecuador',
+          open_time: '08:30',
+          close_time: '18:30',
+        },
+      },
+    },
+  })
   @ApiResponse({
     status: 201,
     description: 'Sucursal creada exitosamente',
+    schema: {
+      example: {
+        branch_id: 1,
+        name: 'Sucursal Quito Norte',
+        address: 'Av. Amazonas N34-451',
+        isActive: true,
+      },
+    },
   })
-  @ApiResponse({
-    status: 409,
-    description: 'Conflicto: ya existe una sucursal con estos datos',
-  })
+  @ApiResponse({ status: 400, description: 'Datos inválidos' })
+  @ApiResponse({ status: 409, description: 'Conflicto: sucursal ya existe' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado' })
+  @ApiForbiddenResponse({ description: 'Permisos insuficientes' })
   create(@Body() createBranchDto: CreateBranchDto) {
     return this.branchService.create(createBranchDto);
   }
 
   @Get()
-  @Roles('admin')
-  @ApiOperation({ summary: 'Obtener todas las sucursales activas' })
+  @ApiOperation({
+    summary: 'Listar sucursales activas',
+    description: 'Obtiene todas las sucursales activas en el sistema',
+  })
   @ApiResponse({
     status: 200,
-    description: 'Lista de sucursales activas',
+    description: 'Lista de sucursales',
+    schema: {
+      example: [
+        {
+          branch_id: 1,
+          name: 'Sucursal Quito Norte',
+          address: 'Av. Amazonas N34-451',
+          isActive: true,
+        },
+      ],
+    },
   })
   findAll() {
     return this.branchService.findAll();
   }
 
   @Get(':id')
-  @Roles('admin')
-  @ApiOperation({ summary: 'Obtener sucursal por ID' })
-  @ApiParam({ name: 'id', description: 'ID de la sucursal', type: Number })
+  @ApiOperation({
+    summary: 'Obtener sucursal por ID',
+    description: 'Obtiene los detalles de una sucursal específica',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID de la sucursal',
+    type: Number,
+    example: 1,
+  })
   @ApiResponse({
     status: 200,
-    description: 'Sucursal encontrada',
+    description: 'Detalles de la sucursal',
+    schema: {
+      example: {
+        branch_id: 1,
+        name: 'Sucursal Quito Norte',
+        address: 'Av. Amazonas N34-451',
+        country: 'Ecuador',
+        open_time: '08:30:00',
+        close_time: '18:30:00',
+        isActive: true,
+      },
+    },
   })
   @ApiResponse({ status: 404, description: 'Sucursal no encontrada' })
   findOne(@Param('id', ParseIntPipe) id: number) {
@@ -77,17 +133,35 @@ export class BranchController {
   }
 
   @Patch(':id')
-  @Roles('admin')
-  @ApiOperation({ summary: 'Actualizar una sucursal' })
+  @ApiOperation({
+    summary: 'Actualizar sucursal',
+    description: 'Actualiza los datos de una sucursal existente',
+  })
   @ApiParam({ name: 'id', description: 'ID de la sucursal', type: Number })
-  @ApiBody({ type: UpdateBranchDto })
+  @ApiBody({
+    type: UpdateBranchDto,
+    examples: {
+      example1: {
+        value: {
+          name: 'Sucursal Quito Centro',
+          close_time: '19:00',
+        },
+      },
+    },
+  })
   @ApiResponse({
     status: 200,
-    description: 'Sucursal actualizada exitosamente',
+    description: 'Sucursal actualizada',
+    schema: {
+      example: {
+        branch_id: 1,
+        name: 'Sucursal Quito Centro',
+        address: 'Av. Amazonas N34-451',
+        close_time: '19:00:00',
+      },
+    },
   })
-  @ApiResponse({ status: 400, description: 'Datos inválidos' })
-  @ApiResponse({ status: 403, description: 'Sucursal inactiva' })
-  @ApiResponse({ status: 409, description: 'Conflicto con otra sucursal' })
+  @ApiResponse({ status: 404, description: 'Sucursal no encontrada' })
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateBranchDto: UpdateBranchDto,
@@ -96,17 +170,17 @@ export class BranchController {
   }
 
   @Delete(':id')
-  @Roles('admin')
-  @HttpCode(200)
-  @ApiOperation({ summary: 'Eliminar (soft delete) una sucursal' })
-  @ApiParam({ name: 'id', description: 'ID de la sucursal', type: Number })
-  @ApiResponse({
-    status: 200,
-    description: 'Sucursal y rutas relacionadas desactivadas',
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Eliminar sucursal',
+    description: 'Realiza un soft delete de la sucursal (marca como inactiva)',
   })
+  @ApiParam({ name: 'id', description: 'ID de la sucursal', type: Number })
+  @ApiResponse({ status: 204, description: 'Sucursal desactivada' })
+  @ApiResponse({ status: 404, description: 'Sucursal no encontrada' })
   @ApiResponse({
-    status: 404,
-    description: 'Sucursal no encontrada o ya inactiva',
+    status: 400,
+    description: 'No se puede desactivar (tiene recursos asociados)',
   })
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.branchService.remove(id);

@@ -3,13 +3,23 @@ import {
   Controller,
   Delete,
   Get,
+  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
   Post,
 } from '@nestjs/common';
 import { HistoryPackageService } from './history-package.service';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiConflictResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CreatePackageHistoryDto } from './dto/create-history-package.dto';
 import { UpdatePackageHistoryDto } from './dto/update-history-package.dto';
 
@@ -19,26 +29,128 @@ export class HistoryPackageController {
   constructor(private readonly historyPackageService: HistoryPackageService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Crear historial de paquete' })
-  @ApiResponse({ status: 201, description: 'Historial creado correctamente' })
+  @ApiOperation({
+    summary: 'Crear registro de historial',
+    description:
+      'Crea un nuevo evento en el historial de seguimiento de un paquete',
+  })
+  @ApiBody({
+    type: CreatePackageHistoryDto,
+    description: 'Datos del evento histórico',
+    examples: {
+      ejemplo1: {
+        value: {
+          package_id: 1,
+          branch_id: 3,
+          status: 'in transit',
+          partial_cost: 5.75,
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Registro de historial creado exitosamente',
+    schema: {
+      example: {
+        history_id: 1,
+        package_id: 1,
+        branch_id: 3,
+        status: 'in transit',
+        date: '2025-05-20T10:30:00Z',
+        partial_cost: 5.75,
+      },
+    },
+  })
+  @ApiBadRequestResponse({
+    description: 'Datos de entrada inválidos o faltantes',
+  })
+  @ApiNotFoundResponse({
+    description: 'Paquete o sucursal no encontrada',
+  })
+  @ApiConflictResponse({
+    description: 'El registro de historial ya existe',
+  })
   create(@Body() dto: CreatePackageHistoryDto) {
     return this.historyPackageService.createHistory(dto);
   }
 
   @Get('tracking/:tracking')
-  @ApiOperation({ summary: 'Seguimiento de paquete por tracking number' })
-  @ApiResponse({ status: 200, description: 'Historial del paquete encontrado' })
+  @ApiOperation({
+    summary: 'Obtener historial por tracking',
+    description:
+      'Recupera todo el historial de eventos de un paquete usando su número de tracking',
+  })
+  @ApiParam({
+    name: 'tracking',
+    description: 'Número de tracking del paquete',
+    type: String,
+    example: 'PKG-ABC123XYZ',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Historial completo del paquete',
+    schema: {
+      example: [
+        {
+          history_id: 1,
+          status: 'received',
+          branch_id: 1,
+          date: '2025-05-20T09:00:00Z',
+          partial_cost: 3.5,
+        },
+        {
+          history_id: 2,
+          status: 'in transit',
+          branch_id: 3,
+          date: '2025-05-20T10:30:00Z',
+          partial_cost: 5.75,
+        },
+      ],
+    },
+  })
+  @ApiNotFoundResponse({
+    description: 'No se encontró historial para el tracking proporcionado',
+  })
   async findByTracking(@Param('tracking') tracking: string) {
     return this.historyPackageService.findByTrackingNumber(tracking);
   }
 
   @Get('tracking/:tracking/:history_id')
   @ApiOperation({
-    summary: 'Obtener detalle de un historial por tracking y ID',
+    summary: 'Obtener evento específico del historial',
+    description:
+      'Recupera un evento específico del historial validando que pertenezca al paquete',
+  })
+  @ApiParam({
+    name: 'tracking',
+    description: 'Número de tracking del paquete',
+    type: String,
+    example: 'PKG-ABC123XYZ',
+  })
+  @ApiParam({
+    name: 'history_id',
+    description: 'ID del evento histórico',
+    type: Number,
+    example: 1,
   })
   @ApiResponse({
-    status: 200,
-    description: 'Historial encontrado y validado con tracking',
+    status: HttpStatus.OK,
+    description: 'Detalle del evento histórico',
+    schema: {
+      example: {
+        history_id: 1,
+        package_id: 1,
+        tracking_number: 'PKG-ABC123XYZ',
+        status: 'received',
+        branch_id: 1,
+        date: '2025-05-20T09:00:00Z',
+        partial_cost: 3.5,
+      },
+    },
+  })
+  @ApiNotFoundResponse({
+    description: 'Evento no encontrado o no coincide con el paquete',
   })
   async findOneByTrackingAndId(
     @Param('tracking') tracking: string,
@@ -47,11 +159,46 @@ export class HistoryPackageController {
     return this.historyPackageService.findOneByTrackingAndId(tracking, id);
   }
 
-  @Patch(':history-id')
-  @ApiOperation({ summary: 'Actualizar historial de paquete' })
+  @Patch(':history_id')
+  @ApiOperation({
+    summary: 'Actualizar evento de historial',
+    description: 'Actualiza los datos de un evento existente en el historial',
+  })
+  @ApiParam({
+    name: 'history_id',
+    description: 'ID del evento histórico a actualizar',
+    type: Number,
+    example: 1,
+  })
+  @ApiBody({
+    type: UpdatePackageHistoryDto,
+    description: 'Campos a actualizar',
+    examples: {
+      ejemplo1: {
+        value: {
+          status: 'delivered',
+          partial_cost: 8.0,
+        },
+      },
+    },
+  })
   @ApiResponse({
-    status: 200,
-    description: 'Historial actualizado correctamente',
+    status: HttpStatus.OK,
+    description: 'Evento actualizado exitosamente',
+    schema: {
+      example: {
+        history_id: 1,
+        status: 'delivered',
+        partial_cost: 8.0,
+        date: '2025-05-20T17:00:00Z',
+      },
+    },
+  })
+  @ApiNotFoundResponse({
+    description: 'Evento histórico no encontrado',
+  })
+  @ApiBadRequestResponse({
+    description: 'Datos de actualización inválidos',
   })
   update(
     @Param('history_id', ParseIntPipe) id: number,
@@ -61,10 +208,28 @@ export class HistoryPackageController {
   }
 
   @Delete(':history_id')
-  @ApiOperation({ summary: 'Eliminar historial de paquete' })
+  @ApiOperation({
+    summary: 'Eliminar evento de historial',
+    description: 'Elimina permanentemente un evento del historial de paquetes',
+  })
+  @ApiParam({
+    name: 'history_id',
+    description: 'ID del evento histórico a eliminar',
+    type: Number,
+    example: 1,
+  })
   @ApiResponse({
-    status: 200,
-    description: 'Historial eliminado correctamente',
+    status: HttpStatus.OK,
+    description: 'Evento eliminado exitosamente',
+    schema: {
+      example: {
+        message: 'Evento histórico eliminado correctamente',
+        history_id: 1,
+      },
+    },
+  })
+  @ApiNotFoundResponse({
+    description: 'Evento histórico no encontrado',
   })
   remove(@Param('history_id', ParseIntPipe) id: number) {
     return this.historyPackageService.removeHistory(id);

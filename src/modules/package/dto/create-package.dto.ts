@@ -11,6 +11,7 @@ export class CreatePackageDto {
   @ApiProperty({
     example: 'cliente@correo.com',
     description: 'Email del receptor',
+    format: 'email',
   })
   @IsEmail()
   receiver_email!: string;
@@ -23,17 +24,26 @@ export class CreatePackageDto {
   @IsInt()
   destination_id!: number;
 
-  @ApiProperty({ example: 2.5 })
+  @ApiProperty({
+    example: 3.2,
+    description: 'Peso del paquete en kilogramos',
+  })
   @IsNumber()
   @IsPositive()
   weight!: number;
 
-  @ApiProperty({ example: 10.5 })
+  @ApiProperty({
+    example: 25.0,
+    description: 'Altura del paquete en centímetros',
+  })
   @IsNumber()
   @IsPositive()
   height!: number;
 
-  @ApiProperty({ example: 25.0 })
+  @ApiProperty({
+    example: 40.0,
+    description: 'Longitud del paquete en centímetros',
+  })
   @IsNumber()
   @IsPositive()
   length!: number;

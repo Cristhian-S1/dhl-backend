@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
@@ -23,22 +25,57 @@ import {
   ApiBadRequestResponse,
   ApiUnauthorizedResponse,
   ApiForbiddenResponse,
+  ApiBody,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 
 @ApiTags('Delivery Vans')
-//@ApiBearerAuth()
-//@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin')
 @Controller('delivery-van')
 export class DeliveryVanController {
   constructor(private readonly deliveryVanService: DeliveryVanService) {}
 
   @Post()
-  //@Roles('admin')
-  @ApiOperation({ summary: 'Crear una nueva van de reparto' })
-  @ApiResponse({ status: 201, description: 'Van creada exitosamente' })
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Registrar nueva van',
+    description: 'Crea un nuevo vehículo de reparto en el sistema',
+  })
+  @ApiBody({
+    type: CreateDeliveryVanDto,
+    examples: {
+      example1: {
+        summary: 'Van estándar',
+        value: {
+          license_plate: 'ABC-1234',
+          model: 'Ford Transit 2023',
+          capacity: 1500,
+          volumen_capacity: 12.5,
+          branch_id: 3,
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Van creada exitosamente',
+    schema: {
+      example: {
+        van_id: 1,
+        license_plate: 'ABC-1234',
+        model: 'Ford Transit 2023',
+        isActive: true,
+        branch: { branch_id: 3, name: 'Sucursal Quito' },
+      },
+    },
+  })
+  @ApiResponse({ status: 400, description: 'Datos inválidos' })
+  @ApiResponse({ status: 404, description: 'Sucursal no encontrada' })
+  @ApiResponse({ status: 409, description: 'La placa ya está registrada' })
   @ApiConflictResponse({ description: 'Ya existe una van con esa placa' })
   @ApiNotFoundResponse({ description: 'La sucursal no existe o está inactiva' })
   @ApiBadRequestResponse({ description: 'Datos inválidos en la solicitud' })
@@ -49,42 +86,133 @@ export class DeliveryVanController {
   }
 
   @Get()
-  //@Roles('admin')
-  @ApiOperation({ summary: 'Listar todas las vans activas' })
-  @ApiResponse({ status: 200, description: 'Listado de vans activas' })
+  @ApiOperation({
+    summary: 'Listar vans activas',
+    description: 'Obtiene todas las vans de reparto activas en el sistema',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Listado de vans activas',
+    schema: {
+      example: [
+        {
+          van_id: 1,
+          license_plate: 'ABC-1234',
+          model: 'Ford Transit 2023',
+          isInUse: false,
+          branch: { branch_id: 3, name: 'Sucursal Quito' },
+        },
+      ],
+    },
+  })
   async findAll() {
     return this.deliveryVanService.findAll();
   }
 
   @Get('branch/:branch_id')
-  //@Roles('admin')
-  @ApiOperation({ summary: 'Obtener vans activas por sucursal' })
+  @ApiOperation({
+    summary: 'Vans por sucursal',
+    description: 'Obtiene las vans asignadas a una sucursal específica',
+  })
   @ApiParam({
     name: 'branch_id',
-    type: Number,
     description: 'ID de la sucursal',
+    type: Number,
+    example: 3,
   })
-  @ApiResponse({ status: 200, description: 'Listado de vans de la sucursal' })
+  @ApiResponse({
+    status: 200,
+    description: 'Listado de vans de la sucursal',
+    schema: {
+      example: [
+        {
+          van_id: 1,
+          license_plate: 'ABC-1234',
+          capacity: 1500,
+          isInUse: false,
+        },
+      ],
+    },
+  })
+  @ApiResponse({ status: 404, description: 'Sucursal no encontrada' })
   @ApiNotFoundResponse({ description: 'Sucursal no encontrada o inactiva' })
   async findByBranch(@Param('branch_id', ParseIntPipe) branch_id: number) {
     return this.deliveryVanService.findByBranch(branch_id);
   }
 
   @Get(':id')
-  //@Roles('admin')
-  @ApiOperation({ summary: 'Obtener una van por ID' })
-  @ApiParam({ name: 'id', type: Number, description: 'ID de la van' })
-  @ApiResponse({ status: 200, description: 'Van encontrada' })
+  @ApiOperation({
+    summary: 'Obtener van por ID',
+    description: 'Obtiene los detalles completos de una van específica',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID de la van',
+    type: Number,
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Detalles de la van',
+    schema: {
+      example: {
+        van_id: 1,
+        license_plate: 'ABC-1234',
+        model: 'Ford Transit 2023',
+        capacity: 1500,
+        volumen_capacity: 12.5,
+        isInUse: false,
+        isActive: true,
+        branch: { branch_id: 3, name: 'Sucursal Quito' },
+      },
+    },
+  })
+  @ApiResponse({ status: 404, description: 'Van no encontrada' })
   @ApiNotFoundResponse({ description: 'Van no encontrada' })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.deliveryVanService.findOne(id);
   }
 
   @Patch(':id')
-  //@Roles('admin')
-  @ApiOperation({ summary: 'Actualizar una van' })
-  @ApiParam({ name: 'id', type: Number, description: 'ID de la van' })
-  @ApiResponse({ status: 200, description: 'Van actualizada correctamente' })
+  @ApiOperation({
+    summary: 'Actualizar van',
+    description: 'Actualiza los datos de una van existente',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID de la van',
+    type: Number,
+    example: 1,
+  })
+  @ApiBody({
+    type: UpdateDeliveryVanDto,
+    examples: {
+      example1: {
+        summary: 'Actualizar capacidad',
+        value: {
+          capacity: 1800,
+          isInUse: true,
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Van actualizada',
+    schema: {
+      example: {
+        van_id: 1,
+        capacity: 1800,
+        isInUse: true,
+        updatedAt: '2023-05-20T14:30:00Z',
+      },
+    },
+  })
+  @ApiResponse({ status: 404, description: 'Van no encontrada' })
+  @ApiResponse({
+    status: 400,
+    description: 'No se puede modificar en estado actual',
+  })
   @ApiNotFoundResponse({ description: 'Van o sucursal no encontrada' })
   @ApiBadRequestResponse({ description: 'Datos inválidos en la solicitud' })
   async update(
@@ -95,12 +223,23 @@ export class DeliveryVanController {
   }
 
   @Delete(':id')
-  //@Roles('admin')
-  @ApiOperation({ summary: 'Eliminar (desactivar) una van' })
-  @ApiParam({ name: 'id', type: Number, description: 'ID de la van' })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Desactivar van',
+    description: 'Realiza un soft delete de la van (marca como inactiva)',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID de la van',
+    type: Number,
+    example: 1,
+  })
+  @ApiResponse({ status: 204, description: 'Van desactivada' })
+  @ApiResponse({ status: 404, description: 'Van no encontrada' })
   @ApiResponse({
-    status: 200,
-    description: 'Van eliminada correctamente (soft delete)',
+    status: 400,
+    description:
+      'No se puede desactivar (está en uso o tiene asignaciones activas)',
   })
   @ApiNotFoundResponse({ description: 'Van no encontrada o ya inactiva' })
   async remove(@Param('id', ParseIntPipe) id: number) {

@@ -11,6 +11,7 @@ export class RegisterDto {
   @ApiProperty({
     example: 'nuevo@correo.com',
     description: 'Correo electrónico único del nuevo usuario',
+    format: 'email',
   })
   @IsEmail()
   @IsNotEmpty()
@@ -45,6 +46,7 @@ export class RegisterDto {
   @ApiProperty({
     example: '+56992682394',
     description: 'Número de teléfono válido con código de país',
+    format: 'phone',
   })
   @IsPhoneNumber()
   @IsNotEmpty()

@@ -4,7 +4,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateCourierDto extends PartialType(CreateCourierDto) {
   @ApiPropertyOptional({
-    example: 'nuevaContrasena123',
+    example: 'nuevaContrasena1234',
     description: 'Nueva contraseña del repartidor (opcional)',
   })
   password?: string;

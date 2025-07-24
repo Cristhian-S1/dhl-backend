@@ -37,7 +37,7 @@ export class UpdateBranchDto {
   open_time?: string;
 
   @ApiPropertyOptional({
-    example: '17:00',
+    example: '16:00',
     description: 'Hora de cierre en formato HH:mm (24 horas)',
   })
   @IsOptional()
