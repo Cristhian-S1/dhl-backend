@@ -27,6 +27,7 @@ import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { PACKAGE_STATUS } from 'src/common/constants/package.constants';
+import { Package } from 'src/database/entities/package.entity';
 
 @ApiTags('Packages')
 @ApiBearerAuth()
@@ -261,5 +262,10 @@ export class PackageController {
   @ApiResponse({ status: 404, description: 'Paquete no encontrado' })
   delete(@Param('id', ParseIntPipe) id: number) {
     return this.service.deletePackage(id);
+  }
+
+  @Get()
+  findAllPackages(): Promise<Package[]> {
+    return this.service.findAll();
   }
 }
