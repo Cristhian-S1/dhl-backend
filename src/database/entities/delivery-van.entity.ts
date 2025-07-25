@@ -25,7 +25,7 @@ export class DeliveryVan {
   license_plate!: string;
 
   @ApiProperty({
-    example: 'Ford Transit 2023',
+    example: 'Ford Transit 2025',
     description: 'Modelo y año del vehículo',
   })
   @Column({ type: 'varchar' })

@@ -83,7 +83,7 @@ export class UsersController {
         user_id: 1,
         firstName: 'Juan Carlos',
         phone: '+593992233445',
-        updatedAt: '2023-05-20T14:30:00Z',
+        updatedAt: '2025-05-20T14:30:00Z',
       },
     },
   })

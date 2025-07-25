@@ -18,7 +18,7 @@ export class CreateDeliveryVanDto {
   license_plate!: string;
 
   @ApiProperty({
-    example: 'Mercedes Sprinter 2023',
+    example: 'Mercedes Sprinter 2025',
     description: 'Modelo y año del vehículo',
   })
   @IsNotEmpty()

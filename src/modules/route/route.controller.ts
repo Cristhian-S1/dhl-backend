@@ -31,11 +31,11 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 @ApiTags('Routes')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('admin')
 @Controller('route')
 export class RouteController {
   constructor(private readonly routeService: RouteService) {}
 
+  @Roles('admin')
   @Post()
   @UsePipes(new ValidationPipe())
   @HttpCode(HttpStatus.CREATED)
@@ -137,7 +137,7 @@ export class RouteController {
         traffic_pattern: 'moderate',
         weather_condition: 'sunny',
         status: 'active',
-        created_at: '2023-05-01T08:00:00Z',
+        created_at: '2025-05-01T08:00:00Z',
       },
     },
   })
@@ -146,6 +146,7 @@ export class RouteController {
     return this.routeService.findOne(id);
   }
 
+  @Roles('admin')
   @Patch(':id')
   @ApiOperation({
     summary: 'Actualizar ruta',
@@ -179,7 +180,7 @@ export class RouteController {
         traffic_pattern: 'heavy',
         weather_condition: 'rainy',
         estimed_time: '01:30:00',
-        updatedAt: '2023-05-20T14:30:00Z',
+        updatedAt: '2025-05-20T14:30:00Z',
       },
     },
   })
@@ -192,6 +193,7 @@ export class RouteController {
     return this.routeService.update(id, updateRouteDto);
   }
 
+  @Roles('admin')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
