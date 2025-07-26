@@ -37,7 +37,7 @@ export class ListAssignmentService {
   ) {}
 
   async create(dto: CreateListAssignmentDto): Promise<ListAssignment> {
-    // 1. Validar courier
+    // Validar courier
     const courier = await this.userRepo.findOne({
       where: { user_id: dto.courier_id, role: 'courier', isActive: true },
     });
@@ -45,7 +45,7 @@ export class ListAssignmentService {
       throw new NotFoundException('Repartidor no encontrado o inactivo');
     }
 
-    // 2. Verificar que el courier no tenga otra asignación activa
+    // Verificar que el courier no tenga otra asignación activa
     const existingAssignment = await this.assignmentRepo.findOne({
       where: {
         courier: { user_id: dto.courier_id },
@@ -60,7 +60,7 @@ export class ListAssignmentService {
       );
     }
 
-    // 3. Validar branch
+    // Validar branch
     const branch = await this.branchRepo.findOne({
       where: { branch_id: dto.branch_id, isActive: true },
     });
@@ -68,7 +68,7 @@ export class ListAssignmentService {
       throw new NotFoundException('Sucursal no encontrada o inactiva');
     }
 
-    // 4. Validar van
+    // Validar van
     const van = await this.vanRepo.findOne({
       where: { van_id: dto.van_id, isActive: true, isInUse: false },
       relations: ['branch'],
@@ -77,21 +77,21 @@ export class ListAssignmentService {
       throw new NotFoundException('Van no encontrada, inactiva o ya en uso');
     }
 
-    // 5. Validar que la van esté asociada a una branch
+    // Validar que la van esté asociada a una branch
     if (!van.branch) {
       throw new BadRequestException(
         'La van no está asociada a ninguna sucursal',
       );
     }
 
-    // 6. Validar que la van pertenezca a la misma branch
+    // Validar que la van pertenezca a la misma branch
     if (van.branch.branch_id !== dto.branch_id) {
       throw new BadRequestException(
         'La van no pertenece a la sucursal indicada',
       );
     }
 
-    // 7. Crear la asignación
+    // Crear la asignación
     const assignment = this.assignmentRepo.create({
       courier,
       van,
@@ -100,6 +100,7 @@ export class ListAssignmentService {
       created_at: new Date(),
     });
 
+    //Marcar van como en uso
     van.isInUse = true;
     await this.vanRepo.save(van);
 
@@ -169,20 +170,21 @@ export class ListAssignmentService {
       throw new BadRequestException('Transición de estado no permitida');
     }
 
-    // Validar edición de courier/van/branch
+    // Validar edición de courier/van/branch y solo se permiten cambios en estado 'pending'
     if (!isEditable && (dto.courier_id || dto.van_id || dto.branch_id)) {
       throw new BadRequestException(
         'Solo se puede editar courier, van o sucursal en estado pendiente',
       );
     }
 
-    // Actualizar courier
+    // Actualizar courier  (solo en pending)
     if (dto.courier_id && isEditable) {
       const courier = await this.userRepo.findOne({
         where: { user_id: dto.courier_id, isActive: true },
       });
       if (!courier) throw new NotFoundException('Courier no encontrado');
 
+      // Verificar que el nuevo repartidor no tenga asignaciones activas
       const hasOther = await this.assignmentRepo.findOne({
         where: [
           { courier: { user_id: dto.courier_id }, status: 'pending' },
@@ -199,7 +201,7 @@ export class ListAssignmentService {
       assignment.courier = courier;
     }
 
-    // Actualizar sucursal
+    // Actualizar sucursal (solo en pending y sin paquetes asignados)
     if (
       dto.branch_id &&
       isEditable &&
@@ -222,7 +224,7 @@ export class ListAssignmentService {
       assignment.branch = newBranch;
     }
 
-    // Actualizar van
+    // Actualizar van (solo en pending)
     if (dto.van_id && isEditable) {
       const newVan = await this.vanRepo.findOne({
         where: { van_id: dto.van_id, isActive: true },
@@ -232,6 +234,8 @@ export class ListAssignmentService {
       if (!newVan) throw new NotFoundException('Van no encontrada');
       if (!newVan.branch)
         throw new BadRequestException('Van no tiene asociada una branch');
+
+      // Validar que pertenece a la sucursal actual
       if (newVan.isInUse) throw new BadRequestException('Van ya está en uso');
 
       // Validar que esté en la misma sucursal que la asignación
@@ -270,11 +274,12 @@ export class ListAssignmentService {
           relations: ['origin_branch'],
         });
 
-        // 2. Actualizar su estado y crear entrada en PackageHistory
+        // 2. Actualizar su estado a 'in transit' y crear entrada en PackageHistory
         for (const pkg of packages) {
           pkg.status = 'in transit';
           await this.packageRepo.save(pkg);
 
+          // Registrar en historial
           await this.serviceHistory.createHistory({
             package_id: pkg.package_id,
             branch_id: pkg.origin_branch.branch_id,
@@ -284,15 +289,18 @@ export class ListAssignmentService {
           });
         }
       }
+      // Completar asignación (cambio a 'completed')
       if (dto.status === 'completed') {
         assignment.completed_at = new Date();
 
         let journey_id = assignment.journey.journey_id;
 
+        // Completar journey asociado
         await this.serviceJourney.updateJourneyStatus(journey_id, {
           status: 'completed',
         });
 
+        // Obtener última ruta del journey
         const journeyRoutes = await this.journeyRouteRepo.find({
           where: { journey: { journey_id: journey_id } },
           relations: ['route', 'route.destination', 'route.origin'],
@@ -300,8 +308,8 @@ export class ListAssignmentService {
           take: 1,
         });
 
+        // Actualizar ubicación de la van (última sucursal visitada)
         const lastVisited = journeyRoutes[0];
-
         if (lastVisited?.route) {
           const arrivalBranch = lastVisited.isForward
             ? lastVisited.route.destination
@@ -309,6 +317,7 @@ export class ListAssignmentService {
 
           assignment.van.branch = arrivalBranch;
         }
+        // Liberar van
         assignment.van.isInUse = false;
         await this.vanRepo.save(assignment.van);
       }
@@ -327,6 +336,7 @@ export class ListAssignmentService {
       throw new NotFoundException('Asignación no encontrada');
     }
 
+    // No se puede eliminar si tiene un journey asociado
     if (assignment.journey) {
       throw new BadRequestException(
         'No se puede eliminar: tiene journey asociado',
