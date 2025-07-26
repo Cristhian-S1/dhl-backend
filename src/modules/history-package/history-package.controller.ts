@@ -8,10 +8,12 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { HistoryPackageService } from './history-package.service';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiBody,
   ApiConflictResponse,
   ApiNotFoundResponse,
@@ -23,12 +25,17 @@ import {
 import { CreatePackageHistoryDto } from './dto/create-history-package.dto';
 import { UpdatePackageHistoryDto } from './dto/update-history-package.dto';
 import { Roles } from 'src/common/decorators/roles.decorator';
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/common/guards/roles.guard';
 
 @ApiTags('Package History')
 @Controller('history-package')
 export class HistoryPackageController {
   constructor(private readonly historyPackageService: HistoryPackageService) {}
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin','courier')
   @Post()
   @ApiOperation({
     summary: 'Crear registro de historial',
@@ -160,7 +167,9 @@ export class HistoryPackageController {
     return this.historyPackageService.findOneByTrackingAndId(tracking, id);
   }
 
-  @Roles('admin')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin','courier')
   @Patch(':history_id')
   @ApiOperation({
     summary: 'Actualizar evento de historial',
@@ -209,7 +218,9 @@ export class HistoryPackageController {
     return this.historyPackageService.updateHistory(id, dto);
   }
 
-  @Roles('admin')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin','courier')
   @Delete(':history_id')
   @ApiOperation({
     summary: 'Eliminar evento de historial',
