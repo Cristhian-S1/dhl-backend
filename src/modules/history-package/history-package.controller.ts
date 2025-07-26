@@ -22,6 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { CreatePackageHistoryDto } from './dto/create-history-package.dto';
 import { UpdatePackageHistoryDto } from './dto/update-history-package.dto';
+import { Roles } from 'src/common/decorators/roles.decorator';
 
 @ApiTags('Package History')
 @Controller('history-package')
@@ -159,6 +160,7 @@ export class HistoryPackageController {
     return this.historyPackageService.findOneByTrackingAndId(tracking, id);
   }
 
+  @Roles('admin')
   @Patch(':history_id')
   @ApiOperation({
     summary: 'Actualizar evento de historial',
@@ -207,6 +209,7 @@ export class HistoryPackageController {
     return this.historyPackageService.updateHistory(id, dto);
   }
 
+  @Roles('admin')
   @Delete(':history_id')
   @ApiOperation({
     summary: 'Eliminar evento de historial',

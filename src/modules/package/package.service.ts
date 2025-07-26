@@ -139,6 +139,18 @@ export class PackageService {
       order: { package_id: 'DESC' },
     });
   }
+  async findAll(): Promise<Package[]> {
+    return this.packageRepo.find({
+      relations: [
+        'sender',
+        'receiver',
+        'origin_branch',
+        'destination_branch',
+        'assignment',
+      ],
+      order: { package_id: 'DESC' },
+    });
+  }
 
   async updatePackage(id: string, dto: UpdatePackageDto): Promise<Package> {
     const pkg = await this.packageRepo.findOne({

@@ -24,6 +24,7 @@ import { CreateListAssignmentDto } from './dto/create-list-assignment.dto';
 import { UpdateListAssignmentDto } from './dto/update-list-assignment.dto';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
+import { Roles } from 'src/common/decorators/roles.decorator';
 
 @ApiTags('List-Assignment')
 @ApiBearerAuth()
@@ -58,7 +59,7 @@ export class ListAssignmentController {
       example: {
         assignment_id: 1,
         status: 'pending',
-        created_at: '2023-05-20T08:00:00Z',
+        created_at: '2025-05-20T08:00:00Z',
         courier: { user_id: 10, firstName: 'Carlos' },
         van: { van_id: 5, license_plate: 'ABC-1234' },
         branch: { branch_id: 3, name: 'Sucursal Quito' },
@@ -88,7 +89,7 @@ export class ListAssignmentController {
         {
           assignment_id: 1,
           status: 'in_progress',
-          created_at: '2023-05-20T08:00:00Z',
+          created_at: '2025-05-20T08:00:00Z',
           courier: { firstName: 'Carlos' },
           van: { license_plate: 'ABC-1234' },
         },
@@ -117,7 +118,7 @@ export class ListAssignmentController {
       example: {
         assignment_id: 1,
         status: 'in_progress',
-        created_at: '2023-05-20T08:00:00Z',
+        created_at: '2025-05-20T08:00:00Z',
         courier: {
           user_id: 10,
           firstName: 'Carlos',
@@ -126,7 +127,7 @@ export class ListAssignmentController {
         van: {
           van_id: 5,
           license_plate: 'ABC-1234',
-          model: 'Ford Transit 2023',
+          model: 'Ford Transit 2025',
         },
         branch: {
           branch_id: 3,
@@ -175,6 +176,7 @@ export class ListAssignmentController {
     return this.service.findActiveByCourier(courierId);
   }
 
+  @Roles('admin')
   @Patch(':id')
   @ApiOperation({
     summary: 'Actualizar asignación',
@@ -204,7 +206,7 @@ export class ListAssignmentController {
       example: {
         assignment_id: 1,
         status: 'completed',
-        completed_at: '2023-05-20T18:00:00Z',
+        completed_at: '2025-05-20T18:00:00Z',
       },
     },
   })
@@ -217,6 +219,7 @@ export class ListAssignmentController {
     return this.service.updateAssignment(id, dto);
   }
 
+  @Roles('admin')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({

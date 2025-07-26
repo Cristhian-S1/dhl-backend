@@ -24,6 +24,7 @@ import { CreateJourneyRouteDto } from './dto/create-journey-route.dto';
 import { UpdateVisitedDto } from './dto/update-journey-route.dto';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
+import { Roles } from 'src/common/decorators/roles.decorator';
 
 @ApiTags('Journey-Routes')
 @ApiBearerAuth()
@@ -68,7 +69,7 @@ export class JourneyRouteController {
         sequence: 1,
         visited: false,
         isForward: true,
-        created_at: '2023-05-20T08:00:00Z',
+        created_at: '2025-05-20T08:00:00Z',
       },
     },
   })
@@ -122,6 +123,7 @@ export class JourneyRouteController {
     return this.service.findJourneyRoutesByJourney(journey_id);
   }
 
+  @Roles('admin')
   @Patch(':route_id/visited')
   @ApiOperation({
     summary: 'Marcar ruta como visitada',
@@ -157,8 +159,8 @@ export class JourneyRouteController {
       example: {
         id: 1,
         visited: true,
-        visited_at: '2023-05-20T10:30:00Z',
-        updatedAt: '2023-05-20T10:30:00Z',
+        visited_at: '2025-05-20T10:30:00Z',
+        updatedAt: '2025-05-20T10:30:00Z',
       },
     },
   })
@@ -170,6 +172,7 @@ export class JourneyRouteController {
     return this.service.updateJourneyRouteVisited(id, dto);
   }
 
+  @Roles('admin')
   @Delete(':route_id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({

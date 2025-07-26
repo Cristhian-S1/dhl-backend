@@ -34,11 +34,11 @@ import { Roles } from 'src/common/decorators/roles.decorator';
 @ApiTags('Delivery Vans')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('admin')
 @Controller('delivery-van')
 export class DeliveryVanController {
   constructor(private readonly deliveryVanService: DeliveryVanService) {}
 
+  @Roles('admin')
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
@@ -52,7 +52,7 @@ export class DeliveryVanController {
         summary: 'Van estándar',
         value: {
           license_plate: 'ABC-1234',
-          model: 'Ford Transit 2023',
+          model: 'Ford Transit 2025',
           capacity: 1500,
           volumen_capacity: 12.5,
           branch_id: 3,
@@ -67,7 +67,7 @@ export class DeliveryVanController {
       example: {
         van_id: 1,
         license_plate: 'ABC-1234',
-        model: 'Ford Transit 2023',
+        model: 'Ford Transit 2025',
         isActive: true,
         branch: { branch_id: 3, name: 'Sucursal Quito' },
       },
@@ -98,7 +98,7 @@ export class DeliveryVanController {
         {
           van_id: 1,
           license_plate: 'ABC-1234',
-          model: 'Ford Transit 2023',
+          model: 'Ford Transit 2025',
           isInUse: false,
           branch: { branch_id: 3, name: 'Sucursal Quito' },
         },
@@ -158,7 +158,7 @@ export class DeliveryVanController {
       example: {
         van_id: 1,
         license_plate: 'ABC-1234',
-        model: 'Ford Transit 2023',
+        model: 'Ford Transit 2025',
         capacity: 1500,
         volumen_capacity: 12.5,
         isInUse: false,
@@ -173,6 +173,7 @@ export class DeliveryVanController {
     return this.deliveryVanService.findOne(id);
   }
 
+  @Roles('admin')
   @Patch(':id')
   @ApiOperation({
     summary: 'Actualizar van',
@@ -204,7 +205,7 @@ export class DeliveryVanController {
         van_id: 1,
         capacity: 1800,
         isInUse: true,
-        updatedAt: '2023-05-20T14:30:00Z',
+        updatedAt: '2025-05-20T14:30:00Z',
       },
     },
   })
@@ -222,6 +223,7 @@ export class DeliveryVanController {
     return this.deliveryVanService.update(id, dto);
   }
 
+  @Roles('admin')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({

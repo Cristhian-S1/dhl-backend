@@ -167,7 +167,7 @@ export class CouriersController {
         user_id: 10,
         firstName: 'Carlos Andrés',
         phone: '+593992233445',
-        updatedAt: '2023-05-20T14:30:00Z',
+        updatedAt: '2025-05-20T14:30:00Z',
       },
     },
   })

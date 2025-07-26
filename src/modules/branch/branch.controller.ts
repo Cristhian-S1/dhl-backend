@@ -33,11 +33,11 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 @ApiTags('Branches')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
-@Roles('admin')
 @Controller('branch')
 export class BranchController {
   constructor(private readonly branchService: BranchService) {}
 
+  @Roles('admin')
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
@@ -132,6 +132,7 @@ export class BranchController {
     return this.branchService.findOne(id);
   }
 
+  @Roles('admin')
   @Patch(':id')
   @ApiOperation({
     summary: 'Actualizar sucursal',
@@ -169,6 +170,7 @@ export class BranchController {
     return this.branchService.update(id, updateBranchDto);
   }
 
+  @Roles('admin')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({

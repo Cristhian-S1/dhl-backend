@@ -36,8 +36,8 @@ import { Package } from 'src/database/entities/package.entity';
 export class PackageController {
   constructor(private readonly service: PackageService) {}
 
-  @Post()
   @Roles('client')
+  @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Crear paquete',
@@ -133,7 +133,7 @@ export class PackageController {
           tracking_number: 'PKG-ABC123XYZ456',
           status: PACKAGE_STATUS[0],
           origin_branch: { branch_id: 1, name: 'Sucursal Quito' },
-          delivery_date: '2023-05-20T14:30:00Z',
+          delivery_date: '2025-05-20T14:30:00Z',
         },
       ],
     },
@@ -190,7 +190,7 @@ export class PackageController {
         {
           package_id: 1,
           tracking_number: 'PKG-ABC123XYZ456',
-          created_at: '2023-05-15T10:00:00Z',
+          created_at: '2025-05-15T10:00:00Z',
           origin_branch: { branch_id: 1, name: 'Sucursal Quito' },
         },
       ],
@@ -200,6 +200,31 @@ export class PackageController {
     return this.service.findUnassigned();
   }
 
+  @Get()
+  @ApiOperation({
+    summary: 'Obtener todos los paquetes',
+    description: 'Retorna una lista con todos los paquetes registrados.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista completa de paquetes',
+    schema: {
+      example: [
+        {
+          package_id: 1,
+          tracking_number: 'PKG-ABC123XYZ456',
+          status: PACKAGE_STATUS[0],
+          origin_branch: { branch_id: 1, name: 'Sucursal Quito' },
+          delivery_date: '2025-05-20T14:30:00Z',
+        },
+      ],
+    },
+  })
+  findAllPackages(): Promise<Package[]> {
+    return this.service.findAll();
+  }
+
+  @Roles('admin')
   @Patch(':id')
   @ApiOperation({
     summary: 'Actualizar paquete',
@@ -242,6 +267,7 @@ export class PackageController {
     return this.service.updatePackage(id, dto);
   }
 
+  @Roles('admin')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({

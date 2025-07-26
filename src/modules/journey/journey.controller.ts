@@ -48,7 +48,7 @@ export class JourneyController {
     schema: {
       example: {
         journey_id: 1,
-        start_time: '2023-05-20T08:00:00Z',
+        start_time: '2025-05-20T08:00:00Z',
         status: 'in_progress',
         assignment: { assignment_id: 5 },
       },
@@ -75,7 +75,7 @@ export class JourneyController {
       example: [
         {
           journey_id: 1,
-          start_time: '2023-05-20T08:00:00Z',
+          start_time: '2025-05-20T08:00:00Z',
           status: 'in_progress',
           courier: { firstName: 'Carlos' },
           van: { license_plate: 'ABC-1234' },
@@ -104,7 +104,7 @@ export class JourneyController {
     schema: {
       example: {
         journey_id: 1,
-        start_time: '2023-05-20T08:00:00Z',
+        start_time: '2025-05-20T08:00:00Z',
         end_time: null,
         status: 'in_progress',
         assignment: {
@@ -157,7 +157,7 @@ export class JourneyController {
       example: {
         journey_id: 1,
         status: 'completed',
-        end_time: '2023-05-20T18:00:00Z',
+        end_time: '2025-05-20T18:00:00Z',
       },
     },
   })
