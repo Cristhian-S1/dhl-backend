@@ -317,4 +317,116 @@ export class JourneyService {
 
     return { msg: 'Recorrido-Ruta eliminado correctamente' };
   }
+
+  // src/modules/journey/journey.service.ts
+
+  async recalculateJourneyRoutes(journey_id: number, newDestinationId: number) {
+    // 1. Obtener journey con relaciones necesarias
+    const journey = await this.journeyRepo.findOne({
+      where: { journey_id },
+      relations: [
+        'assignment',
+        'journeyRoutes',
+        'journeyRoutes.route',
+        'journeyRoutes.route.origin',
+        'journeyRoutes.route.destination',
+        'assignment.packages',
+        'assignment.packages.destination_branch',
+      ],
+    });
+
+    if (!journey) throw new NotFoundException('Journey no encontrado');
+
+    // 2. Obtener todos los paquetes del assignment
+    const packages = journey.assignment.packages;
+
+    // 3. Determinar punto de inicio
+    let startBranchId: number;
+    let lastSequence = 0;
+
+    // Obtener rutas visitadas ordenadas
+    const visitedRoutes = journey.journeyRoutes
+      .filter((route) => route.visited)
+      .sort((a, b) => b.sequence - a.sequence);
+
+    if (visitedRoutes.length > 0) {
+      const lastRoute = visitedRoutes[0];
+      startBranchId = lastRoute.isForward
+        ? lastRoute.route.destination.branch_id
+        : lastRoute.route.origin.branch_id;
+      lastSequence = lastRoute.sequence;
+    } else {
+      // Obtener branch del assignment
+      const assignment = await this.listAssignmentService.getAssignmentById(
+        journey.assignment.assignment_id,
+      );
+      startBranchId = assignment.branch.branch_id;
+    }
+
+    // 4. Obtener destinos únicos SOLO de paquetes NO ENTREGADOS
+    const deliveredPackageIds = packages
+      .filter((pkg) => pkg.status === 'delivered')
+      .map((pkg) => pkg.destination_branch.branch_id);
+
+    const destinationIds = [
+      ...new Set(
+        packages
+          .filter((pkg) => pkg.status !== 'delivered')
+          .map((pkg) => pkg.destination_branch.branch_id),
+      ),
+    ];
+
+    // 5. Asegurarse de incluir el nuevo destino si no está presente
+    if (!destinationIds.includes(newDestinationId)) {
+      destinationIds.push(newDestinationId);
+    }
+
+    // 6. Filtrar destinos ya visitados
+    const pendingDestinationIds = destinationIds.filter(
+      (id) => !deliveredPackageIds.includes(id) && id !== startBranchId,
+    );
+
+    // 7. Si no hay destinos pendientes, finalizar
+    if (pendingDestinationIds.length === 0) {
+      return;
+    }
+
+    // 8. Optimizar ruta
+    const { ordered, edgeByPair } = await this.optimizer.optimize(
+      startBranchId,
+      pendingDestinationIds,
+    );
+
+    // 9. Crear nuevas journey-routes
+    let sequenceCounter = lastSequence + 1;
+
+    for (let i = 0; i < ordered.length - 1; i++) {
+      const from = ordered[i];
+      const to = ordered[i + 1];
+
+      const route = edgeByPair.get(`${from}-${to}`);
+
+      if (!route) {
+        throw new InternalServerErrorException(
+          `No se encontró la Route para el tramo ${from} → ${to}`,
+        );
+      }
+
+      const isForward =
+        route.origin.branch_id === from && route.destination.branch_id === to;
+
+      await this.createJourneyRoute({
+        journey_id: journey.journey_id,
+        route_id: route.route_id,
+        sequence: sequenceCounter++,
+        isForward,
+      });
+    }
+
+    // 10. Actualizar estado del assignment
+    await this.listAssignmentService.updateAssignmentStatus(
+      journey.assignment.assignment_id,
+      'in progress',
+    );
+  }
 }

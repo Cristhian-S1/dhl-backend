@@ -17,7 +17,7 @@ export class JourneyRoute {
   id!: number;
 
   @ApiProperty({ type: () => Journey, description: 'Journey asociado' })
-  @ManyToOne(() => Journey)
+  @ManyToOne(() => Journey, (journey) => journey.journeyRoutes)
   @JoinColumn({ name: 'journey_id', referencedColumnName: 'journey_id' })
   journey!: Journey;
 

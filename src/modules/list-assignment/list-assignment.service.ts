@@ -365,4 +365,26 @@ export class ListAssignmentService {
     await this.assignmentRepo.remove(assignment);
     return { msg: 'Lista eliminada correctamente (soft delete)' };
   }
+
+  // src/modules/list-assignment/list-assignment.service.ts
+
+  async getAssignmentById(id: number): Promise<ListAssignment> {
+    const assignment = await this.assignmentRepo.findOne({
+      where: { assignment_id: id },
+      relations: ['branch'],
+    });
+
+    if (!assignment) {
+      throw new NotFoundException(`Asignación con ID ${id} no encontrada`);
+    }
+
+    return assignment;
+  }
+
+  async updateAssignmentStatus(
+    id: number,
+    status: 'pending' | 'in progress' | 'completed',
+  ) {
+    await this.assignmentRepo.update(id, { status });
+  }
 }

@@ -11,6 +11,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Branch } from 'src/database/entities/branch.entity';
 import { ListAssignment } from 'src/database/entities/list-assignment.entity';
 import { UpdatePackageDto } from './dto/update-package.dto';
+import { JourneyService } from '../journey/journey.service';
+import { ListAssignmentService } from '../list-assignment/list-assignment.service';
+import { Journey } from 'src/database/entities/journey.entity';
+import { JourneyRoute } from 'src/database/entities/journey-route.entity';
 
 @Injectable()
 export class PackageService {
@@ -23,6 +27,15 @@ export class PackageService {
     private branchRepo: Repository<Branch>,
     @InjectRepository(Package)
     private packageRepo: Repository<Package>,
+
+    @InjectRepository(Journey)
+    private journeyRepo: Repository<Journey>,
+
+    @InjectRepository(JourneyRoute)
+    private journeyRouteRepo: Repository<JourneyRoute>,
+
+    private readonly journeyService: JourneyService,
+    private readonly listAssignmentService: ListAssignmentService,
   ) {}
 
   async createPackage(
@@ -157,7 +170,7 @@ export class PackageService {
       where: { tracking_number: id },
       relations: ['assignment', 'destination_branch'],
     });
-
+    console.log(pkg?.destination_branch, pkg?.tracking_number, pkg?.assignment);
     if (!pkg) {
       throw new NotFoundException('Paquete no encontrado');
     }
@@ -182,14 +195,50 @@ export class PackageService {
         );
       }
 
+      //Start the magic
+
+      //1. Actualizar sucursal destino
+      console.log('Paso1');
       pkg.destination_branch = newBranch;
+
+      // Buscar journey asociada al assignment del paquete
+      if (pkg.assignment) {
+        const journey = await this.journeyRepo.findOne({
+          where: {
+            assignment: { assignment_id: pkg.assignment.assignment_id },
+          },
+        });
+        console.log('Paso2');
+        if (journey) {
+          // Eliminar rutas no visitadas
+          const nonVisitedRoutes = await this.journeyRouteRepo.find({
+            where: {
+              journey: { journey_id: journey.journey_id },
+              visited: false,
+            },
+          });
+          console.log('Paso3');
+          for (const route of nonVisitedRoutes) {
+            await this.journeyService.removeJourneyRoute(route.id);
+          }
+          console.log('Paso4');
+          // Recalcular rutas
+          await this.journeyService.recalculateJourneyRoutes(
+            journey.journey_id,
+            newBranch.branch_id,
+          );
+          console.log('Paso5');
+        }
+      }
     }
 
+    /* 
     if (pkg.status !== 'pending') {
       throw new BadRequestException(
         'Solo se pueden modificar paquetes en estado pendiente',
       );
     }
+    */
 
     if ('assignment_id' in dto) {
       if (dto.assignment_id === null) {
@@ -203,11 +252,13 @@ export class PackageService {
           throw new NotFoundException('Asignación no encontrada');
         }
 
+        /* 
         if (assignment.status !== 'pending') {
           throw new BadRequestException(
             'Solo se pueden asignar paquetes a listas en estado pendiente',
           );
         }
+        */
 
         pkg.assignment = assignment;
       }
