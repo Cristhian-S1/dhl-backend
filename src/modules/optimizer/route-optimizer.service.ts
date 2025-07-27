@@ -11,13 +11,14 @@ import {
   RouteWeather,
 } from 'src/common/constants/route.constants';
 
-/** Utilidades de coste */
+// Mapa de equivalencia para evaluar el tráfico
 const TRAFFIC_MAP: Record<RouteTraffic, number> = {
   ligero: 1,
   moderado: 2,
   pesado: 3,
   detenido: 4,
 };
+// Mapa de equivalencia para evaluar el clima
 const WEATHER_MAP: Record<RouteWeather, number> = {
   soleado: 1,
   nublado: 2,
@@ -27,7 +28,8 @@ const WEATHER_MAP: Record<RouteWeather, number> = {
   viento: 6,
 };
 
-const W = tf.tensor1d([1, 3, 2, 1]); // pesos heurísticos; cámbialos cuando tengas modelo
+// Pesos heurísticos para distancia, tráfico, clima y tiempo estimado
+const W = tf.tensor1d([1, 3, 2, 1]); // pesos heurísticos;
 
 @Injectable()
 export class RouteOptimizerService {
@@ -58,6 +60,7 @@ export class RouteOptimizerService {
         this.timeToFloat(r.estimed_time),
       ]),
     );
+    // Costo total calculado por ruta
     const edgeCosts = tf.sum(tf.mul(featureT, W), 1).arraySync() as number[];
 
     /* 3) Construir grafo bidireccional --------------------------------- */
@@ -65,6 +68,7 @@ export class RouteOptimizerService {
     const adj: Record<number, Edge[]> = {};
     const edgeByPair = new Map<string, Route>(); // “u-v” ↔ Route más barata
 
+    // Se construye el grafo de adyacencia
     routes.forEach((r, i) => {
       const register = (from: number, to: number) => {
         // guarda la arista en adj
@@ -79,14 +83,17 @@ export class RouteOptimizerService {
           edgeByPair.set(key, r);
         }
       };
+      // Se agregan rutas en ambos sentidos
       register(r.origin.branch_id, r.destination.branch_id);
       register(r.destination.branch_id, r.origin.branch_id); // ↔ bidireccional
     });
 
-    /* 4) Greedy-TSP: escoger destino más cercano usando Dijkstra -------- */
+    /*Greedy-TSP: escoger destino más cercano usando Dijkstra */
+    // Inicializa la lista de sucursales ordenadas con la sucursal inicial
     const ordered: number[] = [startId];
     const remaining = new Set(destinationIds);
 
+    // Selecciona iterativamente el mejor destino siguiente basado en Dijkstra
     while (remaining.size) {
       const current = ordered[ordered.length - 1];
       const { dist, prev } = this.dijkstra(current, adj);
@@ -94,6 +101,8 @@ export class RouteOptimizerService {
       // destino pendiente con menor coste accesible
       let best = -1,
         bestCost = Infinity;
+
+      // Se escoge el destino más cercano (menor costo)
       remaining.forEach((node) => {
         if (dist[node] < bestCost) {
           bestCost = dist[node];
@@ -105,13 +114,14 @@ export class RouteOptimizerService {
           `No se halló camino desde la sucursal ${current} al resto de destinos`,
         );
 
-      // reconstruir sub-camino current → … → best
+      // reconstruir sub-camino current --> … --> best
+      // Se reconstruye el camino desde el nodo actual hasta el siguiente mejor nodo
       const subPath: number[] = [];
       for (let at: number | undefined = best; at !== undefined; at = prev[at]) {
         subPath.push(at);
       }
       subPath.reverse(); // queda [current, ..., best]
-      subPath.shift(); // elimina el duplicado de current
+      subPath.shift(); // elimina el duplicado de current y evita repetir el nodo actual
       ordered.push(...subPath);
 
       remaining.delete(best);
@@ -119,11 +129,13 @@ export class RouteOptimizerService {
 
     return { ordered, adj, edgeByPair };
   }
+  // Convierte un tiempo en formato 'HH:MM' a número decimal (por ejemplo 1.5)
   timeToFloat(hhmm: string) {
     const [h, m] = hhmm.split(':').map(Number);
     return h + m / 60;
   }
 
+  // Implementación del algoritmo de Dijkstra para encontrar rutas mínimas desde un nodo fuente
   dijkstra(
     source: number,
     adj: Record<number, { to: number; cost: number }[]>,
@@ -132,6 +144,7 @@ export class RouteOptimizerService {
     const prev: Record<number, number | undefined> = {};
     const pq = new Set(Object.keys(adj).map(Number));
 
+    // Inicializa distancias con infinito
     Object.keys(adj).forEach((v) => (dist[+v] = Infinity));
     dist[source] = 0;
 
@@ -139,6 +152,7 @@ export class RouteOptimizerService {
       const u = [...pq].reduce((min, v) => (dist[v] < dist[min] ? v : min));
       pq.delete(u);
 
+      // Se selecciona el nodo con menor distancia conocida
       (adj[u] || []).forEach(({ to, cost }) => {
         if (!pq.has(to)) return;
         const alt = dist[u] + cost;

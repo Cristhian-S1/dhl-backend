@@ -31,12 +31,12 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 
 @ApiExtraModels(CreateBranchDto, UpdateBranchDto)
 @ApiTags('Branches')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@ApiBearerAuth()
 @Controller('branch')
 export class BranchController {
   constructor(private readonly branchService: BranchService) {}
-
+  
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -132,6 +132,8 @@ export class BranchController {
     return this.branchService.findOne(id);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @Patch(':id')
   @ApiOperation({
@@ -170,6 +172,8 @@ export class BranchController {
     return this.branchService.update(id, updateBranchDto);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)

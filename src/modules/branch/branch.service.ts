@@ -11,7 +11,6 @@ import { Route } from 'src/database/entities/route.entity';
 import { Repository } from 'typeorm';
 import { UpdateBranchDto } from './dto/update-branch.dto';
 import { CreateBranchDto } from './dto/create-branch.dto';
-import { DeliveryVan } from 'src/database/entities/delivery-van.entity';
 import { ListAssignment } from 'src/database/entities/list-assignment.entity';
 import { ListAssignmentService } from '../list-assignment/list-assignment.service';
 
@@ -28,12 +27,13 @@ export class BranchService {
   ) {}
 
   async create(dto: CreateBranchDto): Promise<Branch> {
+    // Validación de horarios: apertura debe ser antes de cierre
     if (dto.open_time >= dto.close_time) {
       throw new BadRequestException(
         'La hora de cierre debe ser posterior a la de apertura',
       );
     }
-
+    // Verificar duplicados: misma combinación de nombre/dirección/país activa
     const exists = await this.branchRepo.findOne({
       where: {
         name: dto.name,
@@ -48,18 +48,20 @@ export class BranchService {
         'Ya existe una sucursal activa con los mismos datos',
       );
     }
-
+    // Crear nueva sucursal con estado activo por defecto
     const newBranch = this.branchRepo.create(dto);
     return await this.branchRepo.save(newBranch);
   }
 
   async findAll(): Promise<Branch[]> {
+    // Obtener solo sucursales activas
     return await this.branchRepo.find({
       where: { isActive: true },
     });
   }
 
   async findOne(id: number): Promise<Branch> {
+    // Buscar sucursal activa por ID
     const branch = await this.branchRepo.findOne({
       where: { branch_id: id, isActive: true },
     });
@@ -72,6 +74,7 @@ export class BranchService {
   }
 
   async update(id: number, dto: UpdateBranchDto): Promise<Branch> {
+    // Solo se pueden actualizar sucursales activas
     const branch = await this.branchRepo.findOneBy({ branch_id: id });
 
     if (!branch || !branch.isActive) {
@@ -79,7 +82,7 @@ export class BranchService {
         `No se puede actualizar una sucursal inactiva`,
       );
     }
-
+    // Validar horarios actualizados
     const open = dto.open_time ?? branch.open_time;
     const close = dto.close_time ?? branch.close_time;
 
@@ -88,7 +91,7 @@ export class BranchService {
         'La hora de cierre debe ser posterior a la de apertura',
       );
     }
-
+    // Verificar duplicados con los nuevos datos
     const isDuplicate = await this.branchRepo.findOne({
       where: {
         name: dto.name ?? branch.name,
@@ -97,18 +100,19 @@ export class BranchService {
         isActive: true,
       },
     });
-
+    // Evitar conflicto con otra sucursal existente
     if (isDuplicate && isDuplicate.branch_id !== id) {
       throw new ConflictException(
         'Ya existe una sucursal activa con los mismos datos',
       );
     }
-
+    // Actualizar campos
     Object.assign(branch, dto);
     return await this.branchRepo.save(branch);
   }
 
   async remove(id: number): Promise<{ msg: string }> {
+    // Soft delete: marcar como inactivo en lugar de borrar físicamente
     const branch = await this.branchRepo.findOne({
       where: { branch_id: id, isActive: true },
     });
@@ -119,11 +123,11 @@ export class BranchService {
       );
     }
 
-    // Desactivar la branch
+    // Desactivar la sucursal
     branch.isActive = false;
     await this.branchRepo.save(branch);
 
-    // Desactivar rutas asociadas
+    // Desactivar rutas relacionadas (origen o destino)
     await this.routeRepo
       .createQueryBuilder()
       .update()
@@ -139,6 +143,7 @@ export class BranchService {
 
     let deletedCount = 0;
     for (const assignment of assignments) {
+      // Eliminar asignaciones pendientes y sus paquetes asociados
       await this.listAssignmentService.deleteAssignment(
         assignment.assignment_id,
       );

@@ -25,6 +25,7 @@ export class PackageService {
     private packageRepo: Repository<Package>,
   ) {}
 
+  // Crea un nuevo paquete validando remitente, receptor y sucursales de origen/destino.
   async createPackage(
     user_id: number,
     dto: CreatePackageDto,
@@ -82,6 +83,7 @@ export class PackageService {
     return this.packageRepo.save(pkg);
   }
 
+  // Devuelve todos los paquetes enviados por un usuario activo.
   async findSentByUser(user_id: number): Promise<Package[]> {
     const user = await this.userRepo.findOne({
       where: { user_id: user_id, isActive: true },
@@ -101,6 +103,7 @@ export class PackageService {
     });
   }
 
+  // Devuelve todos los paquetes recibidos por un usuario activo.
   async findReceivedByUser(user_id: number): Promise<Package[]> {
     const user = await this.userRepo.findOne({
       where: { user_id: user_id, isActive: true },
@@ -119,6 +122,7 @@ export class PackageService {
     });
   }
 
+  // Devuelve todos los paquetes asociados a una asignación específica.
   async findByAssignment(assignment_id: number): Promise<Package[]> {
     const assignment = await this.assignmentRepo.findOne({
       where: { assignment_id: assignment_id },
@@ -132,6 +136,7 @@ export class PackageService {
     });
   }
 
+  // Devuelve todos los paquetes que aún no están asignados a ninguna lista.
   async findUnassigned(): Promise<Package[]> {
     return this.packageRepo.find({
       where: { assignment: IsNull() },
@@ -139,6 +144,7 @@ export class PackageService {
       order: { package_id: 'DESC' },
     });
   }
+  //Devuelve todos los paquetes
   async findAll(): Promise<Package[]> {
     return this.packageRepo.find({
       relations: [
@@ -152,6 +158,7 @@ export class PackageService {
     });
   }
 
+  // Actualiza la información de un paquete identificado por su número de seguimiento.
   async updatePackage(id: string, dto: UpdatePackageDto): Promise<Package> {
     const pkg = await this.packageRepo.findOne({
       where: { tracking_number: id },
@@ -162,6 +169,7 @@ export class PackageService {
       throw new NotFoundException('Paquete no encontrado');
     }
 
+    // Validación de cambio de sucursal de destino
     if (
       dto.destination_id &&
       dto.destination_id !== pkg.destination_branch.branch_id
@@ -185,12 +193,14 @@ export class PackageService {
       pkg.destination_branch = newBranch;
     }
 
+    // Solo se permite modificar paquetes en estado pendiente
     if (pkg.status !== 'pending') {
       throw new BadRequestException(
         'Solo se pueden modificar paquetes en estado pendiente',
       );
     }
 
+    // Validación de asignación (agregar o remover)
     if ('assignment_id' in dto) {
       if (dto.assignment_id === null) {
         pkg.assignment = null;
@@ -213,6 +223,7 @@ export class PackageService {
       }
     }
 
+    // Aplicación de otros campos editables
     if (dto.weight) pkg.weight = dto.weight;
     if (dto.height) pkg.height = dto.height;
     if (dto.length) pkg.length = dto.length;
@@ -220,6 +231,7 @@ export class PackageService {
     return this.packageRepo.save(pkg);
   }
 
+  // Elimina un paquete si no está asignado o si su asignación está en estado pendiente.
   async deletePackage(id: number): Promise<{ msg: string }> {
     const pkg = await this.packageRepo.findOne({
       where: { package_id: id },

@@ -20,6 +20,7 @@ export class DeliveryVanService {
   ) {}
 
   async create(dto: CreateDeliveryVanDto): Promise<DeliveryVan> {
+    // Verificar placa única
     const existing = await this.deliveryVanRepository.findOne({
       where: { license_plate: dto.license_plate, isActive: true },
     });
@@ -28,6 +29,7 @@ export class DeliveryVanService {
       throw new ConflictException('Ya existe una van activa con esa placa');
     }
 
+    // Validar sucursal asignada
     const branch = await this.branchRepository.findOne({
       where: { branch_id: dto.branch_id, isActive: true },
     });
@@ -36,15 +38,17 @@ export class DeliveryVanService {
       throw new NotFoundException('La sucursal no existe o está inactiva');
     }
 
+    // Crear nueva van
     const van = this.deliveryVanRepository.create({
       ...dto,
-      branch,
+      branch, // Relación con sucursal
     });
 
     return this.deliveryVanRepository.save(van);
   }
 
   async findAll(): Promise<DeliveryVan[]> {
+    // Solo vans activas con relación a sucursal
     return this.deliveryVanRepository.find({
       where: { isActive: true },
       relations: ['branch'],
@@ -52,6 +56,7 @@ export class DeliveryVanService {
   }
 
   async findByBranch(branch_id: number): Promise<DeliveryVan[]> {
+    // Validar sucursal existente
     const branch = await this.branchRepository.findOne({
       where: { branch_id, isActive: true },
     });
@@ -60,6 +65,7 @@ export class DeliveryVanService {
       throw new NotFoundException('Sucursal no encontrada o inactiva');
     }
 
+    // Obtener vans de la sucursal
     return this.deliveryVanRepository.find({
       where: { branch: { branch_id }, isActive: true },
       relations: ['branch'],
@@ -67,6 +73,7 @@ export class DeliveryVanService {
   }
 
   async findOne(id: number): Promise<DeliveryVan> {
+    // Buscar van activa con relación a sucursal
     const van = await this.deliveryVanRepository.findOne({
       where: { van_id: id, isActive: true },
       relations: ['branch'],
@@ -115,6 +122,7 @@ export class DeliveryVanService {
   }
 
   async remove(id: number): Promise<{ msg: string }> {
+    // Validar que la van existe y está activa
     const van = await this.deliveryVanRepository.findOne({
       where: { van_id: id, isActive: true },
     });
@@ -123,12 +131,14 @@ export class DeliveryVanService {
       throw new NotFoundException('Van no encontrada');
     }
 
+    // No se puede eliminar si está en uso
     if (van.isInUse) {
       throw new ConflictException(
         'No se puede eliminar una van que está en uso',
       );
     }
 
+    // Soft delete
     van.isActive = false;
     await this.deliveryVanRepository.save(van);
 

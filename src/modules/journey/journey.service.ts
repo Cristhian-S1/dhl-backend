@@ -39,6 +39,7 @@ export class JourneyService {
     private readonly optimizer: RouteOptimizerService,
   ) {}
 
+  /* crea un nuevo Journey a partir de una asignación usando rutas optimizadas*/
   async createJourney(assignment_id: number): Promise<Journey> {
     const assignment = await this.assignmentRepo.findOne({
       where: { assignment_id },
@@ -52,18 +53,19 @@ export class JourneyService {
       ],
     });
 
+    /* validar que exista la asignación*/
     if (!assignment) {
       throw new NotFoundException('Asignación no encontrada');
     }
 
+    // Validar que no exista un journey asociado ya
     if (assignment.journey) {
       throw new BadRequestException(
         'Ya existe un journey para esta asignación',
       );
     }
 
-    // Metodo para crear los journey-routes
-    // -->
+    /* obtener ID de inicio y destinos únicos*/
     const startId = assignment.branch.branch_id;
     const destIds = [
       ...new Set(
@@ -71,7 +73,7 @@ export class JourneyService {
       ),
     ];
 
-    // 2️⃣ usar el optimizador
+    /*obtener el camino óptimo usando el optimizador*/
     const { ordered, adj, edgeByPair } = await this.optimizer.optimize(
       startId,
       destIds,
@@ -83,7 +85,7 @@ export class JourneyService {
 
     // PUEDEN PONER UN CONSOLE LOG DE ESTAS VARIABLES PARA APRECIAR EL CAMINO MAS OPTIMO
 
-    // 3️⃣ crear Journey
+    /*crear el journey*/
     const journey = await this.journeyRepo.save(
       this.journeyRepo.create({
         assignment,
@@ -91,11 +93,13 @@ export class JourneyService {
       }),
     );
 
+    /*crear journey-routes en orden*/
     for (let i = 0; i < ordered.length - 1; i++) {
       const from = ordered[i];
       const to = ordered[i + 1];
 
       const route = edgeByPair.get(`${from}-${to}`);
+      // Validar que exista la ruta para el tramo
       if (!route) {
         throw new InternalServerErrorException(
           `No se encontró la Route para el tramo ${from} → ${to}`,
@@ -116,18 +120,20 @@ export class JourneyService {
     return journey;
   }
 
+  /*retorna todos los journeys con sus asignaciones y rutas*/
   async findAll(): Promise<Journey[]> {
     return this.journeyRepo.find({
       relations: ['assignment', 'journeyRoutes'],
     });
   }
 
+  /*retorna un journey específico por ID*/
   async findOne(journey_id: number): Promise<Journey> {
     const journey = await this.journeyRepo.findOne({
       where: { journey_id },
       relations: ['assignment', 'journeyRoutes'],
     });
-
+    /*validar existencia del journey*/
     if (!journey) {
       throw new NotFoundException('Journey no encontrado');
     }
@@ -135,16 +141,17 @@ export class JourneyService {
     return journey;
   }
 
+  /*actualiza el estado de un journey*/
   async updateJourneyStatus(
     journey_id: number,
     dto: UpdateJourneyDto,
   ): Promise<Journey> {
     const journey = await this.journeyRepo.findOne({ where: { journey_id } });
-
+    /*validar existencia*/
     if (!journey) {
       throw new NotFoundException('Journey no encontrado');
     }
-
+    /*si ya está "in progress", no cambiar*/
     if (dto.status == 'in progress') return journey;
 
     journey.status = dto.status;
@@ -154,15 +161,19 @@ export class JourneyService {
   }
 
   // JOURNEY-ROUTE
+  /*crea una nueva relación Journey-Route*/
   async createJourneyRoute(dto: CreateJourneyRouteDto): Promise<JourneyRoute> {
     const journey = await this.journeyRepo.findOne({
       where: { journey_id: dto.journey_id },
     });
+
+    /*validar journey*/
     if (!journey) throw new NotFoundException('Journey no encontrado');
 
     const route = await this.routeRepo.findOne({
       where: { route_id: dto.route_id, isActive: true },
     });
+    /*validar que la ruta exista y esté activa*/
     if (!route) throw new NotFoundException('Ruta no encontrada o inactiva');
 
     const jr = this.journeyRouteRepo.create({
@@ -175,6 +186,7 @@ export class JourneyService {
     return await this.journeyRouteRepo.save(jr);
   }
 
+  /*busca todas las rutas de un journey ordenadas por secuencia*/
   async findJourneyRoutesByJourney(
     journey_id: number,
   ): Promise<JourneyRoute[]> {
@@ -184,7 +196,7 @@ export class JourneyService {
       order: { sequence: 'ASC' },
     });
   }
-
+  /*marca una ruta como visitada y actualiza estado de paquetes y asignación*/
   async updateJourneyRouteVisited(
     id: number,
     dto: UpdateVisitedDto,
@@ -200,20 +212,24 @@ export class JourneyService {
       ],
     });
 
+    /*validar existencia*/
     if (!journeyRoute) {
       throw new NotFoundException('JourneyRoute no encontrada');
     }
 
+    /*no permitir marcar como no visitada*/
     if (journeyRoute.visited && dto.visited === false) {
       throw new BadRequestException(
         'No se puede marcar una ruta ya visitada como no visitada',
       );
     }
 
+    /*si ya está marcada como visitada, no hacer nada*/
     if (journeyRoute.visited && dto.visited === true) {
       return journeyRoute;
     }
 
+    /*marcar como visitada*/
     journeyRoute.visited = true;
     journeyRoute.visited_at = new Date();
 
@@ -234,7 +250,7 @@ export class JourneyService {
         ? journeyRoute.route.destination
         : journeyRoute.route.origin;
 
-      // Si el paquete ya fue entregado, no hacer nada
+      /*si ya está entregado se puede omitir*/
       if (pkg.status === 'delivered') continue;
 
       await this.serviceHistory.createHistory({
@@ -248,17 +264,18 @@ export class JourneyService {
         partial_cost: 0, // puedes incluir lógica de costo si es necesario
       });
 
-      // 2. Si es la sucursal final, marcar como entregado
+      //Si es la sucursal final, marcar como entregado
       if (branch.branch_id === pkg.destination_branch.branch_id) {
         pkg.status = 'delivered';
         await this.packageRepo.save(pkg);
       }
     }
 
-    // Verificar si se completaron todas las rutas del journey
+    /*guardar ruta visitada*/
     await this.journeyRouteRepo.save(journeyRoute);
     const journey = journeyRoute.journey;
 
+    /*verificar si todas las rutas fueron visitadas*/
     const totalRoutes = await this.journeyRouteRepo.count({
       where: { journey: { journey_id: journey.journey_id } },
     });
@@ -270,6 +287,7 @@ export class JourneyService {
       },
     });
 
+    /*si todas fueron visitadas actualizar estado de la asignacion*/
     if (totalRoutes === visitedRoutes) {
       console.log('Actualizar Assignment', journey.assignment.assignment_id);
       await this.listAssignmentService.updateAssignment(
@@ -281,10 +299,14 @@ export class JourneyService {
     return this.journeyRouteRepo.save(journeyRoute);
   }
 
+  /*elimina una ruta de un journey si no ha sido visitada*/
   async removeJourneyRoute(id: number): Promise<{ msg: string }> {
     const exists = await this.journeyRouteRepo.findOne({ where: { id } });
+
+    /*validar existencia*/
     if (!exists) throw new NotFoundException('JourneyRoute no encontrado');
 
+    /*no se puede eliminar si ya fue visitada*/
     if (exists.visited) {
       throw new BadRequestException(
         'No puedes eliminar una JourneyRoute si ya fue visitada',
