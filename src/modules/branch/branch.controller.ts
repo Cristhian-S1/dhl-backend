@@ -34,7 +34,7 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 @Controller('branch')
 export class BranchController {
   constructor(private readonly branchService: BranchService) {}
-  
+
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
@@ -63,9 +63,12 @@ export class BranchController {
     description: 'Sucursal creada exitosamente',
     schema: {
       example: {
-        branch_id: 1,
+        branch_id: 11,
         name: 'Sucursal Quito Norte',
         address: 'Av. Amazonas N34-451',
+        country: 'Ecuador',
+        open_time: '08:30',
+        close_time: '18:30',
         isActive: true,
       },
     },
@@ -89,9 +92,12 @@ export class BranchController {
     schema: {
       example: [
         {
-          branch_id: 1,
-          name: 'Sucursal Quito Norte',
-          address: 'Av. Amazonas N34-451',
+          branch_id: 2,
+          name: 'Sucursal Norte Monterrey',
+          address: 'Av. Constitución 2500 Pte, Monterrey',
+          country: 'México',
+          open_time: '07:30:00',
+          close_time: '19:30:00',
           isActive: true,
         },
       ],
@@ -118,11 +124,11 @@ export class BranchController {
     schema: {
       example: {
         branch_id: 1,
-        name: 'Sucursal Quito Norte',
-        address: 'Av. Amazonas N34-451',
-        country: 'Ecuador',
-        open_time: '08:30:00',
-        close_time: '18:30:00',
+        name: 'Sucursal Central CDMX',
+        address: 'Av. Paseo de la Reforma 505, Cuauhtémoc',
+        country: 'México',
+        open_time: '08:00:00',
+        close_time: '20:00:00',
         isActive: true,
       },
     },
@@ -159,8 +165,8 @@ export class BranchController {
       example: {
         branch_id: 1,
         name: 'Sucursal Quito Centro',
-        address: 'Av. Amazonas N34-451',
-        close_time: '19:00:00',
+        close_time: '19:00',
+        isActive: true,
       },
     },
   })

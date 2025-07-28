@@ -35,7 +35,7 @@ export class HistoryPackageController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin','courier')
+  @Roles('admin', 'courier')
   @Post()
   @ApiOperation({
     summary: 'Crear registro de historial',
@@ -61,11 +61,26 @@ export class HistoryPackageController {
     description: 'Registro de historial creado exitosamente',
     schema: {
       example: {
-        history_id: 1,
-        package_id: 1,
-        branch_id: 3,
+        history_id: 17,
+        package: {
+          package_id: 1,
+          tracking_number: 'TRK1000000000',
+          weight: 4.74,
+          height: 40.15,
+          length: 79.83,
+          status: 'in transit',
+        },
+        branch: {
+          branch_id: 3,
+          name: 'Sucursal Pacífico Guadalajara',
+          address: 'Av. Vallarta 3950, Guadalajara',
+          country: 'México',
+          open_time: '09:00:00',
+          close_time: '18:00:00',
+          isActive: true,
+        },
         status: 'in transit',
-        date: '2025-05-20T10:30:00Z',
+        date: '2025-07-28T02:13:51.394Z',
         partial_cost: 5.75,
       },
     },
@@ -102,16 +117,47 @@ export class HistoryPackageController {
       example: [
         {
           history_id: 1,
-          status: 'received',
-          branch_id: 1,
-          date: '2025-05-20T09:00:00Z',
-          partial_cost: 3.5,
+          branch: {
+            branch_id: 2,
+            name: 'Sucursal Norte Monterrey',
+            address: 'Av. Constitución 2500 Pte, Monterrey',
+            country: 'México',
+            open_time: '07:30:00',
+            close_time: '19:30:00',
+            isActive: true,
+          },
+          status: 'in transit',
+          date: '2025-07-28T02:01:31.000Z',
+          partial_cost: 0,
         },
         {
-          history_id: 2,
+          history_id: 9,
+          branch: {
+            branch_id: 4,
+            name: 'Sucursal Sur Mérida',
+            address: 'Calle 60 299, Mérida',
+            country: 'México',
+            open_time: '08:30:00',
+            close_time: '17:30:00',
+            isActive: true,
+          },
           status: 'in transit',
-          branch_id: 3,
-          date: '2025-05-20T10:30:00Z',
+          date: '2025-07-28T02:12:00.000Z',
+          partial_cost: 1206.08,
+        },
+        {
+          history_id: 17,
+          branch: {
+            branch_id: 3,
+            name: 'Sucursal Pacífico Guadalajara',
+            address: 'Av. Vallarta 3950, Guadalajara',
+            country: 'México',
+            open_time: '09:00:00',
+            close_time: '18:00:00',
+            isActive: true,
+          },
+          status: 'in transit',
+          date: '2025-07-28T02:13:51.000Z',
           partial_cost: 5.75,
         },
       ],
@@ -148,12 +194,26 @@ export class HistoryPackageController {
     schema: {
       example: {
         history_id: 1,
-        package_id: 1,
-        tracking_number: 'PKG-ABC123XYZ',
-        status: 'received',
-        branch_id: 1,
-        date: '2025-05-20T09:00:00Z',
-        partial_cost: 3.5,
+        package: {
+          package_id: 1,
+          tracking_number: 'TRK1000000000',
+          weight: 4.74,
+          height: 40.15,
+          length: 79.83,
+          status: 'in transit',
+        },
+        branch: {
+          branch_id: 2,
+          name: 'Sucursal Norte Monterrey',
+          address: 'Av. Constitución 2500 Pte, Monterrey',
+          country: 'México',
+          open_time: '07:30:00',
+          close_time: '19:30:00',
+          isActive: true,
+        },
+        status: 'in transit',
+        date: '2025-07-28T02:01:31.000Z',
+        partial_cost: 1000,
       },
     },
   })
@@ -169,7 +229,7 @@ export class HistoryPackageController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin','courier')
+  @Roles('admin', 'courier')
   @Patch(':history_id')
   @ApiOperation({
     summary: 'Actualizar evento de historial',
@@ -199,9 +259,26 @@ export class HistoryPackageController {
     schema: {
       example: {
         history_id: 1,
-        status: 'delivered',
-        partial_cost: 8.0,
-        date: '2025-05-20T17:00:00Z',
+        package: {
+          package_id: 1,
+          tracking_number: 'TRK1000000000',
+          weight: 4.74,
+          height: 40.15,
+          length: 79.83,
+          status: 'in transit',
+        },
+        branch: {
+          branch_id: 2,
+          name: 'Sucursal Norte Monterrey',
+          address: 'Av. Constitución 2500 Pte, Monterrey',
+          country: 'México',
+          open_time: '07:30:00',
+          close_time: '19:30:00',
+          isActive: true,
+        },
+        status: 'in transit',
+        date: '2025-07-28T02:01:31.000Z',
+        partial_cost: 8,
       },
     },
   })
@@ -220,7 +297,7 @@ export class HistoryPackageController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin','courier')
+  @Roles('admin', 'courier')
   @Delete(':history_id')
   @ApiOperation({
     summary: 'Eliminar evento de historial',

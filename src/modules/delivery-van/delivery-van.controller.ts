@@ -65,11 +65,22 @@ export class DeliveryVanController {
     description: 'Van creada exitosamente',
     schema: {
       example: {
-        van_id: 1,
-        license_plate: 'ABC-1234',
+        van_id: 6,
+        license_plate: 'ABWC-1234',
         model: 'Ford Transit 2025',
+        capacity: 1500,
+        volumen_capacity: 12.5,
+        branch: {
+          branch_id: 3,
+          name: 'Sucursal Pacífico Guadalajara',
+          address: 'Av. Vallarta 3950, Guadalajara',
+          country: 'México',
+          open_time: '09:00:00',
+          close_time: '18:00:00',
+          isActive: true,
+        },
+        isInUse: false,
         isActive: true,
-        branch: { branch_id: 3, name: 'Sucursal Quito' },
       },
     },
   })
@@ -94,15 +105,24 @@ export class DeliveryVanController {
     status: 200,
     description: 'Listado de vans activas',
     schema: {
-      example: [
-        {
-          van_id: 1,
-          license_plate: 'ABC-1234',
-          model: 'Ford Transit 2025',
-          isInUse: false,
-          branch: { branch_id: 3, name: 'Sucursal Quito' },
+      example: {
+        van_id: 1,
+        license_plate: 'ABC-1234',
+        model: 'Ford Transit 2023',
+        capacity: 1500,
+        volumen_capacity: 12.5,
+        branch: {
+          branch_id: 1,
+          name: 'Sucursal Central CDMX',
+          address: 'Av. Paseo de la Reforma 505, Cuauhtémoc',
+          country: 'México',
+          open_time: '08:00:00',
+          close_time: '20:00:00',
+          isActive: true,
         },
-      ],
+        isInUse: false,
+        isActive: true,
+      },
     },
   })
   async findAll() {
@@ -126,10 +146,22 @@ export class DeliveryVanController {
     schema: {
       example: [
         {
-          van_id: 1,
-          license_plate: 'ABC-1234',
-          capacity: 1500,
+          van_id: 3,
+          license_plate: 'JKL-9012',
+          model: 'Renault Master 2023',
+          capacity: 1400,
+          volumen_capacity: 11.8,
+          branch: {
+            branch_id: 3,
+            name: 'Sucursal Pacífico Guadalajara',
+            address: 'Av. Vallarta 3950, Guadalajara',
+            country: 'México',
+            open_time: '09:00:00',
+            close_time: '18:00:00',
+            isActive: true,
+          },
           isInUse: false,
+          isActive: true,
         },
       ],
     },
@@ -158,12 +190,20 @@ export class DeliveryVanController {
       example: {
         van_id: 1,
         license_plate: 'ABC-1234',
-        model: 'Ford Transit 2025',
+        model: 'Ford Transit 2023',
         capacity: 1500,
         volumen_capacity: 12.5,
+        branch: {
+          branch_id: 1,
+          name: 'Sucursal Central CDMX',
+          address: 'Av. Paseo de la Reforma 505, Cuauhtémoc',
+          country: 'México',
+          open_time: '08:00:00',
+          close_time: '20:00:00',
+          isActive: true,
+        },
         isInUse: false,
         isActive: true,
-        branch: { branch_id: 3, name: 'Sucursal Quito' },
       },
     },
   })
@@ -203,9 +243,21 @@ export class DeliveryVanController {
     schema: {
       example: {
         van_id: 1,
+        license_plate: 'ABC-1234',
+        model: 'Ford Transit 2023',
         capacity: 1800,
+        volumen_capacity: 12.5,
+        branch: {
+          branch_id: 1,
+          name: 'Sucursal Central CDMX',
+          address: 'Av. Paseo de la Reforma 505, Cuauhtémoc',
+          country: 'México',
+          open_time: '08:00:00',
+          close_time: '20:00:00',
+          isActive: true,
+        },
         isInUse: true,
-        updatedAt: '2025-05-20T14:30:00Z',
+        isActive: true,
       },
     },
   })

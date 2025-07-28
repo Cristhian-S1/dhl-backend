@@ -61,9 +61,13 @@ export class CouriersController {
     description: 'Repartidor creado exitosamente',
     schema: {
       example: {
-        user_id: 10,
+        user_id: 13,
         email: 'repartidor@empresa.com',
+        password:
+          '$2b$10$01sMdiKUekmxrhg9sorNf.f1Bv9ETgZmPq6vUYAR/wqy6bgo0UYlS',
         firstName: 'Carlos',
+        lastName: 'Mendoza',
+        phone: '+593991234567',
         role: 'courier',
         isActive: true,
       },
@@ -86,12 +90,15 @@ export class CouriersController {
     schema: {
       example: [
         {
-          user_id: 10,
-          email: 'repartidor@empresa.com',
-          firstName: 'Carlos',
-          lastName: 'Mendoza',
+          user_id: 7,
+          email: 'courier1@ejemplo.com',
+          password:
+            '$2b$10$ikZaGuRWVSn5HXsYoAzGeuEvBxQ0AUe7p1YZKZ6HyyNqvh/4FtV1q',
+          firstName: 'Juan',
+          lastName: 'Pérez',
+          phone: '+56992682394',
+          role: 'courier',
           isActive: true,
-          assignmentsCount: 3,
         },
       ],
     },
@@ -117,17 +124,14 @@ export class CouriersController {
     schema: {
       example: {
         user_id: 10,
-        email: 'repartidor@empresa.com',
-        firstName: 'Carlos',
-        lastName: 'Mendoza',
-        phone: '+593991234567',
+        email: 'courier4@ejemplo.com',
+        password:
+          '$2b$10$ikZaGuRWVSn5HXsYoAzGeuEvBxQ0AUe7p1YZKZ6HyyNqvh/4FtV1q',
+        firstName: 'Gabriel',
+        lastName: 'Ortega',
+        phone: '+56992682394',
         role: 'courier',
         isActive: true,
-        currentAssignment: {
-          assignment_id: 5,
-          status: 'in_progress',
-          van: { license_plate: 'ABC-1234' },
-        },
       },
     },
   })
@@ -165,9 +169,14 @@ export class CouriersController {
     schema: {
       example: {
         user_id: 10,
+        email: 'courier4@ejemplo.com',
+        password:
+          '$2b$10$ikZaGuRWVSn5HXsYoAzGeuEvBxQ0AUe7p1YZKZ6HyyNqvh/4FtV1q',
         firstName: 'Carlos Andrés',
+        lastName: 'Ortega',
         phone: '+593992233445',
-        updatedAt: '2025-05-20T14:30:00Z',
+        role: 'courier',
+        isActive: true,
       },
     },
   })

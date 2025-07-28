@@ -20,11 +20,12 @@ export class AuthController {
     examples: {
       example1: {
         value: {
+          user_id: 1,
           email: 'usuario@ejemplo.com',
-          password: 'Password123!',
           firstName: 'Juan',
           lastName: 'Pérez',
           phone: '+593991234567',
+          role: 'client',
         },
       },
     },

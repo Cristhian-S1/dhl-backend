@@ -72,15 +72,34 @@ export class JourneyController {
     status: 200,
     description: 'Listado de journeys',
     schema: {
-      example: [
-        {
-          journey_id: 1,
-          start_time: '2025-05-20T08:00:00Z',
-          status: 'in_progress',
-          courier: { firstName: 'Carlos' },
-          van: { license_plate: 'ABC-1234' },
+      example: {
+        journey_id: 1,
+        assignment: {
+          assignment_id: 2,
+          status: 'in progress',
+          created_at: '2025-07-28T00:34:21.000Z',
+          completed_at: null,
         },
-      ],
+        start_time: '2025-07-28T00:34:21.000Z',
+        end_time: null,
+        status: 'in progress',
+        journeyRoutes: [
+          {
+            id: 1,
+            sequence: 1,
+            visited: false,
+            visited_at: null,
+            isForward: true,
+          },
+          {
+            id: 8,
+            sequence: 8,
+            visited: false,
+            visited_at: null,
+            isForward: true,
+          },
+        ],
+      },
     },
   })
   findAll() {
@@ -104,20 +123,29 @@ export class JourneyController {
     schema: {
       example: {
         journey_id: 1,
-        start_time: '2025-05-20T08:00:00Z',
-        end_time: null,
-        status: 'in_progress',
         assignment: {
-          assignment_id: 5,
-          courier: { firstName: 'Carlos' },
-          van: { license_plate: 'ABC-1234' },
+          assignment_id: 2,
+          status: 'in progress',
+          created_at: '2025-07-28T00:34:21.000Z',
+          completed_at: null,
         },
-        routes: [
+        start_time: '2025-07-28T00:34:21.000Z',
+        end_time: null,
+        status: 'in progress',
+        journeyRoutes: [
           {
-            route_id: 3,
-            origin: { name: 'Sucursal Quito' },
-            destination: { name: 'Sucursal Valle' },
+            id: 1,
+            sequence: 1,
             visited: false,
+            visited_at: null,
+            isForward: true,
+          },
+          {
+            id: 2,
+            sequence: 2,
+            visited: false,
+            visited_at: null,
+            isForward: true,
           },
         ],
       },
@@ -156,8 +184,9 @@ export class JourneyController {
     schema: {
       example: {
         journey_id: 1,
-        status: 'completed',
-        end_time: '2025-05-20T18:00:00Z',
+        start_time: '2025-07-28T02:01:31.000Z',
+        end_time: null,
+        status: 'in progress',
       },
     },
   })

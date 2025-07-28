@@ -38,6 +38,8 @@ export class UsersController {
       example: {
         user_id: 1,
         email: 'usuario@ejemplo.com',
+        password:
+          '$2b$10$3xvdAqD2nzjMU8JyIs3V.ez1WxHjP82Uum89lC/yn4VTeviafuowe',
         firstName: 'Juan',
         lastName: 'Pérez',
         phone: '+593991234567',
@@ -81,9 +83,12 @@ export class UsersController {
     schema: {
       example: {
         user_id: 1,
-        firstName: 'Juan Carlos',
-        phone: '+593992233445',
-        updatedAt: '2025-05-20T14:30:00Z',
+        email: 'usuario@ejemplo.com',
+        password:
+          '$2b$10$3xvdAqD2nzjMU8JyIs3V.ez1WxHjP82Uum89lC/yn4VTeviafuowe',
+        lastName: 'Sanchez',
+        role: 'admin',
+        isActive: true,
       },
     },
   })
