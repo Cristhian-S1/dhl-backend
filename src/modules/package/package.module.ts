@@ -13,3 +13,4 @@ import { Branch } from 'src/database/entities/branch.entity';
   providers: [PackageService],
 })
 export class PackageModule {}
+

@@ -289,4 +289,9 @@ export class PackageController {
   delete(@Param('id', ParseIntPipe) id: number) {
     return this.service.deletePackage(id);
   }
+
+  @Get()
+  findAllPackages(): Promise<Package[]> {
+    return this.service.findAll();
+  }
 }

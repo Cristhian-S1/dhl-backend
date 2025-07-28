@@ -255,4 +255,16 @@ export class PackageService {
     await this.packageRepo.remove(pkg);
     return { msg: 'Package eliminado correctamente (soft delete)' };
   }
+  async findAll(): Promise<Package[]> {
+  return this.packageRepo.find({
+    relations: [
+      'sender',
+      'receiver',
+      'origin_branch',
+      'destination_branch',
+      'assignment'
+    ],
+    order: { package_id: 'DESC' }
+  });
+}
 }
