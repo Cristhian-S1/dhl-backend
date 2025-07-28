@@ -117,7 +117,7 @@ export class ListAssignmentService {
   async findById(id: number): Promise<ListAssignment> {
     const assignment = await this.assignmentRepo.findOne({
       where: { assignment_id: id },
-      relations: ['courier', 'van', 'branch', 'packages'],
+      relations: ['courier', 'van', 'branch', 'packages', 'journey'],
     });
 
     if (!assignment) {

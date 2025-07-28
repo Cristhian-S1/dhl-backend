@@ -303,7 +303,7 @@ export class ListAssignmentController {
     return this.service.findActiveByCourier(courierId);
   }
 
-  @Roles('admin')
+  @Roles('courier')
   @Patch(':id')
   @ApiOperation({
     summary: 'Actualizar asignación',

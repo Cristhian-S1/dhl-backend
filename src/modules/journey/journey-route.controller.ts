@@ -30,6 +30,7 @@ import { Roles } from 'src/common/decorators/roles.decorator';
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('journeys/routes')
+@Roles('admin','courier')
 export class JourneyRouteController {
   constructor(private readonly service: JourneyService) {}
 

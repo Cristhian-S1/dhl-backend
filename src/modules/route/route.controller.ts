@@ -31,11 +31,11 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 @ApiTags('Routes')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin','courier')
 @Controller('route')
 export class RouteController {
   constructor(private readonly routeService: RouteService) {}
 
-  @Roles('admin')
   @Post()
   @UsePipes(new ValidationPipe())
   @HttpCode(HttpStatus.CREATED)
@@ -191,7 +191,6 @@ export class RouteController {
     return this.routeService.findOne(id);
   }
 
-  @Roles('admin')
   @Patch(':id')
   @ApiOperation({
     summary: 'Actualizar ruta',
@@ -256,7 +255,6 @@ export class RouteController {
     return this.routeService.update(id, updateRouteDto);
   }
 
-  @Roles('admin')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({

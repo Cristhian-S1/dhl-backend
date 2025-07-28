@@ -22,10 +22,12 @@ import { JourneyService } from './journey.service';
 import { UpdateJourneyDto } from './dto/update-journey.dto';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
+import { Roles } from 'src/common/decorators/roles.decorator';
 
 @ApiTags('Journey')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin','courier')
 @Controller('journeys')
 export class JourneyController {
   constructor(private readonly service: JourneyService) {}

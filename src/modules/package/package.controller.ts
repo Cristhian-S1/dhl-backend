@@ -461,7 +461,7 @@ export class PackageController {
     return this.service.findAll();
   }
 
-  @Roles('admin')
+  @Roles('admin','client')
   @Patch(':id')
   @ApiOperation({
     summary: 'Actualizar paquete',
