@@ -52,8 +52,8 @@ export class RouteController {
         value: {
           origin_id: 1,
           destination_id: 3,
-          traffic_pattern: 'moderate',
-          weather_condition: 'sunny',
+          traffic_pattern: 'moderado',
+          weather_condition: 'soleado',
           distance_km: 15.8,
           estimed_time: '01:15:00',
         },
@@ -134,8 +134,8 @@ export class RouteController {
         },
         distance_km: 15.8,
         estimed_time: '01:15:00',
-        traffic_pattern: 'moderate',
-        weather_condition: 'sunny',
+        traffic_pattern: 'moderado',
+        weather_condition: 'soleado',
         status: 'active',
         created_at: '2025-05-01T08:00:00Z',
       },
@@ -164,8 +164,8 @@ export class RouteController {
       example1: {
         summary: 'Actualizar condiciones',
         value: {
-          traffic_pattern: 'heavy',
-          weather_condition: 'rainy',
+          traffic_pattern: 'pesado',
+          weather_condition: 'lluviso',
           estimed_time: '01:30:00',
         },
       },
@@ -177,8 +177,8 @@ export class RouteController {
     schema: {
       example: {
         route_id: 1,
-        traffic_pattern: 'heavy',
-        weather_condition: 'rainy',
+        traffic_pattern: 'pesado',
+        weather_condition: 'lluvioso',
         estimed_time: '01:30:00',
         updatedAt: '2025-05-20T14:30:00Z',
       },
