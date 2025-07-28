@@ -48,7 +48,7 @@ export class UpdateRouteDto extends PartialType(CreateRouteDto) {
     description: 'Nuevas condiciones climáticas',
   })
   @IsOptional()
-  @IsIn(TRAFFIC_PATTERNS)
+  @IsIn(WEATHER_CONDITIONS)
   weather_condition?: RouteWeather;
 
   @ApiPropertyOptional({ example: 18.2, description: 'Nueva distancia en km' })
