@@ -1,11 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import {
-  IsEmail,
-  IsString,
-  IsNumber,
-  IsPositive,
-  IsInt,
-} from 'class-validator';
+import { IsEmail, IsNumber, IsPositive, IsInt } from 'class-validator';
 
 export class CreatePackageDto {
   @ApiProperty({
