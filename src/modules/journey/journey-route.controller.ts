@@ -86,7 +86,7 @@ export class JourneyRouteController {
     return this.service.createJourneyRoute({ ...dto, journey_id });
   }
 
-  @Get()
+  @Get(':journey_id')
   @ApiOperation({
     summary: 'Listar rutas del journey',
     description: 'Obtiene todas las rutas asociadas a un journey específico',

@@ -197,6 +197,13 @@ export class JourneyService {
     });
   }
   /*marca una ruta como visitada y actualiza estado de paquetes y asignación*/
+  // Agregar estas constantes al inicio de la clase JourneyService
+  /* These lines of code are defining constants in the `JourneyService` class. These constants represent
+rates used for calculating costs related to package delivery. Here's what each constant represents: */
+  private readonly BASE_RATE = 0.0004; // Tarifa base por km
+  private readonly WEIGHT_RATE = 0.0005; // Tarifa por kg
+  private readonly VOLUME_RATE = 0.0003; // Tarifa por m²
+  /*marca una ruta como visitada y actualiza estado de paquetes y asignación*/
   async updateJourneyRouteVisited(
     id: number,
     dto: UpdateVisitedDto,
@@ -253,6 +260,16 @@ export class JourneyService {
       /*si ya está entregado se puede omitir*/
       if (pkg.status === 'delivered') continue;
 
+      // 1. Calcular volumen del paquete (altura * largo)
+      const volume = pkg.height * pkg.length; // en metros cuadrados
+      // 2. Calcular costo parcial basado en distancia y características
+      const partial_cost = this.calculateShippingCost(
+        journeyRoute.route.distance_km,
+        pkg.weight,
+        volume,
+      );
+      //El costo total del envío sería la suma de todos los costos parciales
+
       await this.serviceHistory.createHistory({
         package_id: pkg.package_id,
         branch_id: branch.branch_id,
@@ -261,7 +278,7 @@ export class JourneyService {
             ? 'delivered'
             : 'in transit',
         date: new Date(),
-        partial_cost: 0, // puedes incluir lógica de costo si es necesario
+        partial_cost,
       });
 
       //Si es la sucursal final, marcar como entregado
@@ -270,7 +287,6 @@ export class JourneyService {
         await this.packageRepo.save(pkg);
       }
     }
-
     /*guardar ruta visitada*/
     await this.journeyRouteRepo.save(journeyRoute);
     const journey = journeyRoute.journey;
@@ -297,6 +313,20 @@ export class JourneyService {
     }
 
     return this.journeyRouteRepo.save(journeyRoute);
+  }
+
+  // Nuevo método para calcular costos
+  private calculateShippingCost(
+    distance: number,
+    weight: number,
+    volume: number,
+  ): number {
+    // Fórmula: (Base + Weight Cost + Volume Cost) * Distance
+    const baseCost = this.BASE_RATE;
+    const weightCost = weight * this.WEIGHT_RATE;
+    const volumeCost = volume * this.VOLUME_RATE;
+
+    return (baseCost + weightCost + volumeCost) * distance;
   }
 
   /*elimina una ruta de un journey si no ha sido visitada*/
