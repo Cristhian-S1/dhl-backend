@@ -203,7 +203,7 @@ export class JourneyRouteController {
     return this.service.findJourneyRoutesByJourney(journey_id);
   }
 
-  @Roles('admin')
+  @Roles('admin','courier')
   @Patch(':route_id/visited')
   @ApiOperation({
     summary: 'Marcar ruta como visitada',
