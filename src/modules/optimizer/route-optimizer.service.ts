@@ -1,11 +1,9 @@
 import * as tf from '@tensorflow/tfjs';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { JourneyRoute } from 'src/database/entities/journey-route.entity';
-import { Journey } from 'src/database/entities/journey.entity';
 import { ListAssignment } from 'src/database/entities/list-assignment.entity';
 import { Route } from 'src/database/entities/route.entity';
-import { In, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import {
   RouteTraffic,
   RouteWeather,
