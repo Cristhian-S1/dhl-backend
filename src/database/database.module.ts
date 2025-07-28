@@ -19,7 +19,7 @@ import { join } from 'path';
           password: db.password,
           database: db.name,
           entities: [join(process.cwd(), 'dist/**/*.entity.{ts,js}')],
-          synchronize: false,
+          synchronize: true,
           autoLoadEntities: true,
         };
       },
